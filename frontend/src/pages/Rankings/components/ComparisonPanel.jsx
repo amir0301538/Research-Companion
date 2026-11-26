@@ -1,0 +1,13 @@
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useCatalog } from "../../../hooks/useCatalog";
+import { api } from "../../../services/api";
+import { toggleComparison, clearComparison } from "../../../redux/slices/comparisonSlice";
+import Button from "../../../components/ui/Button";
+import { formatNumber } from "../../../utils/format";
+export default function ComparisonPanel({type="researchers"}) {
+ const records=useCatalog(type);const ids=useSelector(s=>s.comparison[type]);const dispatch=useDispatch();
+ const key=ids.join(',');const [state,setState]=useState({});const [attempt,setAttempt]=useState(0);
+ useEffect(()=>{if(ids.length<2)return;const c=new AbortController();api.get(`/compare/${type}`,{params:{ids:key},signal:c.signal}).then(r=>setState({data:r.data})).catch(()=>{if(!c.signal.aborted)setState({error:true});});return ()=>c.abort();},[type,key,attempt,ids.length]);
+ return <section className="rounded-xl bg-surface-container-lowest p-space-lg my-5"><h2 className="text-headline-md font-semibold text-primary">Compare {type}</h2><p className="text-body-sm text-on-surface-variant mt-2 mb-4">Select two or three sample records. Metrics reflect the available dataset.</p><div className="grid sm:grid-cols-2 gap-2 mb-5">{records.map(record=><label key={record.id} className="flex gap-2"><input type="checkbox" checked={ids.includes(record.id)} onChange={()=>{setState({loading:true});dispatch(toggleComparison({type,id:record.id}));}}/>{record.name}</label>)}</div>{ids.length>=2&&(state.error?<p role="alert">Comparison unavailable. <button onClick={()=>{setState({loading:true});setAttempt(x=>x+1);}}>Retry</button></p>:!state.data||state.loading?<p role="status">Loading comparison…</p>:<div className="table-scroll"><table className="w-full text-left text-body-sm"><thead><tr><th>Metric</th>{state.data.items.map(item=><th key={item.entity.id}>{item.entity.name}</th>)}</tr></thead><tbody><tr><th>Collected publications</th>{state.data.items.map(item=><td key={item.entity.id}>{formatNumber(item.uniquePublicationCount)}</td>)}</tr><tr><th>Known publication citations</th>{state.data.items.map(item=><td key={item.entity.id}>{formatNumber(item.publicationCitations.knownTotal)}</td>)}</tr>{type==='researchers'&&<tr><th>Recorded h-index</th>{state.data.items.map(item=><td key={item.entity.id}>{formatNumber(item.recordedResearcherMetrics.hIndex)}</td>)}</tr>}</tbody></table></div>)}<Button variant="secondary" className="mt-3" onClick={()=>{setState({});dispatch(clearComparison(type));}}>Clear comparison</Button></section>;
+}

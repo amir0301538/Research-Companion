@@ -1,0 +1,10 @@
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { api } from "../../services/api";
+import EmptyState from "../../components/common/EmptyState";
+const titles={researchers:"Scholars",publications:"Publications",'research-areas':"Research areas",universities:"Universities"};
+export default function SearchPage(){
+ const [params,setParams]=useSearchParams(); const query=params.get("q")||"";const [state,setState]=useState({});const [attempt,setAttempt]=useState(0);
+ useEffect(()=>{if(!query.trim())return;const c=new AbortController();const timer=setTimeout(()=>{api.get('/search',{params:{q:query,limit:20},signal:c.signal}).then(r=>setState({data:r.data,query})).catch(()=>{if(!c.signal.aborted)setState({error:true,query});});},250);return ()=>{clearTimeout(timer);c.abort();};},[query,attempt]);
+ return <main className="pt-28 px-margin-desktop pb-10"><h1 className="text-headline-lg font-semibold text-primary mb-5">Search Research Companion</h1><label className="rc-field max-w-2xl">Search sample records<input type="search" value={query} onChange={e=>setParams({q:e.target.value},{replace:true})}/></label>{!query.trim()?<EmptyState title="Start your discovery" message="Enter a scholar, institution, publication title or research discipline."/>:state.query!==query?<p role="status">Searching…</p>:state.error?<p role="alert">Search is unavailable. <button type="button" onClick={()=>{setState({});setAttempt(x=>x+1);}}>Retry</button></p>:Object.entries(state.data).map(([type,result])=><section key={type} className="bg-white rounded-xl p-6 mb-5"><h2 className="text-headline-sm font-semibold mb-4">{titles[type]} ({result.pagination.total})</h2>{result.data.length?<ul className="divide-y divide-outline-variant/30">{result.data.map(record=><li key={record.id}><Link className="block py-3 text-secondary hover:underline" to={`/${type}/${record.id}`}>{record.title||record.name}</Link></li>)}</ul>:<p>No matching sample records.</p>}{result.pagination.totalPages>1&&<p>Showing the first 20 matches.</p>}</section>)}</main>;
+}

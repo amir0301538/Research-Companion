@@ -1,0 +1,208 @@
+.rc-headlines {
+  margin-top: 0.25rem;
+}
+.rc-headlines__strip {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #14213d;
+  color: #fff;
+}
+.rc-headlines__label {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 1rem;
+  background: #0051d5;
+  color: #fff;
+  font:
+    700 11px/1.2 Inter,
+    sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.rc-headlines__viewport {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.rc-headlines__track {
+  display: flex;
+  width: max-content;
+  animation: rc-headlines-scroll var(--rc-headlines-duration, 75s) linear
+    infinite;
+  will-change: transform;
+}
+.rc-headlines__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  white-space: nowrap;
+}
+.rc-headlines__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-left: 1.5rem;
+  font:
+    500 13px/1.4 Inter,
+    sans-serif;
+  color: #eef0ff;
+}
+.rc-headlines__separator {
+  color: #89f5e7;
+  font-size: 11px;
+}
+.rc-headlines__strip:hover .rc-headlines__track,
+.rc-headlines__strip.rc-headlines--paused .rc-headlines__track {
+  animation-play-state: paused;
+}
+.rc-headlines__toggle {
+  flex: none;
+  height: 34px;
+  width: 34px;
+  margin: 0 0.35rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.rc-headlines__toggle:hover {
+  background: #ffffff22;
+}
+.rc-headlines__toggle:focus-visible,
+.rc-features__arrow:focus-visible,
+.rc-features__dot:focus-visible {
+  outline: 3px solid #89f5e7;
+  outline-offset: 2px;
+}
+@keyframes rc-headlines-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.rc-features {
+  --rc-cards-visible: 3;
+  --rc-card-gap: 1.5rem;
+}
+.rc-features__carousel {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 0.75rem;
+  align-items: center;
+}
+.rc-features__viewport {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px;
+}
+.rc-features__track {
+  display: flex;
+  gap: var(--rc-card-gap);
+  align-items: stretch;
+  transition: transform 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.rc-features__track > div {
+  flex: 0 0
+    calc(
+      (100% - (var(--rc-cards-visible) - 1) * var(--rc-card-gap)) /
+        var(--rc-cards-visible)
+    );
+  min-width: 0;
+}
+.rc-features__arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #c5c6ce;
+  border-radius: 50%;
+  background: #fff;
+  color: #0051d5;
+  box-shadow: 0 3px 12px #14213d1a;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.rc-features__arrow[hidden] {
+  visibility: hidden;
+  display: grid;
+}
+.rc-features__arrow:hover {
+  background: #0051d5;
+  color: #fff;
+}
+.rc-features__arrow:active {
+  transform: scale(0.95);
+}
+.rc-features__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 24px;
+  margin-top: 1rem;
+}
+.rc-features__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #c5c6ce;
+  cursor: pointer;
+  transition:
+    width 0.2s,
+    background 0.2s;
+}
+.rc-features__dot[aria-current="true"] {
+  width: 25px;
+  background: #0051d5;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rc-features {
+    --rc-cards-visible: 2;
+  }
+}
+@media (max-width: 767px) {
+  .rc-features {
+    --rc-cards-visible: 1;
+    --rc-card-gap: 1rem;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  .rc-features__carousel {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0.35rem;
+  }
+  .rc-features__arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .rc-headlines__label {
+    padding: 0 0.6rem;
+    font-size: 10px;
+  }
+  .rc-headlines__item {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-headlines__track {
+    animation: none;
+  }
+  .rc-features__track,
+  .rc-features__arrow,
+  .rc-features__dot {
+    transition: none;
+  }
+}

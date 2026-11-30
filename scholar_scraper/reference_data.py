@@ -1,8 +1,10 @@
-"""Reference data used only to enrich, never to decide scrape eligibility.
+"""HEI metadata adapters and historical affiliation compatibility.
 
-The HEI catalog may canonicalize a confident match.  An affiliation outside
-the catalog is retained as source-observed text with optional metadata empty;
-it is not rejected or mapped to a convenient known university.
+New scraping and refresh eligibility is enforced by university_catalog before
+publication expansion. DEFAULT_HEI_CATALOG is the project-selected ten targets.
+LEGACY_HEI_CATALOG and the permissive low-level adapter exist for historical
+transformation/import compatibility; they do not admit profiles through the
+scraping runner. No research-area classifier is involved.
 
 Research-area taxonomy and manual-review classifiers are intentionally absent.
 Research interests are stored regardless of discipline and a new area's
@@ -31,7 +33,7 @@ class CanonicalHEI:
 
 # Curated catalog of verified Higher Education Institutions (Pakistani HEC
 # computing universities and project target universities).
-DEFAULT_HEI_CATALOG: tuple[CanonicalHEI, ...] = (
+LEGACY_HEI_CATALOG: tuple[CanonicalHEI, ...] = (
     CanonicalHEI(
         hei_name="Hamdard University",
         short_name="HU",
@@ -392,6 +394,11 @@ DEFAULT_HEI_CATALOG: tuple[CanonicalHEI, ...] = (
     ),
 )
 
+from .university_catalog import UNIVERSITIES
+
+DEFAULT_HEI_CATALOG = tuple(CanonicalHEI(u.name, u.short, u.city, "Pakistan", u.website,
+                                       "1", u.aliases) for u in UNIVERSITIES)
+
 # Designation / role / department patterns that must NEVER be treated as an HEI name.
 ROLE_OR_DEPT_PATTERNS = (
     r"^\s*(?:prof(?:essor)?|assoc(?:iate)?\s+prof(?:essor)?|asst\.?\s+prof(?:essor)?|"
@@ -435,6 +442,10 @@ def resolve_affiliation(
       source-observed affiliation text can be preserved without invention.
       (None, status_note) only when no usable affiliation is displayed.
     """
+    from .university_catalog import resolve_university
+    match = resolve_university(affiliation_text)
+    if match.status == "MATCHED":
+        return match.university.metadata(), f"{match.method}: {match.keyword}"
     raw = (affiliation_text or "").strip()
     if not raw:
         return None, "Affiliation text is missing/empty on the Google Scholar profile."
@@ -453,7 +464,7 @@ def resolve_affiliation(
     matched_entry: Optional[CanonicalHEI] = None
     matched_alias_len = -1
 
-    for entry in catalog:
+    for entry in (LEGACY_HEI_CATALOG if catalog is DEFAULT_HEI_CATALOG else catalog):
         all_names = (entry.hei_name, *entry.aliases)
         for alias in all_names:
             alias_norm = normalize_text(alias)
@@ -499,7 +510,7 @@ def resolve_affiliation(
             "city": resolved_city,
             "country": matched_entry.country,
             "website_url": matched_entry.website_url,
-            "target_university": matched_entry.target_university,
+            "target_university": "0",
         },
         f"Mapped {raw!r} -> canonical HEI {matched_entry.hei_name!r} (city={resolved_city!r}, country={matched_entry.country!r}).",
     )

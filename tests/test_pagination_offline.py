@@ -134,7 +134,7 @@ class SimulatedScholarDOM:
         if "scholar_name" in js_code:
             return {
                 "scholar_name": "Prof. Dr. Umar Shahbaz Khan",
-                "affiliation_text": "Campus Director, Hamdard University Islamabad Campus",
+                "affiliation_text": "Professor, NUST Islamabad",
                 "verification_text": "Verified email at ceme.nust.edu.pk",
                 "header_text": "Prof. Dr. Umar Shahbaz Khan",
                 "interests": ["Embedded Systems", "Image Processing", "BCI", "Robotics", "Automation"],

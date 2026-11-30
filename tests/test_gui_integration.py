@@ -24,7 +24,7 @@ def make_profile_for_scholar_a(show_more_clicks=2):
     data = ProfileData(requested_url="https://scholar.google.com/citations?user=vdh-mOQAAAAJ",
                        google_scholar_id="vdh-mOQAAAAJ", listing_complete=True,
                        show_more_clicks=show_more_clicks, initial_row_count=1, http_status=200)
-    data.header = {"scholar_name": "Scholar A", "affiliation_text": "Example University",
+    data.header = {"scholar_name": "Scholar A", "affiliation_text": "NUST Islamabad",
                    "verification_text": "Verified email at example.edu", "header_text": "Scholar A",
                    "interests": ["General Relativity", "Physics"]}
     data.metrics = {"Citations": {"All": "123"}, "h-index": {"All": "5"}}

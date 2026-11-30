@@ -1331,7 +1331,16 @@ class ScholarScraperGUI:
         is_proxy_err = res.status in ("PROXY_ERROR", "PROXY_CONFIG_ERROR") or any(c in upper_msg for c in PROXY_ERROR_CODES)
         is_network_err = res.status == "NETWORK_ERROR"
 
-        if res.status == "PERMISSION_ERROR":
+        if res.status.startswith("UNIVERSITY_"):
+            from scholar_scraper.university_catalog import TITLES
+            title = TITLES.get(res.status.removeprefix("UNIVERSITY_"), "University Matching Error")
+            self.status_var.set(title)
+            self.last_notification_text = res.message
+            self._set_banner(res.message, kind="error")
+            self.append_log(res.message)
+            if self.show_dialogs:
+                messagebox.showerror(title, res.message, parent=self.root)
+        elif res.status == "PERMISSION_ERROR":
             self.status_var.set("CSV Permission Error")
             self.status_val_lbl.configure(fg="#DC2626")
             self.progress_pct_var.set(0.0)

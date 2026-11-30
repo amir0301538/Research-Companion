@@ -1,5 +1,39 @@
 # Google Scholar profile front-page scraper
 
+## Selected university scope
+
+New scraping and Refresh All require a unique affiliation match in the fixed
+ten-university catalog in `scholar_scraper/university_catalog.py`. This is the
+user-supplied project selection, not a dynamically fetched ranking. Ranks are
+configuration and are never used as HEI IDs or added to CSV headers.
+The gate runs after profile ownership/header checks and before SHOW MORE.
+Case, Unicode punctuation, whitespace, hyphens, and `&`/`and` are normalized
+only for matching. Full aliases and acronyms match complete words. `PU` alone
+does not match; `PU Lahore` does. Multiple matches remain ambiguous even if a
+domain corroborates one candidate. Recognized institutional subdomains can
+support a match or flag conflicting evidence; domains alone never admit a
+profile. Raw affiliation and verification text remain in profile snapshots.
+
+Research disciplines remain unrestricted. Existing non-target scholars are
+retained. Refresh visits each stored profile to recheck affiliation; an outside,
+missing, ambiguous, or conflicting affiliation fails that scholar's refresh
+without changing their previous dataset records and is recorded in the report.
+
+For existing organized datasets, run the offline, backed-up HEI normalizer once:
+
+```powershell
+python -m scholar_scraper.hei_normalization --output output
+```
+
+It retains canonical HEI IDs and created timestamps, merges confirmed aliases,
+updates scholar foreign keys, and synchronizes CSV/JSON and registry in one
+recoverable transaction. FAST/NUCES and SZABIST have explicit historical merge
+rules; other unknown institutions are preserved for review. Non-target HEIs
+receive `target_university=0`. Backups are `output_hei_backup_*` beside output;
+the mapping is `output/reports/hei_normalization_report.json`. Retired duplicate
+IDs remain reserved in the registry; renamed natural keys are recorded under
+`HEIs.historical_keys`. No scholar, publication, or research-area IDs are reset.
+
 The application opens a user-supplied Google Scholar researcher profile, clicks
 **SHOW MORE** until the publication listing is complete, and extracts only data
 shown on that profile. Publication title links are saved as `source_url`; they

@@ -148,7 +148,7 @@ def test_manual_mode_stops_on_429_without_interactive_challenge():
             return {"captcha": False, "unusual": False, "profile": True}
         if "scholar_name" in js:
             return {
-                "scholar_name": "Test Scholar", "affiliation_text": None,
+                "scholar_name": "Test Scholar", "affiliation_text": "NUST",
                 "affiliation_org_link": None, "verification_text": None,
                 "homepage_url": None, "header_text": "Test Scholar", "interests": []
             }

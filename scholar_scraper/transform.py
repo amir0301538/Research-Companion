@@ -455,7 +455,9 @@ def transform_profiles(
         raw_affiliation = re.sub(r"\s+", " ", (h.get("affiliation_text") or "").strip())
 
         # -------------------------- 1. HEIs -----------------------------------
-        hei_info, hei_note = resolve_affiliation(raw_affiliation, catalog=catalog)
+        from .university_catalog import verified_domain
+        hei_info, hei_note = resolve_affiliation(raw_affiliation, catalog=catalog,
+                                                verified_email_domain=verified_domain(h))
         if hei_info is not None:
             h_nk = hei_natural_key(hei_info["hei_name"], hei_info["country"])
             hei_id, hei_created_at = reg.get_or_create(

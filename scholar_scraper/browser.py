@@ -1535,7 +1535,7 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
             university_match = require_university(hdr_preview, data.google_scholar_id)
             if progress_callback:
                 progress_callback({"phase": "university_matched", "status": "University Matched Successfully",
-                    "message": f"Original affiliation: {university_match.raw}\nCanonical university: {university_match.university.name}\nShort name: {university_match.university.short}\nHEC rank: {university_match.university.rank}\nKeyword: {university_match.keyword}\nMethod: {university_match.method}"})
+                    "message": f"Selected 11 Target Universities\nScholar: {hdr_preview.get('scholar_name', '')}\nOriginal affiliation: {university_match.raw}\nCanonical university: {university_match.university.name}\nShort name: {university_match.university.short}\nKeyword: {university_match.keyword}\nMethod: {university_match.method}"})
             if progress_callback and hdr_preview.get("scholar_name"):
                 progress_callback({
                     "phase": "step1_header_loaded",

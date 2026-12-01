@@ -1,4 +1,4 @@
-"""Project-selected HEC catalog. Ranks are configuration, never database IDs."""
+"""Selected 11 Target Universities; positions are never database IDs."""
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class University:
-    rank: int
+    position: int
     name: str
     short: str
     city: str
@@ -19,18 +19,25 @@ class University:
                     country="Pakistan", website_url=self.website, target_university="1")
 
 
+CATALOG_LABEL = "Selected 11 Target Universities"
 UNIVERSITIES = (
-    University(1, "Quaid-e-Azam University, Islamabad", "QAU", "Islamabad", "https://www.qau.edu.pk/", ("Quaid-e-Azam University", "Quaid-i-Azam University", "Quaid e Azam University", "Quaid i Azam University", "QAU"), ("qau.edu.pk",)),
-    University(2, "University of Agriculture, Faisalabad", "UAF", "Faisalabad", "http://www.uaf.edu.pk/", ("University of Agriculture Faisalabad", "Agriculture University Faisalabad", "UAF"), ("uaf.edu.pk",)),
-    University(3, "University of the Punjab, Lahore", "PU", "Lahore", "http://www.pu.edu.pk/", ("University of the Punjab", "University of Punjab", "Punjab University", "Punjab University Lahore", "PU Lahore"), ("pu.edu.pk",)),
-    University(4, "COMSATS Institute of Information Technology", "COMSATS", "", "https://www.comsats.edu.pk/", ("COMSATS", "COMSATS University", "COMSATS University Islamabad", "COMSATS Institute of Information Technology", "CIIT", "CUI"), ("comsats.edu.pk",)),
-    University(5, "Aga Khan University", "AKU", "", "https://www.aku.edu/", ("Aga Khan University", "Aga Khan University Karachi", "AKU"), ("aku.edu",)),
-    University(6, "National University of Science & Technology (NUST)", "NUST", "Islamabad", "http://www.nust.edu.pk/", ("NUST", "National University of Sciences and Technology", "National University of Science and Technology", "National University of Sciences & Technology", "National University of Science & Technology", "NUST Islamabad", "NUST Pakistan"), ("nust.edu.pk",)),
-    University(7, "University of Karachi", "UOK", "Karachi", "http://www.uok.edu.pk/", ("University of Karachi", "Karachi University", "UOK"), ("uok.edu.pk",)),
-    University(8, "Pakistan Institute of Engineering and Applied Sciences (PIEAS), Islamabad", "PIEAS", "Islamabad", "http://www.pieas.edu.pk/", ("PIEAS", "Pakistan Institute of Engineering and Applied Sciences", "Pakistan Institute of Engineering & Applied Sciences"), ("pieas.edu.pk",)),
-    University(9, "University of Veterinary & Animal Sciences, Lahore", "UVAS", "Lahore", "http://www.uvas.edu.pk/", ("UVAS", "University of Veterinary and Animal Sciences", "University of Veterinary & Animal Sciences", "Veterinary University Lahore"), ("uvas.edu.pk",)),
-    University(10, "University of Health Sciences, Lahore", "UHS", "Lahore", "http://www.uhs.edu.pk/", ("UHS", "University of Health Sciences", "University of Health Sciences Lahore"), ("uhs.edu.pk",)),
+    University(1, "National University of Sciences and Technology", "NUST", "Islamabad", "https://nust.edu.pk", ("NUST", "NUST Islamabad", "National University of Science and Technology", "National University of Sciences & Technology", "National University of Science & Technology"), ("nust.edu.pk",)),
+    University(2, "COMSATS University Islamabad", "COMSATS", "Islamabad", "https://comsats.edu.pk", ("COMSATS", "COMSATS University", "COMSATS Institute of Information Technology", "CIIT", "CUI", "COMSATS Islamabad", "COMSATS Lahore Campus", "COMSATS Abbottabad Campus"), ("comsats.edu.pk",)),
+    University(3, "University of Engineering and Technology, Lahore", "UET Lahore", "Lahore", "https://uet.edu.pk", ("UET Lahore", "UET, Lahore", "University of Engineering and Technology Lahore", "University of Engineering & Technology Lahore", "UET"), ("uet.edu.pk",)),
+    University(4, "University of the Punjab", "PU", "Lahore", "https://pu.edu.pk", ("University of Punjab", "Punjab University", "Punjab University Lahore", "PU Lahore", "PUCIT", "Punjab University College of Information Technology", "FCIT", "Faculty of Computing and Information Technology"), ("pu.edu.pk",)),
+    University(5, "Lahore University of Management Sciences", "LUMS", "Lahore", "https://lums.edu.pk", ("LUMS", "LUMS Lahore"), ("lums.edu.pk",)),
+    University(6, "Quaid-i-Azam University", "QAU", "Islamabad", "https://qau.edu.pk", ("QAU", "Quaid-e-Azam University", "Quaid i Azam University", "Quaid e Azam University", "QAU Islamabad", "Quaid-i-Azam University Islamabad"), ("qau.edu.pk",)),
+    University(7, "Bahria University", "BU", "Islamabad", "https://bahria.edu.pk", ("Bahria University Islamabad", "Bahria University Islamabad Pakistan", "Bahria University Karachi", "Bahria University Lahore", "BU Islamabad"), ("bahria.edu.pk",)),
+    University(8, "Ghulam Ishaq Khan Institute of Engineering Sciences and Technology", "GIKI", "Topi", "https://giki.edu.pk", ("GIKI", "GIK Institute", "GIK", "Ghulam Ishaq Khan Institute", "Ghulam Ishaq Khan (GIK), Institute of Engineering Sciences and Technology", "Ghulam Ishaq Khan Institute of Engineering Sciences & Technology"), ("giki.edu.pk",)),
+    University(9, "The University of Lahore", "UOL", "Lahore", "https://uol.edu.pk", ("University of Lahore", "UOL", "UOL Lahore", "The University of Lahore, Pakistan", "University of Lahore Pakistan"), ("uol.edu.pk",)),
+    University(10, "Air University", "AU", "Islamabad", "https://au.edu.pk", ("Air University Pakistan", "Air University Islamabad", "Air University Multan", "Air University Aerospace and Aviation Campus", "AU Islamabad", "AU"), ("au.edu.pk",)),
+    University(11, "Riphah International University", "RIU", "Islamabad", "https://riphah.edu.pk", ("Riphah", "Riphah University", "Riphah International", "Riphah Islamabad", "Riphah Rawalpindi", "Riphah Lahore", "Riphah International University Islamabad", "Riphah International University Lahore", "RIU", "RIU Islamabad", "RIU Lahore"), ("riphah.edu.pk",)),
 )
+
+# Evidence only: these domains never make a removed institution eligible.
+NON_TARGET_DOMAINS = {"nu.edu.pk": "FAST-NUCES", "itu.edu.pk": "ITU", "pieas.edu.pk": "PIEAS",
+                      "neduet.edu.pk": "NED", "iba.edu.pk": "IBA Karachi", "uaf.edu.pk": "UAF",
+                      "aku.edu": "AKU", "uok.edu.pk": "UOK", "uvas.edu.pk": "UVAS", "uhs.edu.pk": "UHS"}
 
 
 def normalize_affiliation(value):
@@ -49,12 +56,14 @@ class UniversityMatch:
 
 
 TITLES = {"OUTSIDE_TARGET": "University Outside Target List", "MISSING": "University Affiliation Not Found",
-          "AMBIGUOUS": "Ambiguous University Affiliation", "CONFLICT": "Conflicting Affiliation Evidence"}
+          "AMBIGUOUS": "Ambiguous University Affiliation", "CONFLICT": "Conflicting University Information",
+          "AFFILIATION_CHANGED": "University Affiliation Changed — Review Required"}
 MESSAGES = {
-    "OUTSIDE_TARGET": "The researcher's university does not match any university in the configured HEC Top 10 catalog. This scholar cannot be added to the target dataset.",
-    "MISSING": "No university affiliation was available or could be reliably identified on this Google Scholar profile.",
-    "AMBIGUOUS": "Multiple target universities match this researcher's affiliation. A unique university could not be determined.",
+    "OUTSIDE_TARGET": "This researcher's affiliation does not match any of the 11 approved target universities. The scholar has not been added to the dataset.",
+    "MISSING": "No university affiliation could be reliably identified on this Google Scholar profile.",
+    "AMBIGUOUS": "Multiple universities match this researcher's affiliation. A unique university could not be determined.",
     "CONFLICT": "The affiliation text and verified institutional domain identify different universities. No university was assigned.",
+    "AFFILIATION_CHANGED": "The current university differs from the stored institution. Existing records were preserved for manual review.",
 }
 
 
@@ -70,10 +79,33 @@ class UniversityEligibilityError(ValueError):
 def resolve_university(affiliation_text, verified_email_domain=None):
     raw = affiliation_text or ""
     text = normalize_affiliation(raw)
+    domain = (verified_email_domain or "").strip().lower().rstrip(".")
+    domain_matches = [u for u in UNIVERSITIES if any(domain == d or domain.endswith("." + d) for d in u.domains)]
     matches = []
     for university in UNIVERSITIES:
+        # ITU's explicit name contains another university's name as a suffix.
+        # Remove only that complete phrase when looking for independent PU evidence.
+        search_text = (text.replace("information technology university of the punjab", " ")
+                       if university.short == "PU" else text)
         hits = [alias for alias in (university.name, *university.aliases)
-                if f" {normalize_affiliation(alias)} " in f" {text} "]
+                if f" {normalize_affiliation(alias)} " in f" {search_text} "]
+        # Weak acronyms/constituent-unit names need independent context.
+        strong = [h for h in hits if normalize_affiliation(h) not in
+                  {"au", "uol", "riu", "uet", "fcit", "faculty of computing and information technology"}]
+        contextual = (university in domain_matches or bool(strong))
+        if university.short in ("AU", "UOL", "RIU", "UET Lahore"):
+            context = {"AU": r"\b(?:islamabad|multan)\b", "UOL": r"\b(?:lahore|pakistan|faculty of information technology|department of computer science)\b",
+                       "RIU": r"\b(?:islamabad|rawalpindi|lahore)\b", "UET Lahore": r"\blahore\b"}
+            contextual = contextual or bool(re.search(context[university.short], text))
+        hits = [h for h in hits if h in strong or contextual]
+        excluded = ((university.short == "UET Lahore" and re.search(r"\b(?:taxila|peshawar)\b", text)) or
+                    (university.short == "UOL" and re.search(r"\b(?:london|lincoln|leicester)\b", text)) or
+                    (university.short == "IBA Karachi" and re.search(r"\bsukkur\b", text)) or
+                    (university.short == "ITU" and re.search(r"\b(?:istanbul|copenhagen|international telecommunication union)\b", text)))
+        if excluded:
+            if university in domain_matches or hits:
+                return UniversityMatch("CONFLICT", raw, (university.name, "Explicit non-target institution/city"))
+            continue
         if hits:
             matches.append((university, max(hits, key=lambda s: len(normalize_affiliation(s)))))
     names = tuple(u.name for u, _ in matches)
@@ -84,21 +116,26 @@ def resolve_university(affiliation_text, verified_email_domain=None):
     if not matches:
         return UniversityMatch("OUTSIDE_TARGET", raw)
     university, keyword = matches[0]
-    domain = (verified_email_domain or "").strip().lower().rstrip(".")
-    domain_matches = [u for u in UNIVERSITIES if any(domain == d or domain.endswith("." + d) for d in u.domains)]
+    removed_domains = [name for d, name in NON_TARGET_DOMAINS.items() if domain == d or domain.endswith("." + d)]
+    if removed_domains:
+        return UniversityMatch("CONFLICT", raw, names + tuple(removed_domains))
     if domain_matches and university not in domain_matches:
         return UniversityMatch("CONFLICT", raw, names + tuple(u.name for u in domain_matches))
     method = "EXACT" if text == normalize_affiliation(university.name) else "ACRONYM" if len(keyword.split()) == 1 else "ALIAS"
     return UniversityMatch("MATCHED", raw, names, university, keyword, method + ("+VERIFIED_DOMAIN" if domain_matches else ""))
 
 
-def require_university(header, google_id=""):
+def verified_domain(header):
     verification = header.get("verification_text") or ""
     domain = header.get("verified_email_domain")
     if not domain:
         found = re.search(r"Verified email at\s+([a-z0-9.-]+\.[a-z]{2,})", verification, re.I)
         domain = found.group(1) if found else ""
-    result = resolve_university(header.get("affiliation_text"), domain)
+    return domain or ""
+
+
+def require_university(header, google_id=""):
+    result = resolve_university(header.get("affiliation_text"), verified_domain(header))
     if result.status != "MATCHED":
         raise UniversityEligibilityError(result, header, google_id)
     return result

@@ -24,7 +24,7 @@ from scholar_scraper.id_registry import IdRegistry, RegistryError
 from scholar_scraper.output_migration import migrate_output
 from scholar_scraper.output_paths import OutputPaths
 from scholar_scraper.refresh_merge import filter_ambiguous, merge_refresh
-from scholar_scraper.university_catalog import require_university, UniversityEligibilityError
+from scholar_scraper.university_catalog import require_university, UniversityEligibilityError, UniversityMatch, resolve_university
 from scholar_scraper.reporting import (
     CsvPermissionError, assess, build_quality_report, build_report,
     load_existing_csvs, verify_csv_files_writable,
@@ -142,6 +142,13 @@ def _execute_scraper_pipeline(
         if data.google_scholar_id != google_id:
             raise ScraperError("Loaded profile Google Scholar ID does not match the requested scholar.")
         university_match = require_university(data.header, google_id)
+        if refresh_existing:
+            stored_hei = next((h for h in existing["HEIs"] if h["hei_id"] == old["hei_id"]), None)
+            previous_match = resolve_university(stored_hei["hei_name"]) if stored_hei else None
+            if not previous_match or previous_match.status != "MATCHED" or previous_match.university != university_match.university:
+                changed = UniversityMatch("AFFILIATION_CHANGED", university_match.raw,
+                    (stored_hei["hei_name"] if stored_hei else "No stored institution", university_match.university.name))
+                raise UniversityEligibilityError(changed, data.header, google_id)
         if not data.listing_complete:
             raise ScraperError("Publication listing was not fully loaded; export was stopped.")
         review = []
@@ -161,7 +168,7 @@ def _execute_scraper_pipeline(
                 for pid in changes["publications_missing_from_profile"]]
         scholar = next(r for r in transformed.tables["SCHOLARS"] if r["google_scholar_id"] == google_id)
         emit(dict(phase="university_matched", status="University Matched Successfully",
-                  message=f"Original affiliation: {university_match.raw}; Canonical university: {university_match.university.name}; Short name: {university_match.university.short}; HEC rank: {university_match.university.rank}; Keyword: {university_match.keyword}; Internal hei_id: {scholar['hei_id']}; Method: {university_match.method}"))
+                  message=f"Selected 11 Target Universities — Scholar: {scholar['scholar_name']}; Original affiliation: {university_match.raw}; Canonical university: {university_match.university.name}; Short name: {university_match.university.short}; Keyword: {university_match.keyword}; Internal hei_id: {scholar['hei_id']}; Method: {university_match.method}"))
         new_image, image_extra = image_record(out_dir, scholar, data, previous_images, stamp)
         if refresh_existing:
             old_image = next((r for r in previous_images if r["scholar_id"] == scholar["scholar_id"]), None)

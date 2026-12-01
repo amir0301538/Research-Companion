@@ -1,23 +1,53 @@
 # Google Scholar profile front-page scraper
 
-## Selected university scope
+## Selected 11 Target Universities
 
 New scraping and Refresh All require a unique affiliation match in the fixed
-ten-university catalog in `scholar_scraper/university_catalog.py`. This is the
-user-supplied project selection, not a dynamically fetched ranking. Ranks are
+eleven-university catalog in `scholar_scraper/university_catalog.py`. This is the
+user-supplied project selection, not a dynamically fetched ranking. Positions are
 configuration and are never used as HEI IDs or added to CSV headers.
 The gate runs after profile ownership/header checks and before SHOW MORE.
 Case, Unicode punctuation, whitespace, hyphens, and `&`/`and` are normalized
 only for matching. Full aliases and acronyms match complete words. `PU` alone
-does not match; `PU Lahore` does. Multiple matches remain ambiguous even if a
+does not match; `PU Lahore` does. AU, UOL, RIU, UET, FCIT and generic faculty names
+require institutional or geographic context as configured; BU alone is rejected.
+UET Taxila/Peshawar and removed universities are rejected.
+PUCIT and corroborated FCIT resolve to University of the Punjab.
+Multiple matches remain ambiguous even if a
 domain corroborates one candidate. Recognized institutional subdomains can
 support a match or flag conflicting evidence; domains alone never admit a
 profile. Raw affiliation and verification text remain in profile snapshots.
+
+The active selection is exactly NUST, COMSATS, UET Lahore, University of the
+Punjab, LUMS, QAU, Bahria University, GIKI, The University of Lahore, Air
+University and Riphah International University. All other institutions remain
+legacy data if already stored. Selection provenance and missing original
+source details are recorded in `docs/university_selection_source.md`.
+All canonical names, explicit aliases, websites, cities and supported domains
+are maintained in the catalog module. Website/city metadata reuses the existing
+verified reference catalog; no scholar homepage is used as a university website.
+Bare FCIT and the generic faculty name require a PU domain or explicit parent
+university/PUCIT in the affiliation; city alone does not suffice. Bare AU accepts
+Islamabad/Multan or its domain; UET accepts Lahore or its domain; RIU requires
+Islamabad/Rawalpindi/Lahore context or its domain. UOL requires Lahore/Pakistan,
+a displayed computing department/faculty context, or its domain. BU alone is
+never sufficient, including with a Bahria domain. Full multi-university matches
+are never resolved by arbitrarily choosing the domain-supported candidate.
 
 Research disciplines remain unrestricted. Existing non-target scholars are
 retained. Refresh visits each stored profile to recheck affiliation; an outside,
 missing, ambiguous, or conflicting affiliation fails that scholar's refresh
 without changing their previous dataset records and is recorded in the report.
+An unambiguous change to a different institution is also held for manual review;
+refresh never silently reassigns that scholar to a new university.
+
+The main `output/csv/` and `output/json/` datasets preserve legacy records.
+`output/selected_scope/csv/` and `output/selected_scope/json/dataset.json` are
+derived target-only exports committed in the same transaction after scraping,
+normalization, refresh and deletion. They include only current approved flagged
+HEIs and their related rows. Target-only analytics must use these exports or
+`selected_scope_dataset()`; the unrelated web backend is outside this change.
+Image paths in either representation remain relative to the main output root.
 
 For existing organized datasets, run the offline, backed-up HEI normalizer once:
 
@@ -33,6 +63,10 @@ receive `target_university=0`. Backups are `output_hei_backup_*` beside output;
 the mapping is `output/reports/hei_normalization_report.json`. Retired duplicate
 IDs remain reserved in the registry; renamed natural keys are recorded under
 `HEIs.historical_keys`. No scholar, publication, or research-area IDs are reset.
+When renaming, the normalizer prefers the existing registered canonical ID
+within the confirmed group, preventing an unnecessary ID change. A reserved
+canonical ID outside that group stops migration for review. The normalizer
+checks the HEI's existing official website domain when resolving weak names.
 
 The application opens a user-supplied Google Scholar researcher profile, clicks
 **SHOW MORE** until the publication listing is complete, and extracts only data

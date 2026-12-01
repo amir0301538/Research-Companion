@@ -6,6 +6,7 @@ from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
+from urllib.parse import urlparse
 
 from .dataset_ops import dataset_lock, recover_deletion
 from .frontpage_export import commit_export, load_images
@@ -26,7 +27,7 @@ def normalization_plan(tables, registry):
     result = deepcopy(tables)
     groups, reviews = {}, []
     for row in tables["HEIs"]:
-        match = resolve_university(row["hei_name"])
+        match = resolve_university(row["hei_name"], urlparse(row.get("website_url", "")).hostname)
         metadata = None
         if match.status == "MATCHED":
             metadata = match.university.metadata()
@@ -42,7 +43,10 @@ def normalization_plan(tables, registry):
     mapping, heis = [], []
     for identity, group in groups.items():
         # Prefer an already canonical row; otherwise keep the earliest ID.
-        group.sort(key=lambda pair: (pair[0]["hei_name"] != identity, int(pair[0]["hei_id"])))
+        metadata = group[0][1] or {}
+        registered_id = registry.get_id("HEIs", hei_natural_key(identity, metadata.get("country", group[0][0]["country"])))
+        group.sort(key=lambda pair: (pair[0]["hei_id"] != registered_id,
+                                     pair[0]["hei_name"] != identity, int(pair[0]["hei_id"])))
         old, metadata = group[0]
         canonical = dict(old)
         canonical["target_university"] = "0"

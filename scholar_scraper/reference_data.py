@@ -1,7 +1,7 @@
 """HEI metadata adapters and historical affiliation compatibility.
 
 New scraping and refresh eligibility is enforced by university_catalog before
-publication expansion. DEFAULT_HEI_CATALOG is the project-selected ten targets.
+publication expansion. DEFAULT_HEI_CATALOG is the project-selected eleven targets.
 LEGACY_HEI_CATALOG and the permissive low-level adapter exist for historical
 transformation/import compatibility; they do not admit profiles through the
 scraping runner. No research-area classifier is involved.
@@ -432,6 +432,7 @@ def _strip_designations_and_departments(raw_affiliation: str) -> list[str]:
 def resolve_affiliation(
     affiliation_text: Optional[str],
     catalog: tuple[CanonicalHEI, ...] = DEFAULT_HEI_CATALOG,
+    verified_email_domain: str = "",
 ) -> tuple[Optional[dict], str]:
     """
     Resolve raw Google Scholar affiliation text into a canonical HEIs attribute dict
@@ -443,7 +444,7 @@ def resolve_affiliation(
       (None, status_note) only when no usable affiliation is displayed.
     """
     from .university_catalog import resolve_university
-    match = resolve_university(affiliation_text)
+    match = resolve_university(affiliation_text, verified_email_domain)
     if match.status == "MATCHED":
         return match.university.metadata(), f"{match.method}: {match.keyword}"
     raw = (affiliation_text or "").strip()

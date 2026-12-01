@@ -232,7 +232,7 @@ class ScholarScraperGUI:
 
         subtitle_lbl = tk.Label(
             header_frame,
-            text="Extract researcher profiles and complete front-page publication listings.",
+            text="Selected 11 Target Universities — profile front-page scraping.",
             font=("Segoe UI", 10),
             fg="#94A3B8",
             bg="#0F172A",

@@ -104,6 +104,13 @@ def export_replacements(tables, images):
     payload = {entity: tables[entity] for entity in CSV_FILES}
     payload["SCHOLAR_IMAGES"] = images
     replacements["json/dataset.json"] = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    from .target_scope import selected_scope_dataset
+    scoped, scoped_images = selected_scope_dataset(tables, images)
+    replacements.update({f"selected_scope/csv/{name}": csv_bytes(ERD_ENTITIES[entity], scoped[entity])
+                         for entity, name in CSV_FILES.items()})
+    replacements["selected_scope/csv/scholar_images.csv"] = csv_bytes(IMAGE_COLUMNS, scoped_images)
+    replacements["selected_scope/json/dataset.json"] = json.dumps(
+        {**scoped, "SCHOLAR_IMAGES": scoped_images}, ensure_ascii=False, indent=2).encode("utf-8")
     return replacements
 
 
@@ -115,4 +122,7 @@ def commit_export(out_dir, tables, images, extra=None):
         current = load_existing_csvs(out_dir)
         if current != tables or load_images(out_dir) != images:
             raise ValueError("Committed export differs from validated dataset")
+        for name, body in replacements.items():
+            if (name.startswith("selected_scope/") or name == "json/dataset.json") and (Path(out_dir) / name).read_bytes() != body:
+                raise ValueError(f"Committed derived export differs: {name}")
     _commit_files(Path(out_dir), replacements, validate_after=verify)

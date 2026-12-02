@@ -6,6 +6,7 @@
 output/
 output_migration_backup_*/
 output_hei_backup_*/
+output_publication_backup_*/
 *.log
 
 # Python cache and byte-compiled files

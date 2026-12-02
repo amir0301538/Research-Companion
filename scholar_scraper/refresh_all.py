@@ -50,7 +50,7 @@ def refresh_all(out_dir, *, pipeline_runner=None, progress_callback=None,
     ready, skipped = stored_profiles(out_dir)
     report = {"started_at": datetime.now().astimezone().isoformat(), "ended_at": None,
               "total_scholars": len(ready) + len(skipped), "profile_urls_available": len(ready),
-              "successfully_refreshed": 0, "failed": 0, "blocked": 0,
+              "successfully_refreshed": 0, "failed": 0, "blocked": 0, "warnings": 0,
               "skipped": len(skipped), "skipped_scholars": skipped,
               "new_publications": 0, "existing_publications_updated": 0,
               "citation_count_changes": 0, "scholar_metric_changes": 0,
@@ -88,9 +88,11 @@ def refresh_all(out_dir, *, pipeline_runner=None, progress_callback=None,
         item = {"google_scholar_id": scholar["google_scholar_id"],
                 "scholar_id": scholar["scholar_id"], "scholar_name": scholar["scholar_name"],
                 "status": result.status, "message": result.message,
-                "changes": result.changes, "manual_review": result.review}
+                "changes": result.changes, "manual_review": result.review,
+                "publication_counts": result.publication_counts}
         report["scholars"].append(item)
-        if result.status == "SUCCESS":
+        if result.status in ("SUCCESS", "WARNING"):
+            report["warnings"] += result.status == "WARNING"
             report["successfully_refreshed"] += 1
             change = result.changes
             report["new_publications"] += change.get("new_publications", 0)
@@ -127,7 +129,7 @@ def refresh_all(out_dir, *, pipeline_runner=None, progress_callback=None,
               "progress_pct": 100 * index / len(ready)})
         _write_report(paths.report("refresh_all_report.json"), report)
     if report["status"] == "RUNNING":
-        report["status"] = "COMPLETED_WITH_ERRORS" if report["failed"] else "COMPLETED"
+        report["status"] = "COMPLETED_WITH_ERRORS" if report["failed"] else "COMPLETED_WITH_WARNINGS" if report["warnings"] else "COMPLETED"
     report["ended_at"] = datetime.now().astimezone().isoformat()
     _write_report(paths.report("refresh_all_report.json"), report)
     return report

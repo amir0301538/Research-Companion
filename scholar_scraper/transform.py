@@ -9,7 +9,7 @@ Rules:
   * Internal primary keys (hei_id, scholar_id, publication_id, research_area_id)
     are assigned deterministically via IdRegistry using stable natural keys.
   * Existing CSV files are inspected using natural keys (HEIs: hei_name+country,
-    SCHOLARS: google_scholar_id, PUBLICATIONS: title+publication_year,
+    SCHOLARS: google_scholar_id, PUBLICATIONS: source ID / complete bibliography,
     RESEARCH_AREAS: area_name) and composite bridge keys to prevent cross-run
     duplication while preserving shared records across multiple scholars.
   * Foreign keys across SCHOLARS, Scholar Research Areas, and Authors Publications
@@ -286,6 +286,9 @@ def transform_profiles(
     # Synchronize registry with existing CSV tables before any cleanup or transformation
     if existing_tables:
         reg.sync_from_tables(existing_tables, default_timestamp=timestamp)
+    from .publication_identity import PublicationResolver, complete_bibliography, same_work
+    publication_resolver = PublicationResolver(reg, existing_tables)
+    publication_decisions = []
 
     cleanup_summaries = []
     working_existing = existing_tables
@@ -374,17 +377,9 @@ def transform_profiles(
             old_pid = str(r.get("publication_id") or "").strip()
             if not title or not normalize_pub_title(title):
                 continue
-            nk = publication_natural_key(title, year)
-            if nk in pubs_by_nk:
-                canonical_pid = pubs_by_nk[nk]
-                if old_pid:
-                    pub_id_remap[old_pid] = canonical_pid
-                counters["csv_duplicates_removed"] += 1
-                counters["duplicates"] += 1
-                continue
-            pid, _ = reg.get_or_create(
-                "PUBLICATIONS", nk, timestamp=r.get("last_synced_at") or timestamp, label=title
-            )
+            # Seed by existing PK. Equal title/year rows can be distinct works.
+            pid = old_pid
+            nk = f"publication_id:{pid}"
             if old_pid:
                 pub_id_remap[old_pid] = pid
             row_copy = dict(r, publication_id=pid, title=title, publication_year=year)
@@ -559,32 +554,40 @@ def transform_profiles(
                 )
                 continue
 
-            pub_nk = publication_natural_key(title, year)
-            if pub_nk in seen_pub_for_scholar:
+            identity_row = dict(r, title=title, year=year)
+            pub_id, identity_reason, ambiguous_ids = publication_resolver.resolve(identity_row, scholar_id, gs_id, idx_raw, timestamp)
+            pub_nk = f"publication_id:{pub_id}"
+            decision = dict(google_scholar_id=gs_id, row_index=r.get("row_index", idx_raw),
+                            publication_id=pub_id, citation_for_view=citation_key,
+                            raw=dict(r), method=identity_reason, ambiguous_with=ambiguous_ids)
+            decision["review_required"] = bool(ambiguous_ids and (not complete_bibliography(identity_row) or
+                any(same_work(identity_row, publication_resolver.rows[pid]) for pid in ambiguous_ids)))
+            if not citation_key and not complete_bibliography(identity_row):
+                decision["review_required"] = True
+            publication_decisions.append(decision)
+            if pub_id in seen_pub_for_scholar:
+                decision["status"] = "CONFIRMED_DUPLICATE"
                 counters["duplicates"] += 1
                 duplicate_publications_details.append(
                     {
                         "row_index": r.get("row_index", idx_raw),
-                        "first_row_index": seen_pub_for_scholar[pub_nk],
+                        "first_row_index": seen_pub_for_scholar[pub_id],
                         "title": title,
                         "publication_year": year,
                         "natural_key": pub_nk,
                     }
                 )
                 continue
-            seen_pub_for_scholar[pub_nk] = r.get("row_index", idx_raw)
+            decision["status"] = "LINKED"
+            seen_pub_for_scholar[pub_id] = r.get("row_index", idx_raw)
             scholar_pub_count += 1
-
-            pub_id, _ = reg.get_or_create(
-                "PUBLICATIONS", pub_nk, timestamp=timestamp, label=title
-            )
 
             cites = clean_int(r.get("cited_by"))
             authors = re.sub(r"\s+", " ", (r.get("authors") or "").strip())
             venue = re.sub(r"\s+", " ", (r.get("venue") or "").strip())
             visible = " ".join([title, authors, venue])
             doi_m = DOI_RE.search(visible)
-            doi = doi_m.group(0).rstrip(".") if doi_m else ""
+            doi = r.get("digital_object_identifier") or r.get("doi") or (doi_m.group(0).rstrip(".") if doi_m else "")
 
             if not year:
                 missing_year_publications.append(
@@ -779,6 +782,7 @@ def transform_profiles(
     s["duplicate_publications_details"] = duplicate_publications_details
     s["missing_year_publications"] = missing_year_publications
     s["cleanup_summaries"] = cleanup_summaries
+    s["publication_decisions"] = publication_decisions
 
     out.validation_errors = validate_dataset(
         out.tables, unresolved_errors=out.unresolved_errors, erd_entities=ERD_ENTITIES

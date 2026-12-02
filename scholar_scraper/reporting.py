@@ -447,6 +447,14 @@ def build_quality_report(data, t, schema_check, run_info) -> str:
     def section(title):
         L.extend(["", "-" * 100, title, "-" * 100])
 
+    section("PUBLICATION SOURCE ACCOUNTING")
+    L.append(f"  Initial DOM rows: {data.initial_row_count}; final DOM rows: {data.final_row_count}")
+    L.append(f"  Pagination steps: {data.pagination_steps}")
+    L.append(f"  Raw rows: {len(data.publications)}; confirmed duplicates: {s.get('duplicates', 0)}")
+    L.append(f"  Missing required titles: {s.get('missing_title', 0)}")
+    for decision in s.get("publication_decisions", []):
+        L.append("  " + json.dumps(decision, ensure_ascii=False))
+
     # 1. Profile & Canonical HEI Mapping
     section("1. PROFILE IDENTIFICATION & CANONICAL HEI MAPPING")
     L.append(f"  Profile URL                  : {data.loaded_url or data.requested_url}")

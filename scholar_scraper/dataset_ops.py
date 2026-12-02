@@ -234,6 +234,9 @@ def delete_scholar(out_dir: Path, google_id: str):
             replacements["system/id_registry.json"] = registry_bytes
         # Keep both representations synchronized with the canonical CSV rows.
         replacements.update(export_replacements(tables, images))
+        source_trace = out_dir / "system" / "publication_sources" / f"{google_id}.json"
+        if source_trace.exists():
+            replacements[f"system/publication_sources/{google_id}.json"] = None
         for image in removed_images:
             relative = image.get("local_profile_image_path", "")
             if (relative.startswith("profile_images/") and

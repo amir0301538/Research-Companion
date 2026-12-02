@@ -195,6 +195,7 @@ class ProfileData:
     show_more_clicks: int = 0
     initial_row_count: int = 0
     pagination_steps: list = field(default_factory=list)
+    final_row_count: Optional[int] = None
     stop_reason: Optional[str] = None
     navigations: list = field(default_factory=list)
     browser_used: Optional[str] = None
@@ -1574,6 +1575,7 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
                     data.warnings.append(f"Profile image download failed: {image_error}")
             data.metrics = page.evaluate(JS_METRICS)
             data.publications = page.evaluate(JS_PUBLICATIONS)
+            data.final_row_count = page.locator(ROW_SELECTOR).count()
             footer = page.locator("#gsc_a_nn")
             data.footer_text = footer.inner_text().strip() if footer.count() else None
             log.info("Extracted %d publication rows; footer reads: %s", len(data.publications), data.footer_text)

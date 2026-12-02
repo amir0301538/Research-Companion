@@ -190,10 +190,11 @@ def validate_dataset(
         if not title:
             errors.append(f"[PUBLICATIONS row #{idx}] Required field title is empty.")
         else:
-            nk = publication_natural_key(title, year)
+            from .publication_identity import validation_key
+            nk = validation_key(r)
             if nk in pub_nat_keys:
                 errors.append(
-                    f"[PUBLICATIONS row #{idx}] Duplicate publication for normalized (title, year): ({title!r}, {year!r})."
+                    f"[PUBLICATIONS row #{idx}] Duplicate publication source identity: {nk!r}."
                 )
             pub_nat_keys.add(nk)
 

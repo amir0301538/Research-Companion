@@ -28,6 +28,7 @@ def filter_ambiguous(data, existing, scholar_id):
                 row.get("title") or "", row.get("year") or ""):
             reviews.append({"citation_for_view": key, "existing_publication_id": old["publication_id"],
                             "old_title": old["title"], "new_title": row.get("title") or "",
+                            "raw": dict(row),
                             "reason": "Title or year changed for the same citation URL; identity needs review."})
         else:
             kept.append(row)
@@ -44,16 +45,16 @@ def merge_refresh(original, transformed, data, scholar_id, timestamp):
             new_scholar[field] = old_scholar.get(field, "")
     old_pubs = {r["publication_id"]: r for r in original["PUBLICATIONS"]}
     new_pubs = {r["publication_id"]: r for r in tables["PUBLICATIONS"]}
-    old_by_nk = {publication_natural_key(r["title"], r["publication_year"]): r
-                 for r in original["PUBLICATIONS"]}
     citation_changes = []
     updated_pubs = set()
-    for raw in data.publications:
+    for decision in transformed.stats.get("publication_decisions", []):
+        if decision["status"] != "LINKED":
+            continue
+        raw = decision["raw"]
         title = (raw.get("title") or "").strip()
         if not title:
             continue
-        nk = publication_natural_key(title, raw.get("year") or "")
-        previous = old_by_nk.get(nk)
+        previous = old_pubs.get(decision["publication_id"])
         if not previous:
             continue
         target = new_pubs[previous["publication_id"]]
@@ -83,9 +84,8 @@ def merge_refresh(original, transformed, data, scholar_id, timestamp):
     new_area_links = {r["research_area_id"] for r in tables["Scholar Research Areas"]
                       if r["scholar_id"] == scholar_id}
     old_links = {r["publication_id"] for r in original["Authors Publications"] if r["scholar_id"] == scholar_id}
-    visible_nks = {publication_natural_key(r["title"], r.get("year") or "") for r in data.publications if r.get("title")}
-    visible_ids = {r["publication_id"] for r in tables["PUBLICATIONS"]
-                   if publication_natural_key(r["title"], r["publication_year"]) in visible_nks}
+    visible_ids = {d["publication_id"] for d in transformed.stats.get("publication_decisions", [])}
+    new_scholar["total_publications"] = str(sum(r["scholar_id"] == scholar_id for r in tables["Authors Publications"]))
     changes = {
         "scholar_fields": {k: {"old": old_scholar.get(k, ""), "new": new_scholar.get(k, "")}
                            for k in ("scholar_name", "hei_id", "email", "h_index", "total_citations",

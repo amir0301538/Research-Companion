@@ -82,7 +82,7 @@ def make_profile_b() -> ProfileData:
             "row_index": 1,
             # Shared publication with Profile A (with capitalization & whitespace differences!)
             "title": "  advancements,   trends and future prospects of lower limb prosthesis ",
-            "authors": "M Asif, C Two, US Khan",
+            "authors": "M Asif, MI Tiwana, US Khan",
             "venue": "IEEE Access",
             "year": "2021",
             "cited_by": "136",
@@ -127,6 +127,7 @@ def main() -> int:
             ("  ADVANCEMENTS, TRENDS   and future prospects of lower limb prosthesis ", "2021", "M Asif, MI Tiwana, US Khan"),
         ]
     )
+    prof_a_run1.publications[2]["source_url"] = prof_a_run1.publications[0]["source_url"]
     t1 = transform(prof_a_run1, TS1, registry=reg1, existing_tables=load_existing_csvs(TMP), clean_target_scholars=True)
     write_all_csvs(TMP, t1.tables, unresolved_errors=t1.unresolved_errors)
     reg1.save()
@@ -152,7 +153,7 @@ def main() -> int:
     aps_r2 = t2.tables["Authors Publications"]
 
     check(
-        "2. Existing publication is detected using normalized title + year across CSV runs",
+        "2. Existing publication is detected using complete bibliography across CSV runs",
         len(t2.tables["PUBLICATIONS"]) == 3
         and t2.stats["shared_publications_merged"] == 1,
     )

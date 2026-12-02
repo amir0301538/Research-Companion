@@ -1440,6 +1440,12 @@ class ScholarScraperGUI:
             self.append_log(res.message)
             if self.show_dialogs:
                 messagebox.showinfo("Scholar Already Stored", res.message, parent=self.root)
+        elif res.status == "WARNING":
+            self.status_var.set("Completed With Warnings")
+            self._set_banner(res.message, kind="warning")
+            self.append_log(res.message)
+            if self.show_dialogs:
+                messagebox.showwarning("Scraping Completed With Warnings", res.message, parent=self.root)
         elif res.exit_code == 0:
             self.status_var.set("Completed Successfully")
             self.status_val_lbl.configure(fg="#15803D")

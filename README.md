@@ -1,5 +1,42 @@
 # Google Scholar profile front-page scraper
 
+## Publication identity and counts
+
+Publication source IDs (`citation_for_view`) identify repeated extraction of the
+same Scholar entry. Different citation IDs within the same profile are preserved
+as separate records, even when titles and years match. Cross-profile sharing
+requires an equal DOI or equal complete, untruncated title/year/authors/venue.
+Citation counts do not participate in identity. Missing optional fields remain
+empty; uncertain bibliography is preserved separately with a review diagnostic.
+
+Existing registry entries and IDs remain in place. Newly distinct publications
+receive additional source/bibliography keys. Registry `PUBLICATIONS.sources`
+maps source citation IDs to internal IDs, including profile-specific aliases
+for shared works. Per-row trace files are saved under
+`output/system/publication_sources/<google_scholar_id>.json` in the dataset
+transaction. Deletion removes the target's trace while retaining historical
+registry reservations.
+
+`SCHOLARS.total_publications` counts stored unique author-publication links.
+On refresh, previously stored missing links remain retained for review. The GUI
+separately reports current source rows, raw rows, confirmed duplicates, linked
+IDs, skipped records and preserved identities needing review. Incomplete
+pagination or DOM/extraction count mismatch cannot replace the dataset.
+Required-field failures preserve all raw rows in a rejection report and stop
+database export. No detail pages are requested.
+
+Snapshot-only audit and controlled repair commands (repair makes a verified
+complete backup first; no network requests):
+
+```powershell
+python -m scholar_scraper.publication_audit --output output
+python -m scholar_scraper.publication_audit --output output --repair-google-id hrGhovkAAAAJ
+```
+
+The repair bypasses the already-stored notification through the existing refresh
+pipeline. Other scholars are audited, not automatically refreshed or repaired.
+Audit proposal IDs are provisional until a repair transaction commits them.
+
 ## Selected 11 Target Universities
 
 New scraping and Refresh All require a unique affiliation match in the fixed

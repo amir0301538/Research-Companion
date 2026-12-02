@@ -166,7 +166,7 @@ def make_synthetic_publications(count: int, include_duplicate_of_row_1: bool = F
     if include_duplicate_of_row_1 and pubs:
         dup = dict(pubs[0])
         dup["row_index"] = count + 1
-        dup["source_url"] += "_dup"
+        # Repeated pagination row retains the same source citation identifier.
         pubs.append(dup)
     return pubs
 

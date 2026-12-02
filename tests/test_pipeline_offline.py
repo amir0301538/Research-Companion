@@ -72,9 +72,9 @@ def make_scholar_1() -> ProfileData:
         }
 
     d.publications = [
-        row(1, "Shared Paper on Robotics", "T One, S Two", "Journal of Robotics 10, 1-12", "2022", "25", "p1"),
-        # Duplicate of row 1 on the same profile (even with different citation key)
-        row(2, "Shared Paper on Robotics!", "T One, S Two", "Journal of Robotics 10, 1-12", "2022", "25", "p1_dup"),
+        row(1, "Shared Paper on Robotics", "T One, S Scholar", "Journal of Robotics 10, 1-12", "2022", "25", "p1"),
+        # Confirmed repeat of the same source citation during extraction.
+        row(2, "Shared Paper on Robotics!", "T One, S Scholar", "Journal of Robotics 10, 1-12", "2022", "25", "p1"),
         # Truncated venue and truncated author list, missing year/citations
         row(
             3,
@@ -260,7 +260,7 @@ def main() -> int:
 
     # Test 8: Duplicate publication title/year does not create duplicate publication records
     check(
-        "8. Duplicate publication title/year does not create duplicate publication records",
+        "8. Repeated citation sources are deduplicated; complete shared bibliography is reused",
         t1.stats["duplicates"] == 1
         and t_multi.stats["shared_publications_merged"] == 1
         and len({r["publication_id"] for r in t_multi.tables["PUBLICATIONS"]}) == len(t_multi.tables["PUBLICATIONS"]),

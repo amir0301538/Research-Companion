@@ -4,7 +4,8 @@ Persistent, deterministic ID registry for database primary keys.
 Natural keys per entity:
   * HEIs           : normalized source/canonical HEI name + "|" + normalized country
   * SCHOLARS       : Google Scholar profile ID (google_scholar_id)
-  * PUBLICATIONS   : normalized publication title + "|" + publication year
+  * PUBLICATIONS   : retained legacy keys plus versioned source/bibliography keys;
+                     sources maps Scholar citation identifiers to reserved IDs
   * RESEARCH_AREAS : normalized research area name
 
 Guarantees:
@@ -152,6 +153,11 @@ class IdRegistry:
             if next_id <= max_seen:
                 next_id = max_seen + 1
             bucket["next_id"] = next_id
+            if entity == "PUBLICATIONS":
+                for source, pid in bucket.get("sources", {}).items():
+                    source_id = validate_positive_id(pid, "PUBLICATIONS.sources.id")
+                    if not source or source_id not in self._reverse[entity]:
+                        raise RegistryError(f"Invalid publication source binding: {source!r}")
 
     def load(self, path: Optional[Path] = None):
         target = Path(path) if path else self.path
@@ -305,9 +311,15 @@ class IdRegistry:
             title = (r.get("title") or "").strip()
             year = (r.get("publication_year") or "").strip()
             if title:
+                from .publication_identity import registry_key
+                raw_id = str(r.get("publication_id") or "")
+                registered_key = self._reverse["PUBLICATIONS"].get(int(raw_id)) if raw_id.isdigit() else None
+                legacy_key = publication_natural_key(title, year)
+                bound = self.get_id("PUBLICATIONS", legacy_key)
+                key = registered_key or (legacy_key if bound in (None, raw_id) else registry_key(r, index=raw_id))
                 _sync_entry(
                     "PUBLICATIONS",
-                    publication_natural_key(title, year),
+                    key,
                     r.get("publication_id") or "",
                     r.get("last_synced_at") or default_timestamp,
                     title,

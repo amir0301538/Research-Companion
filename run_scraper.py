@@ -30,7 +30,7 @@ from scholar_scraper.reporting import (
     load_existing_csvs, verify_csv_files_writable,
 )
 from scholar_scraper.transform import transform
-from scholar_scraper.validator import DatasetValidationError
+from scholar_scraper.validator import DatasetValidationError, validate_dataset
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_DOCX = HERE / "Research_Companion_ERD_Listing_Exact_Names_V2.docx"
@@ -55,6 +55,7 @@ class PipelineResult:
     show_more_clicks: int = 0
     changes: dict = field(default_factory=dict)
     review: list = field(default_factory=list)
+    publication_counts: dict = field(default_factory=dict)
 
 
 def _snapshot(path):
@@ -69,6 +70,8 @@ def _snapshot(path):
     data.listing_complete = bool(raw.get("listing_complete"))
     data.show_more_clicks = int(raw.get("show_more_clicks") or 0)
     data.initial_row_count = int(raw.get("initial_row_count") or 0)
+    data.pagination_steps = raw.get("pagination_steps") or []
+    data.final_row_count = raw.get("final_row_count")
     data.profile_image_url = data.header.get("profile_image_url")
     return data
 
@@ -101,6 +104,9 @@ def _execute_scraper_pipeline(
         verify_csv_files_writable(out_dir)
         registry = IdRegistry(Path(registry_path) if registry_path else paths.registry)
         existing = load_existing_csvs(out_dir)
+        existing_errors = validate_dataset(existing)
+        if existing_errors:
+            raise DatasetValidationError(existing_errors)
         registry.sync_from_tables(existing, default_timestamp=stamp)
         previous_images = load_images(out_dir)
         known_image_ids = {row["scholar_id"] for row in previous_images}
@@ -151,21 +157,26 @@ def _execute_scraper_pipeline(
                 raise UniversityEligibilityError(changed, data.header, google_id)
         if not data.listing_complete:
             raise ScraperError("Publication listing was not fully loaded; export was stopped.")
+        if data.final_row_count is not None and data.final_row_count != len(data.publications):
+            raise ScraperError("Final DOM row count differs from raw extraction count; export was stopped.")
         review = []
         transform_data = data
         if refresh_existing:
             transform_data, review = filter_ambiguous(data, existing, old["scholar_id"])
         transformed = transform(transform_data, stamp, registry=registry, existing_tables=existing,
                                 clean_target_scholars=not refresh_existing)
+        if transformed.validation_errors:
+            raise DatasetValidationError(transformed.validation_errors)
         changes = {}
         if refresh_existing:
             changes = merge_refresh(existing, transformed, transform_data, old["scholar_id"], stamp)
             changed_scholar = next(r for r in transformed.tables["SCHOLARS"]
                                    if r["google_scholar_id"] == google_id)
-            changed_scholar["total_publications"] = str(len(data.publications))
             changes["manual_review"] = review + [
                 {"publication_id": pid, "reason": "Absent from one fully loaded profile; link retained."}
                 for pid in changes["publications_missing_from_profile"]]
+        identity_reviews = [d for d in transformed.stats.get("publication_decisions", []) if d.get("review_required")]
+        changes.setdefault("manual_review", []).extend(identity_reviews)
         scholar = next(r for r in transformed.tables["SCHOLARS"] if r["google_scholar_id"] == google_id)
         emit(dict(phase="university_matched", status="University Matched Successfully",
                   message=f"Selected 11 Target Universities — Scholar: {scholar['scholar_name']}; Original affiliation: {university_match.raw}; Canonical university: {university_match.university.name}; Short name: {university_match.university.short}; Keyword: {university_match.keyword}; Internal hei_id: {scholar['hei_id']}; Method: {university_match.method}"))
@@ -186,6 +197,7 @@ def _execute_scraper_pipeline(
             "header": data.header, "metrics_table": data.metrics,
             "listing_complete": data.listing_complete, "show_more_clicks": data.show_more_clicks,
             "initial_row_count": data.initial_row_count, "publications_raw": data.publications,
+            "pagination_steps": data.pagination_steps, "final_row_count": data.final_row_count,
         }
         linkage_columns = ("entity", "csv_row_number", "google_scholar_id", "source_key", "label")
         linkage_path = paths.linkage
@@ -197,6 +209,9 @@ def _execute_scraper_pipeline(
                     raise ValueError("Existing record_linkage.csv has an unexpected header.")
                 previous_linkage = [row for row in reader if row.get("google_scholar_id") != google_id]
         extra = {"system/id_registry.json": registry_payload, **image_extra,
+                 f"system/publication_sources/{google_id}.json": json.dumps(
+                     transformed.stats.get("publication_decisions", []) + [dict(status="UNRESOLVED", **r) for r in review],
+                     ensure_ascii=False, indent=2).encode("utf-8"),
                  paths.relative(paths.profile_snapshot(google_id)):
                      json.dumps(raw_profile, ensure_ascii=False, indent=2).encode("utf-8"),
                  paths.relative(paths.linkage):
@@ -212,19 +227,36 @@ def _execute_scraper_pipeline(
         paths.report("extraction_report.txt").write_text(
             build_report(data, transformed, assess(data, transformed), schema_check, report_info), encoding="utf-8")
         count = sum(r["scholar_id"] == scholar["scholar_id"] for r in transformed.tables["Authors Publications"])
+        decisions = transformed.stats.get("publication_decisions", [])
+        publication_counts = dict(displayed_rows=data.final_row_count if data.final_row_count is not None else len(data.publications),
+            raw_extracted=len(data.publications), confirmed_duplicates=transformed.stats.get("duplicates", 0),
+            unique_current=len({d["publication_id"] for d in decisions}), unique_linked=count,
+            unresolved=len(review) + transformed.stats.get("missing_title", 0),
+            identity_review=sum(bool(d.get("review_required")) for d in decisions))
+        warning = bool(publication_counts["unresolved"] or publication_counts["identity_review"] or publication_counts["displayed_rows"] != publication_counts["raw_extracted"])
         location = paths.json_export if fmt == "JSON" else paths.csv("scholars.csv")
-        msg = (f"{'Profile refreshed' if refresh_existing else 'Profile scraped'}: "
-               f"{scholar['scholar_name']}; {count} linked publications; image {new_image['image_status']}. Export: {location}")
+        msg = (f"{'Scraping Completed With Warnings' if warning else 'Scraping Completed Successfully'}\n"
+               f"Scholar: {scholar['scholar_name']}\nGoogle Scholar publication rows: {publication_counts['displayed_rows']}\n"
+               f"Raw publications extracted: {publication_counts['raw_extracted']}\nConfirmed duplicates: {publication_counts['confirmed_duplicates']}\n"
+               f"Unique publications on this profile: {publication_counts['unique_current']}\n"
+               f"Unique publications linked: {count}\nUnresolved or skipped records: {publication_counts['unresolved']}\n"
+               f"Preserved identities requiring review: {publication_counts['identity_review']}\n"
+               f"Image: {new_image['image_status']}. Export: {location}")
         emit(dict(phase="completed", status="Completed", message=msg, researcher_name=scholar["scholar_name"],
                   google_scholar_id=google_id, publications_found=count, publications_processed=count,
                   show_more_clicks=data.show_more_clicks, image_status=new_image["image_status"],
                   export_format=fmt, progress_pct=100))
-        return PipelineResult(0, "SUCCESS", msg, google_id, scholar["scholar_name"], count, count,
+        return PipelineResult(0, "WARNING" if warning else "SUCCESS", msg, google_id, scholar["scholar_name"], count, count,
                               output_dir=out_dir, profile_data=data, transformed=transformed,
                               image_status=new_image["image_status"], export_format=fmt,
-                              show_more_clicks=data.show_more_clicks, changes=changes, review=review)
+                              show_more_clicks=data.show_more_clicks, changes=changes, review=review + identity_reviews, publication_counts=publication_counts)
     except Exception as error:
         text = str(error)
+        if isinstance(error, DatasetValidationError) and "data" in locals():
+            # Preserve every source row when a required field prevents export.
+            from scholar_scraper.dataset_ops import _commit_files
+            _commit_files(out_dir, {f"reports/rejected_publications_{google_id}.json": json.dumps(
+                {"errors": error.errors, "publications_raw": data.publications}, ensure_ascii=False, indent=2).encode("utf-8")})
         if isinstance(error, UniversityEligibilityError):
             status = error.status
         elif isinstance(error, ManualVerificationCancelled):

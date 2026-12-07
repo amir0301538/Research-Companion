@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from scholar_scraper.browser import (
-    PROXY_ERROR_CODES, SUGGESTED_PROXY_ERROR_MESSAGE, AccessBlockedError,
+    AccessBlockedError,
     InvalidProfileUrlError, ManualVerificationCancelled,
     ManualVerificationUnsuccessful, NetworkConnectionError, ProfileData,
-    ProxyConfigurationError, ProxyConnectionError, ScraperError,
-    parse_google_scholar_id, scrape_profile, validate_proxy_config,
+    ScraperError,
+    parse_google_scholar_id, scrape_profile,
 )
 from scholar_scraper.dataset_ops import dataset_lock, recover_deletion
 from scholar_scraper.docx_schema import validate_against_docx
@@ -82,12 +82,13 @@ def _execute_scraper_pipeline(
     from_snapshot: Optional[Path] = None, headed: bool = False,
     delay: float = 3.0, timeout_s: float = 45.0, max_show_more: int = 100,
     browser_channel: str = "auto", persistent: bool = False,
-    user_data_dir: Optional[Path] = None, proxy_url: Optional[str] = None,
+    user_data_dir: Optional[Path] = None,
     manual: bool = False, manual_wait_s: float = 600.0,
     export_format: str = "CSV",
     refresh_existing: bool = False,
     progress_callback: Optional[Callable[[dict], None]] = None,
     scrape_profile_fn=None, manual_cancel_event=None,
+    preview_callback=None, preview_interval_s: float = 1.0,
 ) -> PipelineResult:
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -130,7 +131,6 @@ def _execute_scraper_pipeline(
                       researcher_name=old["scholar_name"], google_scholar_id=google_id, progress_pct=100))
             return PipelineResult(0, "ALREADY_STORED", msg, google_id, old["scholar_name"],
                                   output_dir=out_dir, export_format=fmt)
-        validate_proxy_config(proxy_url)
         emit(dict(phase="step1_opening", status="Opening scholar profile", google_scholar_id=google_id, progress_pct=5))
         if from_snapshot:
             data = _snapshot(from_snapshot)
@@ -142,11 +142,15 @@ def _execute_scraper_pipeline(
                           manual=manual, manual_wait_s=manual_wait_s,
                           manual_cancel_event=manual_cancel_event,
                           progress_callback=lambda event: emit({**event, "progress_pct": 30}))
-            if proxy_url is not None:
-                kwargs["proxy_url"] = proxy_url
+            if preview_callback is not None:
+                kwargs.update(preview_callback=preview_callback, preview_interval_s=preview_interval_s)
             data = scraper(request_url, **kwargs)
         if data.google_scholar_id != google_id:
-            raise ScraperError("Loaded profile Google Scholar ID does not match the requested scholar.")
+            raise ScraperError(
+                "Loaded profile Google Scholar ID does not match the requested scholar. "
+                f"Requested: {google_id!r}; returned profile ID: {data.google_scholar_id!r}. "
+                "Stopped before dataset writes. Check the active application and data source."
+            )
         university_match = require_university(data.header, google_id)
         if refresh_existing:
             stored_hei = next((h for h in existing["HEIs"] if h["hei_id"] == old["hei_id"]), None)
@@ -179,6 +183,7 @@ def _execute_scraper_pipeline(
         changes.setdefault("manual_review", []).extend(identity_reviews)
         scholar = next(r for r in transformed.tables["SCHOLARS"] if r["google_scholar_id"] == google_id)
         emit(dict(phase="university_matched", status="University Matched Successfully",
+                  canonical_university=university_match.university.name,
                   message=f"Selected 11 Target Universities — Scholar: {scholar['scholar_name']}; Original affiliation: {university_match.raw}; Canonical university: {university_match.university.name}; Short name: {university_match.university.short}; Keyword: {university_match.keyword}; Internal hei_id: {scholar['hei_id']}; Method: {university_match.method}"))
         new_image, image_extra = image_record(out_dir, scholar, data, previous_images, stamp)
         if refresh_existing:
@@ -242,10 +247,11 @@ def _execute_scraper_pipeline(
                f"Unique publications linked: {count}\nUnresolved or skipped records: {publication_counts['unresolved']}\n"
                f"Preserved identities requiring review: {publication_counts['identity_review']}\n"
                f"Image: {new_image['image_status']}. Export: {location}")
-        emit(dict(phase="completed", status="Completed", message=msg, researcher_name=scholar["scholar_name"],
+        emit(dict(phase="completed", status="Completed With Warnings" if warning else "Completed", message=msg,
+                  publication_counts=publication_counts, output_location=str(location), researcher_name=scholar["scholar_name"],
                   google_scholar_id=google_id, publications_found=count, publications_processed=count,
                   show_more_clicks=data.show_more_clicks, image_status=new_image["image_status"],
-                  export_format=fmt, progress_pct=100))
+                  export_format=fmt, progress_pct=0 if warning else 100))
         return PipelineResult(0, "WARNING" if warning else "SUCCESS", msg, google_id, scholar["scholar_name"], count, count,
                               output_dir=out_dir, profile_data=data, transformed=transformed,
                               image_status=new_image["image_status"], export_format=fmt,
@@ -265,8 +271,6 @@ def _execute_scraper_pipeline(
             status = "MANUAL_UNSUCCESSFUL"
         elif isinstance(error, AccessBlockedError):
             status = "BLOCKED"
-        elif isinstance(error, (ProxyConfigurationError, ProxyConnectionError)):
-            status = "PROXY_CONFIG_ERROR" if isinstance(error, ProxyConfigurationError) else "PROXY_ERROR"
         elif isinstance(error, NetworkConnectionError):
             status = "NETWORK_ERROR"
         elif isinstance(error, (PermissionError, CsvPermissionError)):
@@ -317,7 +321,6 @@ def parse_args():
     parser.add_argument("--setup-session", action="store_true")
     parser.add_argument("--manual", action="store_true")
     parser.add_argument("--manual-wait", type=float, default=600.0)
-    parser.add_argument("--proxy")
     return parser.parse_args()
 
 
@@ -338,7 +341,7 @@ def main():
         url=url, output_dir=output, registry_path=args.registry, docx_path=Path(args.docx),
         from_snapshot=args.from_snapshot, headed=args.headed, delay=args.delay,
         timeout_s=args.timeout, max_show_more=args.max_show_more, browser_channel=args.browser_channel,
-        persistent=args.persistent, user_data_dir=Path(args.user_data_dir), proxy_url=args.proxy,
+        persistent=args.persistent, user_data_dir=Path(args.user_data_dir),
         manual=args.manual, manual_wait_s=args.manual_wait, export_format=args.export_format)
     print(result.message)
     return result.exit_code

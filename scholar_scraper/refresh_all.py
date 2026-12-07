@@ -71,7 +71,7 @@ def refresh_all(out_dir, *, pipeline_runner=None, progress_callback=None,
         def on_scholar(event):
             emit({**event, "current_scholar": index, "total_scholars": len(ready),
                   "google_scholar_id": scholar["google_scholar_id"],
-                  "progress_pct": 100 * (index - 1 + float(event.get("progress_pct", 0)) / 100) / len(ready)})
+                  "progress_pct": 100 * (index - 1) / len(ready)})
         try:
             result = run(url=scholar["url"], output_dir=out_dir, refresh_existing=True,
                          progress_callback=on_scholar, **browser_options)

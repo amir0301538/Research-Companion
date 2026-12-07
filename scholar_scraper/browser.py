@@ -13,9 +13,7 @@ import logging
 import os
 import random
 import re
-import socket
 import time
-import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -30,11 +28,6 @@ log = logging.getLogger(__name__)
 
 ROW_SELECTOR = "#gsc_a_b tr.gsc_a_tr"
 SHOW_MORE = "#gsc_bpf_more"
-
-SUGGESTED_PROXY_ERROR_MESSAGE = (
-    "Unable to connect to Google Scholar because the configured proxy connection failed. "
-    "Please check your proxy settings or select a direct connection."
-)
 
 PROXY_ERROR_CODES = (
     "ERR_PROXY_CONNECTION_FAILED",
@@ -59,7 +52,6 @@ NETWORK_ERROR_CODES = (
     "ERR_SSL_PROTOCOL_ERROR",
 )
 
-VALID_PROXY_SCHEMES = {"http", "https", "socks4", "socks5"}
 PROXY_ENV_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
 
 
@@ -91,33 +83,6 @@ class InvalidProfileUrlError(ScraperError):
     """The supplied URL is not a Google Scholar profile URL."""
 
 
-class ProxyConfigurationError(ScraperError):
-    """The configured proxy URL or setting is invalid or malformed."""
-
-    def __init__(self, message: str, proxy_server: Optional[str] = None, failed_url: Optional[str] = None):
-        self.proxy_server = proxy_server
-        self.failed_url = failed_url
-        super().__init__(message)
-
-
-class ProxyConnectionError(ScraperError):
-    """Browser navigation or pre-check failed because the proxy server refused/failed connection."""
-
-    def __init__(
-        self,
-        message: str,
-        failed_url: Optional[str] = None,
-        proxy_server: Optional[str] = None,
-        error_code: str = "ERR_PROXY_CONNECTION_FAILED",
-        raw_error: Optional[str] = None,
-    ):
-        self.failed_url = failed_url
-        self.proxy_server = proxy_server
-        self.error_code = error_code
-        self.raw_error = raw_error
-        super().__init__(message)
-
-
 class NetworkConnectionError(ScraperError):
     """Browser navigation failed due to general network connectivity issues (DNS, offline, timeout)."""
 
@@ -137,27 +102,22 @@ class NetworkConnectionError(ScraperError):
 @dataclass
 class BrowserConnectionDiagnostics:
     """
-    Lightweight browser & proxy connection diagnostics report.
+    Browser and direct-network diagnostics.
     Tracks:
       - Browser launched successfully (`browser_launched`)
       - Browser network connection status (`network_connected`)
       - Google Scholar page accessibility (`scholar_accessible`)
-      - Proxy status (`proxy_status`)
       - Navigation failure reason (`navigation_failure_reason`)
     """
 
     browser_launched: bool = False
     browser_name: Optional[str] = None
-    connection_mode: str = "direct"  # "direct" or "proxy"
-    proxy_configured: bool = False
-    proxy_server: Optional[str] = None
-    proxy_status: str = "Direct connection (no proxy configured; OS/env proxies bypassed)"
-    ambient_os_proxy_detected: Optional[str] = None
+    connection_mode: str = "direct"
     network_connected: bool = False
     scholar_accessible: bool = False
     http_status: Optional[int] = None
     target_url: Optional[str] = None
-    failure_category: Optional[str] = None  # None, "proxy_config", "proxy_connection", "network", "blocked_429_captcha", "browser_launch"
+    failure_category: Optional[str] = None  # None, "network", "blocked_429_captcha", "browser_launch"
     navigation_failure_reason: Optional[str] = None
 
     def to_dict(self) -> dict:
@@ -165,10 +125,6 @@ class BrowserConnectionDiagnostics:
             "browser_launched": self.browser_launched,
             "browser_name": self.browser_name,
             "connection_mode": self.connection_mode,
-            "proxy_configured": self.proxy_configured,
-            "proxy_server": self.proxy_server,
-            "proxy_status": self.proxy_status,
-            "ambient_os_proxy_detected": self.ambient_os_proxy_detected,
             "network_connected": self.network_connected,
             "scholar_accessible": self.scholar_accessible,
             "http_status": self.http_status,
@@ -597,244 +553,23 @@ def validate_user_data_dir(user_data_dir: Path):
                 )
 
 
-def detect_inherited_system_or_env_proxy() -> dict:
-    """
-    Inspect current environment variables and OS-level proxy settings (such as Windows
-    Internet Settings `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings`)
-    to detect whether an ambient proxy is present on the host system.
-    """
-    env_proxies = {k: os.environ[k] for k in PROXY_ENV_VARS if os.environ.get(k)}
-    try:
-        os_proxies = dict(urllib.request.getproxies())
-    except Exception:
-        os_proxies = {}
-    return {
-        "env_proxies": env_proxies,
-        "os_proxies": os_proxies,
-        "has_ambient_proxy": bool(env_proxies or os_proxies),
-    }
-
-
-def redact_proxy_url(proxy_url: Optional[str]) -> str:
-    """Return a display-safe proxy URL without username or password."""
-    cleaned = str(proxy_url or "").strip()
-    try:
-        parsed = urlparse(cleaned)
-        if parsed.scheme and parsed.hostname:
-            port = f":{parsed.port}" if parsed.port else ""
-            return f"{parsed.scheme.lower()}://{parsed.hostname}{port}"
-    except (ValueError, TypeError):
-        pass
-    return re.sub(r"(?<=://)[^/@\s]+@", "[REDACTED]@", cleaned)
-
-
-def validate_proxy_config(proxy_url: Optional[str]) -> Optional[dict]:
-    """
-    Validate an explicit proxy configuration string.
-      - If `proxy_url` is None, empty, or `'direct'` (case-insensitive), returns `None`
-        (indicating a direct browser connection).
-      - Otherwise validates scheme (`http`, `https`, `socks4`, `socks5`), hostname,
-        and port (`1..65535`).
-      - Raises `ProxyConfigurationError` if the proxy URL is malformed or invalid.
-    """
-    if proxy_url is None:
-        return None
-    cleaned = str(proxy_url).strip()
-    display_proxy = redact_proxy_url(cleaned)
-    if not cleaned or cleaned.lower() in ("direct", "none", "off"):
-        return None
-
-    try:
-        parsed = urlparse(cleaned)
-    except Exception as exc:
-        raise ProxyConfigurationError(
-            f"Invalid proxy URL '{display_proxy}': could not parse URL ({exc}). "
-            "Expected format: http://host:port or socks5://host:port.",
-            proxy_server=display_proxy,
-        ) from exc
-
-    scheme = (parsed.scheme or "").lower()
-    if scheme not in VALID_PROXY_SCHEMES:
-        raise ProxyConfigurationError(
-            f"Invalid proxy URL '{display_proxy}': unsupported or missing scheme '{parsed.scheme or ''}'. "
-            f"Supported proxy schemes are: {', '.join(sorted(VALID_PROXY_SCHEMES))} "
-            "(e.g., http://127.0.0.1:8080 or socks5://127.0.0.1:1080).",
-            proxy_server=display_proxy,
-        )
-
-    try:
-        port = parsed.port
-    except ValueError as exc:
-        raise ProxyConfigurationError(
-            f"Invalid proxy URL '{display_proxy}': port must be an integer between 1 and 65535.",
-            proxy_server=display_proxy,
-        ) from exc
-
-    hostname = (parsed.hostname or "").strip()
-    if not hostname or " " in hostname or "/" in hostname:
-        raise ProxyConfigurationError(
-            f"Invalid proxy URL '{display_proxy}': missing or invalid proxy hostname.",
-            proxy_server=display_proxy,
-        )
-    if port is None or not (1 <= int(port) <= 65535):
-        raise ProxyConfigurationError(
-            f"Invalid proxy URL '{display_proxy}': an explicit port between 1 and 65535 is required "
-            "(e.g., http://127.0.0.1:8080).",
-            proxy_server=display_proxy,
-        )
-
-    server_str = f"{scheme}://{hostname}:{port}"
-    playwright_proxy = {"server": server_str}
-    if parsed.username:
-        playwright_proxy["username"] = parsed.username
-    if parsed.password:
-        playwright_proxy["password"] = parsed.password
-
-    return {
-        "server": server_str,
-        "scheme": scheme,
-        "host": hostname,
-        "port": int(port),
-        "username": parsed.username,
-        "password": parsed.password,
-        "redacted": server_str,
-        "playwright_proxy": playwright_proxy,
-    }
-
-
-def check_proxy_reachable(proxy_cfg: dict, timeout_s: float = 3.0) -> tuple[bool, Optional[str]]:
-    """
-    Perform a lightweight TCP socket reachability check to `(host, port)` of a validated
-    proxy configuration before starting browser navigation.
-    """
-    host = proxy_cfg["host"]
-    port = int(proxy_cfg["port"])
-    try:
-        with socket.create_connection((host, port), timeout=timeout_s):
-            return True, None
-    except OSError as exc:
-        return False, f"Proxy server {proxy_cfg['redacted']} refused connection or timed out ({exc})"
-
-
-def build_playwright_proxy_settings(
-    proxy_url: Optional[str] = None,
-    verify_reachable: bool = True,
-    check_timeout_s: float = 2.5,
-    target_url: Optional[str] = None,
-) -> tuple[Optional[dict], list[str], BrowserConnectionDiagnostics]:
-    """
-    Build Playwright proxy parameters and Chromium launch arguments while populating
-    initial `BrowserConnectionDiagnostics`:
-      1. If no proxy is configured (`proxy_url=None` or `'direct'`), configures a direct
-         browser connection (`args=['--no-proxy-server']`) so Chromium never unintentionally
-         inherits a broken OS-level or environment proxy (such as Windows `socks=127.0.0.1:9050`).
-      2. If a proxy is configured, validates its syntax via `validate_proxy_config()` and
-         optionally verifies TCP reachability before launching the browser.
-    """
-    ambient = detect_inherited_system_or_env_proxy()
-    ambient_summary = None
-    if ambient["has_ambient_proxy"]:
-        parts = []
-        if ambient["os_proxies"]:
-            parts.append(f"OS proxy={ambient['os_proxies']}")
-        if ambient["env_proxies"]:
-            parts.append(f"ENV proxy={list(ambient['env_proxies'].keys())}")
-        ambient_summary = "; ".join(parts)
-
-    cfg = validate_proxy_config(proxy_url)
-    if cfg is None:
-        diag = BrowserConnectionDiagnostics(
-            connection_mode="direct",
-            proxy_configured=False,
-            proxy_server=None,
-            proxy_status=(
-                f"Direct connection (--no-proxy-server; ambient {ambient_summary} bypassed)"
-                if ambient_summary
-                else "Direct connection (no proxy configured)"
-            ),
-            ambient_os_proxy_detected=ambient_summary,
-            target_url=target_url,
-        )
-        return None, ["--no-proxy-server"], diag
-
-    diag = BrowserConnectionDiagnostics(
-        connection_mode="proxy",
-        proxy_configured=True,
-        proxy_server=cfg["redacted"],
-        proxy_status=f"Configured proxy: {cfg['redacted']} (validating...)",
-        ambient_os_proxy_detected=ambient_summary,
-        target_url=target_url,
-    )
-
-    if verify_reachable:
-        reachable, err_reason = check_proxy_reachable(cfg, timeout_s=check_timeout_s)
-        if not reachable:
-            diag.proxy_status = f"Proxy connection failed: {err_reason}"
-            diag.network_connected = False
-            diag.scholar_accessible = False
-            diag.failure_category = "proxy_connection"
-            diag.navigation_failure_reason = err_reason
-            msg = (
-                f"{SUGGESTED_PROXY_ERROR_MESSAGE}\n\n"
-                f"Configured Proxy: {cfg['redacted']}\n"
-                f"Reason: {err_reason}"
-            )
-            if target_url:
-                msg += f"\nFailed URL: {target_url}"
-            raise ProxyConnectionError(
-                msg,
-                failed_url=target_url,
-                proxy_server=cfg["redacted"],
-                error_code="ERR_PROXY_CONNECTION_FAILED",
-                raw_error=err_reason,
-            )
-        diag.proxy_status = f"Configured proxy: {cfg['redacted']} (reachable)"
-    else:
-        diag.proxy_status = f"Configured proxy: {cfg['redacted']}"
-
-    return cfg["playwright_proxy"], [f"--proxy-server={cfg['server']}"], diag
-
-
 def classify_navigation_error(
     exc: Exception,
     url: str,
-    proxy_url: Optional[str] = None,
     diagnostics: Optional[BrowserConnectionDiagnostics] = None,
     context_label: str = "profile",
 ) -> ScraperError:
     """
     Classify a Playwright navigation exception (`PlaywrightError` or `PlaywrightTimeout`)
     into a specific, user-understandable error:
-      - `ProxyConnectionError`: when `ERR_PROXY_CONNECTION_FAILED` or another proxy error code occurs.
+      - System routing failures remain general network errors.
       - `NetworkConnectionError`: when DNS, offline, timeout, or general socket errors occur.
       - `ScraperError`: fallback for any non-network browser error.
     """
     raw_text = str(exc)
     upper_text = raw_text.upper()
 
-    for code in PROXY_ERROR_CODES:
-        if code in upper_text:
-            if diagnostics is not None:
-                diagnostics.network_connected = False
-                diagnostics.scholar_accessible = False
-                diagnostics.failure_category = "proxy_connection"
-                diagnostics.navigation_failure_reason = f"Proxy connection failed ({code})"
-                diagnostics.proxy_status = f"Proxy connection failed ({code})"
-            proxy_info = f"\nConfigured Proxy: {proxy_url}" if proxy_url else ""
-            msg = (
-                f"{SUGGESTED_PROXY_ERROR_MESSAGE}\n\n"
-                f"Failed URL: {url}{proxy_info}\n"
-                f"Error Code: {code}"
-            )
-            return ProxyConnectionError(
-                msg,
-                failed_url=url,
-                proxy_server=proxy_url,
-                error_code=code,
-                raw_error=raw_text,
-            )
-
-    for code in NETWORK_ERROR_CODES:
+    for code in NETWORK_ERROR_CODES + PROXY_ERROR_CODES:
         if code in upper_text:
             if diagnostics is not None:
                 diagnostics.network_connected = False
@@ -881,14 +616,13 @@ def classify_navigation_error(
 
 
 def log_connection_diagnostics(diag: BrowserConnectionDiagnostics, logger: logging.Logger = log):
-    """Log the structured browser & proxy connection diagnostics clearly."""
+    """Log the structured browser and direct connection diagnostics clearly."""
     logger.info(
-        "[CONNECTION DIAGNOSTICS] Browser Launched: %s (%s) | Mode: %s | Proxy Status: %s | "
+        "[CONNECTION DIAGNOSTICS] Browser Launched: %s (%s) | Mode: %s | "
         "Network Connected: %s | Google Scholar Accessible: %s (HTTP %s) | Failure Reason: %s",
         "YES" if diag.browser_launched else "NO",
         diag.browser_name or "none",
         diag.connection_mode.upper(),
-        diag.proxy_status,
         "YES" if diag.network_connected else "NO",
         "YES" if diag.scholar_accessible else "NO",
         diag.http_status if diag.http_status is not None else "N/A",
@@ -909,19 +643,12 @@ def _launch(
     headless: bool,
     channel: str,
     data: ProfileData,
-    proxy_url: Optional[str] = None,
-    verify_proxy_reachable: bool = True,
 ):
     """
     channel: 'auto' (Google Chrome, then Edge, then bundled Chromium), 'chrome', 'chromium', or 'msedge'.
-    When `proxy_url` is None/'direct', passes `args=['--no-proxy-server']` so Chromium never
-    unintentionally inherits a broken OS-level or environment proxy.
+    Direct connections bypass inherited routing settings.
     """
-    pw_proxy, launch_args, _ = build_playwright_proxy_settings(
-        proxy_url=proxy_url,
-        verify_reachable=verify_proxy_reachable,
-        target_url=getattr(data, "requested_url", None),
-    )
+    launch_args = ["--no-proxy-server"]
     order = {"auto": ["chrome", "msedge", None], "chromium": [None]}.get(channel, [channel])
     last = None
     for ch in order:
@@ -932,16 +659,13 @@ def _launch(
             }
             if ch:
                 kwargs["channel"] = ch
-            if pw_proxy:
-                kwargs["proxy"] = pw_proxy
-            else:
-                kwargs["env"] = _clean_env_for_direct_connection()
+            kwargs["env"] = _clean_env_for_direct_connection()
             b = p.chromium.launch(**kwargs)
             data.browser_used = ch or "chromium (bundled)"
             log.info(
                 "Browser launched: %s (connection=%s)",
                 data.browser_used,
-                f"proxy:{pw_proxy['server']}" if pw_proxy else "direct (--no-proxy-server)",
+                "direct (--no-proxy-server)",
             )
             return b
         except PlaywrightError as e:
@@ -957,21 +681,14 @@ def _launch_persistent(
     channel: str,
     data: ProfileData,
     timeout_ms: int,
-    proxy_url: Optional[str] = None,
-    verify_proxy_reachable: bool = True,
 ):
     """
     Launches a persistent browser context using a dedicated isolated user-data directory.
     channel: 'auto' (Google Chrome, then Edge, then bundled Chromium), 'chrome', 'chromium', or 'msedge'.
-    When `proxy_url` is None/'direct', passes `args=['--no-proxy-server']` so the persistent
-    Chrome profile never unintentionally inherits a broken OS-level or environment proxy.
+    Direct connections bypass inherited routing settings.
     """
     validate_user_data_dir(user_data_dir)
-    pw_proxy, launch_args, _ = build_playwright_proxy_settings(
-        proxy_url=proxy_url,
-        verify_reachable=verify_proxy_reachable,
-        target_url=getattr(data, "requested_url", None),
-    )
+    launch_args = ["--no-proxy-server"]
     user_data_dir.mkdir(parents=True, exist_ok=True)
     order = {"auto": ["chrome", "msedge", None], "chromium": [None]}.get(channel, [channel])
     last = None
@@ -987,17 +704,14 @@ def _launch_persistent(
             }
             if ch:
                 kwargs["channel"] = ch
-            if pw_proxy:
-                kwargs["proxy"] = pw_proxy
-            else:
-                kwargs["env"] = _clean_env_for_direct_connection()
+            kwargs["env"] = _clean_env_for_direct_connection()
             ctx = p.chromium.launch_persistent_context(**kwargs)
             data.browser_used = (ch or "chromium (bundled)") + " (persistent)"
             log.info(
                 "Persistent browser launched: %s (profile: %s, connection=%s)",
                 data.browser_used,
                 user_data_dir,
-                f"proxy:{pw_proxy['server']}" if pw_proxy else "direct (--no-proxy-server)",
+                "direct (--no-proxy-server)",
             )
             return ctx
         except PlaywrightError as e:
@@ -1165,16 +879,14 @@ def scrape_profile(url: str, headless: bool = True, delay: float = 3.0,
                    manual_wait_s: float = 600.0,
                    persistent: bool = False,
                    user_data_dir: Optional[Path] = None,
-                   proxy_url: Optional[str] = None,
-                   verify_proxy_reachable: bool = True,
-                   progress_callback=None,
-                   manual_cancel_event=None) -> ProfileData:
+                                                 progress_callback=None,
+                   manual_cancel_event=None, preview_callback=None, preview_interval_s=1.0) -> ProfileData:
     data = ProfileData(requested_url=url)
     try:
         return _scrape(data, url, headless, delay, timeout_s, max_show_more, channel, manual, manual_wait_s,
                        persistent=persistent, user_data_dir=user_data_dir,
-                       proxy_url=proxy_url, verify_proxy_reachable=verify_proxy_reachable,
-                       progress_callback=progress_callback, manual_cancel_event=manual_cancel_event)
+                       progress_callback=progress_callback, manual_cancel_event=manual_cancel_event,
+                       preview_callback=preview_callback, preview_interval_s=preview_interval_s)
     except ScraperError as e:
         e.profile_data = data          # let the caller report status / landing URL
         raise
@@ -1360,38 +1072,11 @@ def is_valid_detail_url(url: Optional[str]) -> bool:
 def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
             manual=False, manual_wait_s=600.0,
             persistent=False, user_data_dir: Optional[Path] = None,
-            proxy_url: Optional[str] = None,
-            verify_proxy_reachable: bool = True,
-            progress_callback=None, manual_cancel_event=None) -> ProfileData:
+                            progress_callback=None, manual_cancel_event=None, preview_callback=None, preview_interval_s=1.0) -> ProfileData:
     data.google_scholar_id = parse_google_scholar_id(url)
     timeout_ms = int(timeout_s * 1000)
 
-    # Pre-validate proxy configuration and initialize connection diagnostics before launching browser
     conn_diag = BrowserConnectionDiagnostics(target_url=url)
-    try:
-        _, _, conn_diag = build_playwright_proxy_settings(
-            proxy_url=proxy_url,
-            verify_reachable=verify_proxy_reachable,
-            target_url=url,
-        )
-    except (ProxyConfigurationError, ProxyConnectionError) as exc:
-        if isinstance(exc, ProxyConfigurationError):
-            conn_diag.connection_mode = "proxy"
-            conn_diag.proxy_configured = True
-            conn_diag.proxy_server = str(proxy_url)
-            conn_diag.proxy_status = f"Invalid proxy configuration: {exc}"
-            conn_diag.failure_category = "proxy_config"
-            conn_diag.navigation_failure_reason = str(exc)
-        else:
-            conn_diag.connection_mode = "proxy"
-            conn_diag.proxy_configured = True
-            conn_diag.proxy_server = getattr(exc, "proxy_server", str(proxy_url))
-            conn_diag.proxy_status = f"Proxy connection failed: {exc.raw_error or exc}"
-            conn_diag.failure_category = "proxy_connection"
-            conn_diag.navigation_failure_reason = str(exc.raw_error or exc)
-        data.connection_diagnostics = conn_diag.to_dict()
-        log_connection_diagnostics(conn_diag, log)
-        raise
 
     if progress_callback:
         progress_callback({
@@ -1404,26 +1089,15 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
         stats = DiagnosticNetworkStats()
         browser = None
         context = None
+        preview = None
         try:
             try:
                 if persistent:
                     pdir = Path(user_data_dir or (Path.cwd() / ".chrome_profile"))
-                    if proxy_url is not None or not verify_proxy_reachable:
-                        context = _launch_persistent(
-                            p, pdir, headless, channel, data, timeout_ms,
-                            proxy_url=proxy_url, verify_proxy_reachable=False
-                        )
-                    else:
-                        context = _launch_persistent(p, pdir, headless, channel, data, timeout_ms)
+                    context = _launch_persistent(p, pdir, headless, channel, data, timeout_ms)
                     page = context.pages[0] if context.pages else context.new_page()
                 else:
-                    if proxy_url is not None or not verify_proxy_reachable:
-                        browser = _launch(
-                            p, headless, channel, data,
-                            proxy_url=proxy_url, verify_proxy_reachable=False
-                        )
-                    else:
-                        browser = _launch(p, headless, channel, data)
+                    browser = _launch(p, headless, channel, data)
                     context = browser.new_context(locale="en-US", viewport={"width": 1280, "height": 900})
                     page = context.new_page()
             except ScraperError as launch_err:
@@ -1451,7 +1125,7 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
             except PlaywrightTimeout as e:
                 _check_blocked(page, stats=stats)
                 classified = classify_navigation_error(
-                    e, url, proxy_url=proxy_url, diagnostics=conn_diag, context_label="profile"
+                    e, url, diagnostics=conn_diag, context_label="profile"
                 )
                 data.connection_diagnostics = conn_diag.to_dict()
                 log_connection_diagnostics(conn_diag, log)
@@ -1459,7 +1133,7 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
             except PlaywrightError as e:
                 _check_blocked(page, stats=stats)
                 classified = classify_navigation_error(
-                    e, url, proxy_url=proxy_url, diagnostics=conn_diag, context_label="profile"
+                    e, url, diagnostics=conn_diag, context_label="profile"
                 )
                 data.connection_diagnostics = conn_diag.to_dict()
                 log_connection_diagnostics(conn_diag, log)
@@ -1523,6 +1197,10 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
                 _check_blocked(page, stats=stats)
                 raise ScraperError("Profile header (#gsc_prf_in) never appeared; page layout may have changed.") from e
             _verify_profile_owner(page, data, stats=stats)
+            if preview_callback is not None:
+                from .browser_preview import BrowserPreview
+                preview = BrowserPreview(page, preview_callback, data.google_scholar_id, preview_interval_s)
+                preview.start()
             if manual:
                 data.warnings.append("Manual mode: browser was visible; the user could inspect the page.")
             try:
@@ -1587,6 +1265,8 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
                     "status": f"Extracted {len(data.publications)} raw publication rows from profile.",
                 })
         finally:
+            if preview is not None:
+                preview.close()
             data.network_stats = stats.to_dict()
             if data.connection_diagnostics is None:
                 data.connection_diagnostics = conn_diag.to_dict()

@@ -206,7 +206,8 @@ def test_gui_warning_status_and_raw_count_message():
     with patch("gui_app.messagebox.showwarning") as dialog:
         ScholarScraperGUI._handle_done_event(gui, result)
     gui.status_var.set.assert_called_with("Completed With Warnings")
-    assert dialog.call_args.args[1] == result.message
+    gui._notify.assert_called_once_with("warning", "Scraping Completed With Warnings", result.message)
+    dialog.assert_not_called()  # Rendering is now deferred; real Tk ordering is tested separately.
 
 
 def test_refresh_all_uses_source_identity_for_previously_missing_rows(tmp_path):

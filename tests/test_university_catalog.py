@@ -187,7 +187,8 @@ def test_gui_distinct_university_dialogs(status):
     result = PipelineResult(2, "UNIVERSITY_" + status, "Original affiliation: Test")
     with patch("gui_app.messagebox.showerror") as dialog:
         ScholarScraperGUI._handle_done_event(gui, result)
-    assert dialog.call_args.args[:2] == (TITLES[status], result.message)
+    gui._notify.assert_called_once_with("error", TITLES[status], result.message)
+    dialog.assert_not_called()  # Modal rendering is deferred; Tk ordering has its own GUI regression.
     gui.status_var.set.assert_called_with(TITLES[status])
 
 

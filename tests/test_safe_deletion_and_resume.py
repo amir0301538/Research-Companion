@@ -154,7 +154,9 @@ def test_gui_cancel_and_background_delete(tmp_path):
         gui.set_url("https://scholar.google.com/citations?hl=en&user=A123")
         before = bytes_before(tmp_path)
         assert gui.start_delete_scholar() is False
-        assert bytes_before(tmp_path) == before
+        after_cancel = bytes_before(tmp_path)
+        assert {k: v for k, v in after_cancel.items() if k != "logs\\scraper.log"} == {k: v for k, v in before.items() if k != "logs\\scraper.log"}
+        assert b"Deletion cancelled" in after_cancel["logs\\scraper.log"]
         assert gui.status_var.get() == "Deletion Cancelled"
         gui.confirm_delete_fn = lambda _title, body: "Shared publications" in body
         assert gui.start_delete_scholar() is True

@@ -209,3 +209,168 @@ Scholar-scoped raw profile snapshots are under `output/system/snapshots/profiles
 Unknown research areas are stored with an empty `is_computing_area`; research
 discipline never determines scraper eligibility. The displayed verified email
 domain is not converted into an invented email address.
+
+## Desktop interface and browser defaults
+
+Launch with `python gui_app.py`. The compact Tkinter interface provides Scrape
+Scholar, Delete Scholar and Refresh All Scholars in one action row, with a
+scrollable metrics and activity-log area. The main mouse wheel scrolls the page;
+text inputs and the log retain their own normal scrolling behavior.
+
+GUI scraping and Refresh All always reuse the existing dedicated `.chrome_profile`
+under the project directory. This directory is never reset by the GUI. Close other
+processes using that dedicated profile before scraping. Show Browser Window is off
+by default. Manual Verification Mode is off by default; enabling it requires a
+visible browser and disables the conflicting visibility toggle. Verification must
+be completed by the user; access restrictions are never bypassed.
+
+All browser launches use the normal direct connection, with `--no-proxy-server`
+and inherited routing environment variables removed only from the child browser
+environment. Configurable proxy APIs, credentials, controls and `--proxy` CLI support
+have been removed. DNS, timeout, system-routing, browser launch, HTTP 429 and CAPTCHA
+diagnostics remain. No Windows network settings are changed.
+
+CSV is the default display/export preference. CSV and JSON continue to mirror the
+same validated canonical dataset regardless of that preference. Profile scraping
+uses indeterminate progress while the total is unknown; batch refresh uses the
+number of scholars processed. Incomplete/blocked/failed results never show 100%.
+
+### Production launcher and test isolation
+
+Always launch the real application with `python gui_app.py` from this project.
+The production launcher pins storage to the project-root `output/` directory and
+uses `run_scraper.execute_scraper_pipeline`. `SCHOLAR_OUTPUT_DIR` no longer
+redirects the normal GUI. Explicit test instances may inject a runner/output
+folder, but their window title says **ISOLATED TEST DATA**. The old screenshot
+preview launcher is retired; it must not be used for real researcher operations.
+A mismatch between requested and returned scholar IDs still stops export.
+
+### Stable GUI operation states
+
+The progress dashboard reserves bounded rows, a four-line scrollable status area and
+space for manual/refresh controls. Long values have tooltips; complete status
+messages remain in Activity Logs and the existing log file. Backend reports and
+confirmation dialogs are retained. Values are reset for each operation; deletion
+marks scraping-only values N/A. A committed successful result stops the animation
+and sets 100% before a deferred completion dialog is displayed.
+
+GUI worker events carry operation IDs. Terminal results have a separate priority
+queue; normal log/progress handling is limited to 200 events per GUI tick, with
+log insertions batched. Stale events cannot replace a terminal or newer state.
+Logs follow the tail only when the user is already viewing it. Main viewport
+position is not changed by status updates. The backend algorithms are unchanged.
+
+
+### Preview Workspace and final desktop layout
+
+The profile input uses a compact wrapping toolbar. On wide windows the progress
+panel occupies approximately 44% of the workspace and Preview Workspace 56%;
+small windows stack the panels and retain vertical scrolling. Activity Logs span
+both panels. Production still launches with `python gui_app.py`, the real runner,
+project `output/` and the existing `.chrome_profile`.
+
+Selecting **Show Browser Window** activates a **noninteractive visual preview**
+when scraping starts, independently of Manual Verification Mode.
+It streams JPEG frames of the existing, identity-verified Chromium page using
+Playwright's CDP session and `Page.startScreencast`. It does not load a second
+page, navigate independently, copy cookies, or save frames to disk. An external
+Chrome window is available only with Manual Verification Mode. Capture supports
+both headless and headed operation and starts only when preview is selected. Refresh uses the same optional callback forwarding and its
+existing sequential algorithm; deletion opens no browser and clears old imagery.
+
+`ScholarScraperGUI.preview_interval_s` defaults to 1 second (minimum supported by
+the capture helper: 0.25 seconds). Chromium supplies frames when the page changes;
+only throttled frames are decoded/delivered. Capture is limited to 1920x1400 JPEG,
+quality 85 (the existing 1280x900 browser viewport is unchanged). The GUI keeps at most one queued frame, preserves its aspect ratio,
+and rejects old operation/profile frames. All CDP access stays on the browser
+worker; only image bytes and profile URL/ID reach Tk. Capture stops/detaches before
+the existing browser cleanup. Completion retains the last valid frame. Preview
+failure logs a warning and does not fail scraping. CDP screencasting is a Chromium
+experimental protocol feature, so browser-version compatibility remains a limit.
+
+**Guide Video** plays the recorded local guide in the same workspace. It is
+disabled during live preview. Playback setup and controls are documented below;
+install Python dependencies with `python -m pip install -r requirements.txt`.
+
+Protocol references: [Playwright CDP session](https://playwright.dev/python/docs/api/class-browsercontext#browser-context-new-cdp-session),
+[Chrome page screencasting](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-startScreencast).
+
+
+### Approved Research Companion presentation
+
+The window is branded **Research Companion — Google Scholar Scraper**, with a
+local vector academic logo. The header omits the university-count subtitle;
+the approved 11-institution eligibility catalog and university matching are
+unchanged. The Scholar ID badge sits beside the URL. Browser/export/action groups
+have separators and wrap when needed. Buttons retain their real callbacks and
+native keyboard focus, with hover and disabled styling. Cancel Verification and
+Stop Refresh are separate outlined buttons below progress, enabled only by their
+existing operation states.
+
+Full status messages are selectable in a read-only, four-line Text widget with an
+independent scrollbar. Activity Logs retain their own scrollbar below the roomy
+workspace. The main canvas scrolls the full application; scrolling either Text
+widget does not scroll the main canvas. Long metric values wrap to their actual
+allocated width and keep full-text tooltips. No production data or schema migration
+is part of this visual change.
+
+The old preview's short container constrained aspect-preserving rendering into a
+thumbnail. The preview now reserves at least 480 Tk units of height and requests
+width-derived height using the existing 1280:900 viewport aspect. It preserves
+original decoded frames, uses LANCZOS resampling, and debounces redraws by 60 ms.
+Incoming frame contents do not change panel geometry. Resizing uses existing
+image data and makes no extra browser request. Chrome is separately interactive
+only with Manual Verification Mode; the preview is visual only. Native Tk panels use soft rectangular
+borders rather than a custom rounded-window embedding system.
+
+
+### Guide playback and independent browser modes
+
+Guide Video now discovers exactly one supported local file in project-relative
+`Video/`. Missing or multiple files produce a readable workspace error. Playback
+is embedded in the existing workspace using `python-vlc` and a matching 64-bit
+VLC runtime (installed here: VLC 3.0.24). On another Windows computer install VLC
+from VideoLAN and run `python -m pip install -r requirements.txt`. The original
+video remains unchanged. Play/pause, stop, seeking, elapsed/total time, volume,
+mute and Return to Preview are provided. libVLC decodes and synchronizes audio
+and video asynchronously in-process. Returning, closing the app, or starting live
+preview releases player/media/instance resources and cancels polling. No external
+VLC player window or process is launched.
+
+Show Browser Window now means internal preview only. Manual Verification Mode is
+independent and alone determines whether Chrome is headed. The combinations are:
+unchecked/unchecked=headless without preview; checked/unchecked=headless with
+preview; unchecked/checked=headed without preview; checked/checked=headed with
+preview. Persistent `.chrome_profile`, direct networking and access-restriction
+handling are unchanged. Headless scraping without preview can leave the guide
+playing; starting preview stops the guide and audio first. Frame frequency,
+quality, queue bounds and Playwright thread ownership are unchanged.
+
+Wrapped toolbar groups align left instead of separating Export Format at the
+right edge. Actual group requests determine whether browser/export share a row;
+actions wrap as one group. No backend refresh algorithm is changed.
+
+
+### Guide player controls
+
+The guide retains the existing libVLC engine and original local media. Its dark
+control bar uses vector icons, a blue click/drag timeline with hover timestamps,
+and elapsed/total time read from the media engine. The bar stays visible below
+the native video surface: this avoids unreliable Tk overlays over Direct3D video.
+The speaker reveals a compact volume slider; the reserved slot prevents layout
+movement. Leaving the group hides it after 450 ms unless it is being adjusted.
+Mute restores the previous nonzero volume. The gear menu offers 0.25x through 3x
+in 0.25x steps, checks the actual libVLC rate and reports rejection. Audio time
+stretching is enabled; perceived pitch quality still depends on libVLC/audio.
+
+Fullscreen promotes the same Tk player frame with `wm manage` and restores it
+with `wm forget`. The video HWND and media player are retained; no second media
+instance or restart is needed. Escape exits fullscreen. Normal playback remains
+embedded. The close icon returns to Preview Workspace and releases audio/video.
+
+With focus on a player control (or the fullscreen player), Space/K toggles play,
+Left/Right seeks five seconds, Up/Down changes volume by five, M toggles mute,
+F toggles fullscreen, and Escape dismisses settings/exits fullscreen. These
+bindings are scoped to player widgets and do not intercept the URL or log inputs.
+Click-to-toggle on the native video surface and auto-hiding overlay controls are
+not implemented; the always-visible control bar is the reliable supported option.

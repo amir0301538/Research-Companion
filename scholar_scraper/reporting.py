@@ -553,7 +553,7 @@ def build_quality_report(data, t, schema_check, run_info) -> str:
     # 3. Primary Key, Foreign Key & Schema Validation Status
     section("3. PRIMARY KEY, FOREIGN KEY & SCHEMA VALIDATION")
     ok_docx, docx_msgs = schema_check
-    L.append(f"  DOCX Data Dictionary Header Match : {'PASSED' if ok_docx else 'FAILED'}")
+    L.append("  CSV format: built-in definitions")
     for m in docx_msgs:
         L.append(f"    - {m}")
     val_errs = t.validation_errors
@@ -750,9 +750,9 @@ def build_report(data, t, assessment, schema_check, run_info) -> str:
     L += [f"    - {u}" for u in navs]
     L.append("  Publication links opened                : 0 (title hrefs were read from the DOM only)")
     L.append("  Screenshot used as data source          : No (all values come from the live DOM)")
-    L.append("  CSV header verification against DOCX    :")
+    L.append("  CSV format information                   :")
     ok, msgs = schema_check
-    L.append(f"    Result: {'PASSED' if ok else ('NOT VERIFIED' if ok is None else 'FAILED')}")
+    L.append("    Built-in CSV format; relational validation reported below.")
     L += [f"    - {m}" for m in msgs]
     L.append(f"  Relational PK/FK validation             : {'PASSED' if not t.validation_errors else 'FAILED'}")
     L.append("  Missing optional values                 : Left empty (never fabricated or guessed)")

@@ -18,7 +18,6 @@ from scholar_scraper.browser import (
     parse_google_scholar_id, scrape_profile,
 )
 from scholar_scraper.dataset_ops import dataset_lock, recover_deletion
-from scholar_scraper.docx_schema import validate_against_docx
 from scholar_scraper.frontpage_export import commit_export, csv_bytes, image_record, load_images
 from scholar_scraper.id_registry import IdRegistry, RegistryError
 from scholar_scraper.output_migration import migrate_output
@@ -33,7 +32,7 @@ from scholar_scraper.transform import transform
 from scholar_scraper.validator import DatasetValidationError, validate_dataset
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_DOCX = HERE / "Research_Companion_ERD_Listing_Exact_Names_V2.docx"
+DEFAULT_DOCX = None  # Legacy argument only; no document is read.
 
 
 @dataclass
@@ -78,7 +77,7 @@ def _snapshot(path):
 
 def _execute_scraper_pipeline(
     url: Optional[str] = None, output_dir: Path = HERE / "output",
-    registry_path: Optional[Path] = None, docx_path: Path = DEFAULT_DOCX,
+    registry_path: Optional[Path] = None, docx_path: Optional[Path] = None,
     from_snapshot: Optional[Path] = None, headed: bool = False,
     delay: float = 3.0, timeout_s: float = 45.0, max_show_more: int = 100,
     browser_channel: str = "auto", persistent: bool = False,
@@ -97,9 +96,7 @@ def _execute_scraper_pipeline(
     if fmt not in ("CSV", "JSON"):
         return PipelineResult(2, "INVALID_FORMAT", "Export format must be CSV or JSON.", output_dir=out_dir)
     emit = progress_callback or (lambda event: None)
-    schema_check = validate_against_docx(str(docx_path))
-    if not schema_check[0]:
-        return PipelineResult(3, "SCHEMA_ERROR", "Core CSV headers do not match the ERD document.", output_dir=out_dir)
+    schema_check = (None, ["Built-in CSV format used; no external document required."])
     stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
     try:
         verify_csv_files_writable(out_dir)
@@ -308,7 +305,7 @@ def parse_args():
     parser.add_argument("--url", default=os.environ.get("SCHOLAR_URL"))
     parser.add_argument("--output", default=str(HERE / "output"))
     parser.add_argument("--registry")
-    parser.add_argument("--docx", default=str(DEFAULT_DOCX))
+    parser.add_argument("--docx", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--from-snapshot")
     parser.add_argument("--export-format", choices=("csv", "json"), default="csv")
     parser.add_argument("--headed", action="store_true")
@@ -338,7 +335,7 @@ def main():
     logging.basicConfig(filename=paths.log(), level=logging.INFO)
     url = args.url or ("" if args.from_snapshot else input("Enter Google Scholar profile URL: ").strip())
     result = execute_scraper_pipeline(
-        url=url, output_dir=output, registry_path=args.registry, docx_path=Path(args.docx),
+        url=url, output_dir=output, registry_path=args.registry, docx_path=None,
         from_snapshot=args.from_snapshot, headed=args.headed, delay=args.delay,
         timeout_s=args.timeout, max_show_more=args.max_show_more, browser_channel=args.browser_channel,
         persistent=args.persistent, user_data_dir=Path(args.user_data_dir),

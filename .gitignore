@@ -30,3 +30,22 @@ tests/_tmp_*/
 
 # Unrelated local CAPTCHA training data (never part of the scraper repository)
 Recaptcha Dataset/
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+node_modules/
+*.log
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+output/
+node_modules/
+*.log

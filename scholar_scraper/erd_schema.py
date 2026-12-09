@@ -1,11 +1,4 @@
-"""
-ERD schema definitions for the entities populated from a Google Scholar profile.
-
-Column names are copied EXACTLY (spelling, case, underscores, order) from
-"Research_Companion_ERD_Listing_Exact_Names_V2.docx". At runtime the scraper
-re-reads the DOCX (see docx_schema.py) and aborts if these lists ever drift
-from the document, so CSV headers can never silently diverge from the ERD.
-"""
+"""Built-in CSV schema definitions. No external DOCX required."""
 
 from collections import OrderedDict
 

@@ -1,0 +1,7 @@
+
+  VITE v7.3.8  ready in 909 ms
+
+  ➜  Local:   http://localhost:4173/
+  ➜  Network: http://192.168.1.8:4173/
+6:22:22 PM [vite] (client) hmr update /src/components/modals/CvViewerModal.tsx, /src/styles.css
+6:22:31 PM [vite] (client) hmr update /src/components/modals/CvViewerModal.tsx, /src/styles.css

@@ -1,0 +1,13 @@
+{
+  "checks": 63,
+  "passed": 63,
+  "browserErrors": [],
+  "widths": [
+    1440,
+    1024,
+    768,
+    390
+  ],
+  "emailMode": "preview",
+  "timestamp": "2026-12-09T13:23:17.281Z"
+}

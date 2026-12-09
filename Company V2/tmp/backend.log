@@ -1,0 +1,38 @@
+[2J[3J[H[[90m6:20:44 PM[0m] Starting compilation in watch mode...
+
+[[90m6:20:47 PM[0m] Found 0 errors. Watching for file changes.
+
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +13ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] ThrottlerModule dependencies initialized +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +3ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] TeamModule dependencies initialized +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] AppModule dependencies initialized +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] MailModule dependencies initialized +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] ContactModule dependencies initialized +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [InstanceLoader] CvModule dependencies initialized +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RoutesResolver] AppController {/api}: +7ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/health, GET} route +4ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RoutesResolver] TeamController {/api/team}: +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/team, GET} route +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/team/:memberId, GET} route +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RoutesResolver] CvController {/api/cvs}: +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/forward, POST} route +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/metadata, GET} route +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/preview, GET} route +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/download, GET} route +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/request-verification, POST} route +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/cvs/:memberId/send-email, POST} route +1ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RoutesResolver] ContactController {/api/contact}: +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [RouterExplorer] Mapped {/api/contact, POST} route +0ms
+[Nest] 17148  - 12/09/2026, 6:20:48 PM     LOG [NestApplication] Nest application successfully started +3ms
+
+AAA Nexus API listening on http://localhost:4174/api
+[Nest] 23484  - 12/09/2026, 6:22:56 PM     LOG [MailService] verification email prepared (preview); message id <76dc404c-6fe1-029b-c133-1b90d4f20ae1@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:22:57 PM     LOG [MailService] profile email prepared (preview); message id <92d15649-25e8-9dfe-97e1-046e336dd6b7@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:22:59 PM     LOG [MailService] verification email prepared (preview); message id <ae5c3e2d-35d2-72ae-695a-35f1158ec4c6@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:22:59 PM     LOG [MailService] profile email prepared (preview); message id <14f1676f-04a2-b0f3-9695-56d7a6cbdd99@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:23:02 PM     LOG [MailService] verification email prepared (preview); message id <8807b3ea-212a-0dd2-2c4c-a1e23dbe72da@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:23:02 PM     LOG [MailService] profile email prepared (preview); message id <ab95aba0-b23f-94a5-db76-28dc86ab1150@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:23:12 PM     LOG [MailService] contact email prepared (preview); message id <a91df5b8-ef8f-c4c1-56a0-2f0850755330@aaa-nexus.local>
+[Nest] 23484  - 12/09/2026, 6:23:12 PM     LOG [MailService] contact email prepared (preview); message id <69e1fda9-6e22-6474-6e49-9a54444ad589@aaa-nexus.local>

@@ -1,0 +1,5 @@
+# Security review
+
+Mock development: JWT secret is required for user-service startup, bcrypt hashes are memory-only, registration cannot set roles, server guards protect `/auth/me` and `/admin/access`, and auth routes have per-process rate limits. Gateway uses Helmet and Nest validation, and services bind locally by default. The five-process test checks missing/invalid tokens and rejects an ordinary user at the admin check. This is not a penetration test.
+
+Remaining risks: no authorized administrator bootstrap, persistent users, revocation, refresh tokens, user profile update or authenticated admin functionality; local UI still contains demo profile/admin content. JWT is JavaScript-accessible while in memory and susceptible to XSS. Rate limiting and accounts are not shared between processes. Account registration returns conflict for duplicate email and the current login path may have timing differences for unknown accounts. TCP has no service authentication or encryption. Oracle is unverified. Public production deployment is not authorized or safe on this foundation.

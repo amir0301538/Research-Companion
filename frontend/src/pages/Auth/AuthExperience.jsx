@@ -1,0 +1,8 @@
+import { Link } from "react-router-dom";
+import Icon from "../../components/common/Icon";
+import { useCrystalTheme } from "../../components/common/CrystalUI";
+export default function AuthExperience({mode="login",children}) {
+ const admin=mode==="admin", register=mode==="register";
+ const {brandSrc,authArtSrc}=useCrystalTheme();
+ return <main className="rc-auth"><div className="rc-auth-grid"><aside className="rc-auth-visual"><Link to="/" className="rc-auth-brand"><img className="rc-original-logo" src={brandSrc} alt="Research Companion"/></Link><div><span className="rc-auth-kicker">{admin?"Administration":"Research discovery"}</span><h1>{admin?"Manage academic research with confidence.":"Your next research discovery starts here."}</h1><p>{admin?"Manage scholarly records and research datasets in one workspace.":"Discover scholars, explore publications and find research opportunities that match your interests."}</p></div><img className="rc-auth-art" src={authArtSrc} alt="Research analytics illustration"/><div className="rc-auth-benefits">{(admin?["Manage academic records","Maintain research datasets"]:["Explore research trends","Compare scholars and universities","Get research recommendations"]).map(t=><div key={t}><Icon name="check_circle"/>{t}</div>)}</div></aside><section className="rc-auth-form"><div className="rc-auth-links"><Link to="/"><Icon name="arrow_back"/> Back to home</Link><Link to={register||admin?"/login":"/register"}>{register||admin?"Scholar login":"Create account"}</Link></div>{children}<p className="rc-auth-copy">© 2026 Research Companion</p></section></div></main>;
+}

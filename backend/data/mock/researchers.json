@@ -1,0 +1,94 @@
+[
+  {
+    "id": "umar-khan",
+    "name": "Prof. Dr. Umar Shahbaz Khan",
+    "initials": "UK",
+    "universityId": "hamdard",
+    "universityName": "Hamdard University",
+    "publications": 145,
+    "citations": 2375,
+    "hIndex": 28,
+    "areaIds": [
+      "artificial-intelligence",
+      "robotics",
+      "engineering",
+      "medicine-healthcare",
+      "computer-vision"
+    ],
+    "areaNames": [
+      "Artificial Intelligence",
+      "Engineering",
+      "Medicine & Healthcare",
+      "Robotics",
+      "Computer Vision"
+    ],
+    "status": "Expert",
+    "sourceUrl": null
+  },
+  {
+    "id": "sajid-qureshi",
+    "name": "Dr. Muhammad Sajid Qureshi",
+    "initials": "SQ",
+    "universityId": "riphah",
+    "universityName": "Riphah International University",
+    "publications": 3,
+    "citations": 30,
+    "hIndex": 3,
+    "areaIds": [
+      "data-science",
+      "software-engineering",
+      "education-pedagogy"
+    ],
+    "areaNames": [
+      "Data Science",
+      "Education & Pedagogy",
+      "Software Engineering"
+    ],
+    "status": "Novice",
+    "sourceUrl": null
+  },
+  {
+    "id": "takreem-haider",
+    "name": "Takreem Haider",
+    "initials": "TH",
+    "universityId": "nust",
+    "universityName": "National University of Sciences and Technology (NUST)",
+    "publications": 17,
+    "citations": 235,
+    "hIndex": 8,
+    "areaIds": [
+      "artificial-intelligence",
+      "data-science",
+      "cyber-security"
+    ],
+    "areaNames": [
+      "Artificial Intelligence",
+      "Cyber Security",
+      "Data Science"
+    ],
+    "status": "Senior",
+    "sourceUrl": null
+  },
+  {
+    "id": "mansoor-khan",
+    "name": "Dr Mansoor Ahmed Khan",
+    "initials": "MK",
+    "universityId": "air",
+    "universityName": "Air University",
+    "publications": 13,
+    "citations": 221,
+    "hIndex": 7,
+    "areaIds": [
+      "engineering",
+      "cyber-security",
+      "robotics"
+    ],
+    "areaNames": [
+      "Cyber Security",
+      "Engineering",
+      "Robotics"
+    ],
+    "status": "Senior",
+    "sourceUrl": null
+  }
+]

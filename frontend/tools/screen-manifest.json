@@ -1,0 +1,290 @@
+[
+  {
+    "source": "research_companion_landing_page/code.html",
+    "name": "landing_page",
+    "feature": "Home",
+    "component": "HomePage",
+    "route": "/",
+    "layout": "Main",
+    "bodyClass": "bg-surface font-body-md text-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_scholar_login/code.html",
+    "name": "scholar_login",
+    "feature": "Auth",
+    "component": "LoginPage",
+    "route": "/login",
+    "layout": "Auth",
+    "bodyClass": "bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex items-center justify-center p-gutter"
+  },
+  {
+    "source": "research_companion_scholar_signup/code.html",
+    "name": "scholar_signup",
+    "feature": "Auth",
+    "component": "RegisterPage",
+    "route": "/register",
+    "layout": "Auth",
+    "bodyClass": "bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex items-center justify-center p-gutter"
+  },
+  {
+    "source": "research_companion_research_interest_onboarding/code.html",
+    "name": "research_interest_onboarding",
+    "feature": "Auth",
+    "component": "OnboardingPage",
+    "route": "/onboarding",
+    "layout": "Auth",
+    "bodyClass": "bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex items-center justify-center p-gutter"
+  },
+  {
+    "source": "research_companion_research_dashboard/code.html",
+    "name": "research_dashboard",
+    "feature": "Dashboard",
+    "component": "DashboardPage",
+    "route": "/dashboard",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_explore_research_areas/code.html",
+    "name": "explore_research_areas",
+    "feature": "ResearchAreas",
+    "component": "ResearchAreasPage",
+    "route": "/research-areas",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_research_area_details/code.html",
+    "name": "research_area_details",
+    "feature": "ResearchAreas",
+    "component": "ResearchAreaDetailsPage",
+    "route": "/research-areas/:areaId",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_scholar_search/code.html",
+    "name": "scholar_search",
+    "feature": "Researchers",
+    "component": "ResearchersPage",
+    "route": "/researchers",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_scholar_profile_details/code.html",
+    "name": "scholar_profile_details",
+    "feature": "Researchers",
+    "component": "ResearcherDetailsPage",
+    "route": "/researchers/:researcherId",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_publication_search/code.html",
+    "name": "publication_search",
+    "feature": "Publications",
+    "component": "PublicationsPage",
+    "route": "/publications",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_publication_details/code.html",
+    "name": "publication_details",
+    "feature": "Publications",
+    "component": "PublicationDetailsPage",
+    "route": "/publications/:publicationId",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_universities_directory/code.html",
+    "name": "universities_directory",
+    "feature": "Universities",
+    "component": "UniversitiesPage",
+    "route": "/universities",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_university_profile_details/code.html",
+    "name": "university_profile_details",
+    "feature": "Universities",
+    "component": "UniversityDetailsPage",
+    "route": "/universities/:universityId",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_influential_scholars/code.html",
+    "name": "influential_scholars",
+    "feature": "Rankings",
+    "component": "ScholarRankingsPage",
+    "route": "/rankings/researchers",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_influential_universities/code.html",
+    "name": "influential_universities",
+    "feature": "Rankings",
+    "component": "UniversityRankingsPage",
+    "route": "/rankings/universities",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_research_analytics/code.html",
+    "name": "research_analytics",
+    "feature": "Analytics",
+    "component": "AnalyticsPage",
+    "route": "/analytics",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_trending_research_areas/code.html",
+    "name": "trending_research_areas",
+    "feature": "ResearchAreas",
+    "component": "TrendingAreasPage",
+    "route": "/trends",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_research_recommendations/code.html",
+    "name": "research_recommendations",
+    "feature": "Recommendations",
+    "component": "RecommendationsPage",
+    "route": "/recommendations",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_my_favourites/code.html",
+    "name": "my_favourites",
+    "feature": "Favourites",
+    "component": "FavouritesPage",
+    "route": "/favourites",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_my_research_interests/code.html",
+    "name": "my_research_interests",
+    "feature": "Profile",
+    "component": "ResearchInterestsPage",
+    "route": "/interests",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_my_profile_and_account_settings/code.html",
+    "name": "my_profile_and_account_settings",
+    "feature": "Profile",
+    "component": "ProfilePage",
+    "route": "/profile",
+    "layout": "Dashboard",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_admin_login/code.html",
+    "name": "admin_login",
+    "feature": "Auth",
+    "component": "AdminLoginPage",
+    "route": "/admin/login",
+    "layout": "Auth",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_admin_dashboard/code.html",
+    "name": "admin_dashboard",
+    "feature": "Admin",
+    "component": "AdminDashboardPage",
+    "route": "/admin",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_manage_scholars/code.html",
+    "name": "manage_scholars",
+    "feature": "Admin",
+    "component": "ManageResearchersPage",
+    "route": "/admin/researchers",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_manage_publications/code.html",
+    "name": "manage_publications",
+    "feature": "Admin",
+    "component": "ManagePublicationsPage",
+    "route": "/admin/publications",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_manage_universities/code.html",
+    "name": "manage_universities",
+    "feature": "Admin",
+    "component": "ManageUniversitiesPage",
+    "route": "/admin/universities",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_manage_research_areas/code.html",
+    "name": "manage_research_areas",
+    "feature": "Admin",
+    "component": "ManageResearchAreasPage",
+    "route": "/admin/research-areas",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_google_scholar_data_acquisition/code.html",
+    "name": "google_scholar_data_acquisition",
+    "feature": "Admin",
+    "component": "DataAcquisitionPage",
+    "route": "/admin/acquisition",
+    "layout": "Admin",
+    "bodyClass": "bg-surface font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_dataset_import_and_validation/code.html",
+    "name": "dataset_import_and_validation",
+    "feature": "Admin",
+    "component": "DatasetImportPage",
+    "route": "/admin/import",
+    "layout": "Admin",
+    "bodyClass": "bg-surface-container-low font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_data_quality_review/code.html",
+    "name": "data_quality_review",
+    "feature": "Admin",
+    "component": "DataQualityPage",
+    "route": "/admin/quality",
+    "layout": "Admin",
+    "bodyClass": "bg-surface-container-low font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_publication_research_area_review/code.html",
+    "name": "publication_research_area_review",
+    "feature": "Admin",
+    "component": "PublicationAssignmentPage",
+    "route": "/admin/assignments",
+    "layout": "Admin",
+    "bodyClass": "bg-surface-container-low font-body-md text-on-surface antialiased"
+  },
+  {
+    "source": "research_companion_analytics_and_recommendation_management/code.html",
+    "name": "analytics_and_recommendation_management",
+    "feature": "Admin",
+    "component": "ProcessingPage",
+    "route": "/admin/processing",
+    "layout": "Admin",
+    "bodyClass": "bg-surface-container-low font-body-md text-on-surface antialiased"
+  }
+]

@@ -1,0 +1,3 @@
+# Oracle query catalog
+
+No Phase 2 schema-dependent SQL or Oracle academic/analytics repository query has been implemented. All such mappings are **PENDING_SCHEMA_VERIFICATION** and live execution is **NOT RUN**. In Oracle mode academic/analytics operations return unavailable; no mock fallback occurs. Academic startup still uses the Phase 1 pool, and its health check and `scripts/db-check.cjs` run only `SELECT 1 AS CONNECTION_OK FROM DUAL` to check connectivity. There are no entity table joins, pagination SQL or bind mappings to document yet. Metadata-only USER_* and optional ALL_* queries are in `scripts/oracle-schema-inspection.sql`; no data modification is performed.

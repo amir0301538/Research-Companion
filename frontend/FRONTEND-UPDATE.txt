@@ -1,0 +1,13 @@
+RESEARCH COMPANION — THEME FIXES V3
+
+Changes from V2:
+- Restored the previous transparent Glacier and Solar magnifying-glass/globe logo assets, unchanged. Removed the white navbar logo card.
+- One shared dark gradient per theme for main banners (including Analytics, Recommendations and Scraper heading), recommendation secondary banner, homepage carousel, authentication panel and footer.
+- White banner action buttons have dark theme-colored text and icons, including on hover. The Researcher, University ranking and Analytics actions are covered.
+- All four How It Works illustrations now have theme-matched SVG versions; login artwork and introductory video poster also follow the selected palette.
+- Scholar chips use distinct theme-aware backgrounds. Stored theme is applied before the app renders.
+- Existing voice, navigation, database, API, recommendation logic and scraper service are unchanged.
+
+Install: Stop npm run dev, back up the frontend, extract the ZIP and copy the contents of its frontend folder over your existing frontend folder. Keep your local .env and node_modules. Run npm run dev and press Ctrl+F5 in the browser. Test the theme toggle on Analytics, Recommendations, University Rankings and How It Works.
+
+Verification: Edited JSX parsed successfully; all eight themed SVGs parsed successfully. Chromium isolated CSS fixture verified three banner types, four white action buttons and icons (normal/hover), visible carousel heading and transparent navbar logo for both themes. Full Vite build and live API-connected integration were not verified: available dependencies include Windows-only native binaries. The ZIP excludes node_modules and local .env; use your existing local settings.

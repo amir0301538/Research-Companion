@@ -1,0 +1,115 @@
+src/pages/ResearchAreas\TrendingAreasPage.jsx:101:                name="verified"
+src/pages/ResearchAreas\TrendingAreasPage.jsx:175:                {"178 total records"}
+src/pages/ResearchAreas\TrendingAreasPage.jsx:241:                <span>{"Classification Pipeline"}</span>
+src/pages/ResearchAreas\TrendingAreasPage.jsx:271:                  " Dataset encompasses an initial pilot cohort of four Higher Education Institutions (Hamdard, Riphah, NUST, Air University) with 178 baseline bibliographic records. "
+src/pages/ResearchAreas\TrendingAreasPage.jsx:332:                      " Trends require a minimum threshold of classified papers to provide valid bibliometric directions. All 178 publications in the initial ingest are currently in the taxonomy classification pipeline. "
+src/pages/Universities\UniversityDetailsPage.jsx:28:              {page.entityText(" Dataset Status: Verified Node ")}
+src/pages/Universities\UniversityDetailsPage.jsx:32:              {page.entityText("Last Synced: Google Scholar Archive (Q1 2025)")}
+src/pages/Universities\UniversitiesPage.jsx:73:                  name="verified"
+src/pages/Universities\UniversitiesPage.jsx:94:                " These statistics represent the current Research Companion dataset. They do not represent the complete academic research output of the listed universities. Metrics reflect linked primary author accounts and verified OpenAlex bibliographic ingestion. "
+src/pages/ResearchAreas\ResearchAreaDetailsPage.jsx:48:                    {page.entityText(" Taxonomy ID: RA-0883 ")}
+src/pages/Researchers\ResearchersPage.jsx:27:                  " Find academic researchers, explore their research interests, and understand their scholarly contributions across disciplines and verified institutions. "
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:27:                    "Structured institutional summary from verified catalog records",
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:86:                {page.entityText("2,375 Citations")}
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:225:            <svg
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:230:              <path
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:235:              <path
+src/pages/Universities\components\UniversityDetailsPageUniversityResearchOverviewSection.jsx:255:                  " Publication activity will be visualized when relevant publication-year records are loaded from the archive pipeline. ",
+src/pages/ResearchAreas\components\TrendingAreasPageResearchPublicationTrendsOverTimeSection.jsx:70:          <svg
+src/pages/ResearchAreas\components\TrendingAreasPageResearchPublicationTrendsOverTimeSection.jsx:76:            <path
+src/pages/ResearchAreas\components\TrendingAreasPageResearchPublicationTrendsOverTimeSection.jsx:83:            <path
+src/pages/ResearchAreas\components\TrendingAreasPageResearchPublicationTrendsOverTimeSection.jsx:161:                  "0 of 178 publications classified (0%) · Classification Queue Active"
+src/pages/Universities\components\UniversityDetailsPageSection2Section.jsx:36:          <span>{page.entityText("Verified Profile")}</span>
+src/pages/ResearchAreas\components\TrendingAreasPageResearchAreaGrowthAnalysisSection.jsx:107:                          " Research-area growth analysis will become available when publication classification and research trend processing are completed. Current baseline: 178 unassigned publications. "
+src/pages/Universities\components\UniversityDetailsPageHamdardUniversitySection.jsx:24:                  name="verified"
+src/pages/Researchers\ResearcherDetailsPage.jsx:47:            {page.entityText(" Metadata Synced with Google Scholar Archive ")}
+src/pages/Universities\components\UniversitiesPageSection1Section.jsx:28:          {" Verified institutional records "}
+src/pages/Universities\components\UniversitiesPageSection1Section.jsx:70:            {"178"}
+src/pages/Universities\components\UniversitiesPageExploreUniversityResearchPerformanceSection.jsx:47:                  {"10 Verified Fields"}
+src/pages/Universities\components\UniversitiesPageExploreUniversityResearchPerformanceSection.jsx:50:              <svg
+src/pages/Universities\components\UniversitiesPageExploreUniversityResearchPerformanceSection.jsx:56:                <path
+src/pages/Universities\components\UniversitiesPageExploreUniversityResearchPerformanceSection.jsx:100:                  {"178 Peer-reviewed entries"}
+src/pages/ResearchAreas\components\ResearchAreasPageSection1Section.jsx:57:            {"Ingestion Pipeline"}
+src/pages/ResearchAreas\components\ResearchAreasPageSection1Section.jsx:64:              {"/ 178"}
+src/pages/ResearchAreas\components\ResearchAreasPageSection1Section.jsx:72:          <svg viewBox="0 0 36 36" className="w-12 h-12 transform -rotate-90">
+src/pages/ResearchAreas\components\ResearchAreasPageSection1Section.jsx:73:            <path
+src/pages/ResearchAreas\components\ResearchAreasPageSection1Section.jsx:80:            <path
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageSection1Section.jsx:31:            <span>{page.entityText("Relationship pipeline pending")}</span>
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageSection1Section.jsx:53:              {page.entityText("of 178 indexed")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageSection1Section.jsx:57:            {page.entityText(" Classification pending for 178 publications ")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:70:                      {page.entityText("0 / 178 Verified Papers")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:82:                    " 178 potential scholarly preprints and conference records currently queued for entity-relationship parsing. ",
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:418:                  {page.entityText("Publication Pipeline:")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:442:                  {page.entityText("Last Pipeline Sync:")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:470:                  " Note: Area-specific metrics differentiate total lifetime citations from verified AI discipline-specific outputs. ",
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:545:                {page.entityText("178 Records Staged")}
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:723:              <svg
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:748:                <path
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:752:                <path
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:758:                <path
+src/pages/ResearchAreas\components\ResearchAreaDetailsPageAboutArtificialIntelligenceSection.jsx:777:              " Complete bibliometric trend mapping will update synchronously once the classified publication corpus surpasses 100 verified entries. ",
+src/pages/Rankings\UniversityRankingsPage.jsx:120:                      name="verified"
+src/pages/Rankings\UniversityRankingsPage.jsx:145:                    " The Research Companion institutional performance evaluation algorithm operates strictly on domain-verified scholarly metrics to prevent cross-disciplinary bias: "
+src/pages/Rankings\ScholarRankingsPage.jsx:27:                " Discover leading academic researchers based on verified research performance within a selected academic field. "
+src/pages/Rankings\ScholarRankingsPage.jsx:63:                {"Taxonomy ID: RA-0883"}
+src/pages/Rankings\components\UniversityRankingsPageUniversitiesCurrentlyRepresentedInDatasetSection.jsx:74:                    {" Verified Scholars "}
+src/pages/Rankings\components\UniversityRankingsPageUniversitiesCurrentlyRepresentedInDatasetSection.jsx:101:                    {"2,375"}
+src/pages/Rankings\components\UniversityRankingsPageUniversitiesCurrentlyRepresentedInDatasetSection.jsx:147:                    {" Verified Scholars "}
+src/pages/Rankings\components\UniversityRankingsPageUniversitiesCurrentlyRepresentedInDatasetSection.jsx:216:                    {" Verified Scholars "}
+src/pages/Rankings\components\UniversityRankingsPageUniversitiesCurrentlyRepresentedInDatasetSection.jsx:287:                    {" Verified Scholars "}
+src/pages/Rankings\components\UniversityRankingsPageSection2Section.jsx:100:          {" Citation tally from verified area papers "}
+src/pages/Publications\components\PublicationDetailsPagePublicationInformationSection.jsx:172:                    name="verified"
+src/pages/Publications\components\PublicationDetailsPagePublicationInformationSection.jsx:173:                    title="Verified Academic Record"
+src/pages/Publications\components\PublicationDetailsPagePublicationInformationSection.jsx:289:              " Citation metrics have not yet synced from the primary index provider for this record. ",
+src/pages/Publications\components\PublicationDetailsPagePublicationInformationSection.jsx:426:              <span>{page.entityText("Google Scholar index pipeline.")}</span>
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:23:            name="verified"
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:56:                " Scholar details will appear here once area ranking pipeline executes against verified publications. "
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:71:                {"Pipeline State"}
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:105:                " Scholar details will appear here once area ranking pipeline executes against verified publications. "
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:120:                {"Pipeline State"}
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:154:                " Scholar details will appear here once area ranking pipeline executes against verified publications. "
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:169:                {"Pipeline State"}
+src/pages/Rankings\components\ScholarRankingsPageLeadingScholarsInArtificialIntelligenceSection.jsx:188:            " Ranking results pending. Research Companion does not fabricate leaderboards without verified area-specific citation and publication classification. "
+src/pages/Rankings\components\ScholarRankingsPageCompareScholarInfluenceSection.jsx:92:                    "Only manuscripts verified and assigned to the selected taxonomy node contribute toward the composite authority metric."
+src/pages/Rankings\components\ScholarRankingsPageCompareScholarInfluenceSection.jsx:107:                    "The pipeline combines domain publication velocity (recent momentum) with verifiable area-specific citation impact."
+src/pages/Rankings\components\ScholarRankingsPageCompareScholarInfluenceSection.jsx:137:                    "Rankings represent the verified ingested institutional corpus, avoiding unwarranted international extrapolations."
+src/pages/Dashboard\DashboardPage.jsx:26:              name="verified"
+src/pages/Rankings\components\ScholarRankingsPageAlgorithmicIntegrityRankingMethodologySection.jsx:88:                " The mathematical model executes when the underlying publication graph hits 90%+ taxonomic classification confidence. Incomplete pipelines display transparent pending notices rather than simulated rankings. "
+src/pages/Analytics\components\AnalyticsPageUniversityResearchActivitySection.jsx:72:            {"Dataset total: 178 publications"}
+src/pages/Analytics\components\AnalyticsPageSection2Section.jsx:20:            {"178"}
+src/pages/Dashboard\components\DashboardPageResearchDashboardSection.jsx:65:            <svg
+src/pages/Dashboard\components\DashboardPageResearchDashboardSection.jsx:71:              <path
+src/pages/Dashboard\components\DashboardPageResearchDashboardSection.jsx:77:              <path
+src/pages/Dashboard\components\DashboardPageResearchDashboardSection.jsx:82:              <path
+src/pages/Analytics\components\AnalyticsPageScholarCitationComparisonSection.jsx:27:              {"Total: 2,861 Citations"}
+src/pages/Analytics\components\AnalyticsPageScholarCitationComparisonSection.jsx:37:                  {"2,375 (83.0%)"}
+src/pages/Analytics\components\AnalyticsPageScholarCitationComparisonSection.jsx:92:          <span>{"Verified Google Scholar citations"}</span>
+src/pages/Analytics\components\AnalyticsPageScholarCitationComparisonSection.jsx:128:                " 42 of 178 publication records have unavailable citation counts "
+src/pages/Analytics\components\AnalyticsPagePublicationTrendsOverTimeSection.jsx:31:            <svg
+src/pages/Analytics\components\AnalyticsPagePublicationTrendsOverTimeSection.jsx:36:              <path
+src/pages/Analytics\components\AnalyticsPagePublicationTrendsOverTimeSection.jsx:97:              {" 0 Classified of 178 Imported Publications "}
+src/pages/Analytics\components\AnalyticsPagePublicationResearchAreaCoverageSection.jsx:35:                {"0% Classified (0 of 178 publications)"}
+src/pages/Analytics\components\AnalyticsPagePublicationResearchAreaCoverageSection.jsx:57:              <span className="font-semibold text-primary">{"178"}</span>
+src/pages/Dashboard\components\DashboardPageResearchAnalyticsOverviewSection.jsx:7: return <section className="flex flex-col gap-space-md"><div className="flex justify-between"><div><h2 className="font-headline-sm text-primary">Research Analytics Overview</h2><p className="text-on-surface-variant">Publication years in the available sample dataset.</p></div><Link to="/analytics" className="text-secondary">View Full Analytics</Link></div><div className="grid grid-cols-1 lg:grid-cols-2 gap-space-md"><div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"><h3 className="font-title-md text-primary">Publication Trends Over Time</h3>{state.loading?<p role="status">Loading publication counts…</p>:state.error?<p role="alert">Trends unavailable. <button type="button" onClick={()=>{setState({loading:true});setAttempt(n=>n+1);}}>Retry</button></p>:state.data.publicationsByYear.length?<><ul className="space-y-2 mt-4">{state.data.publicationsByYear.map(item=><li key={item.year} className="flex justify-between"><span>{item.year}</span><span>{item.count} {item.count===1?'publication':'publications'}</span></li>)}</ul><p className="text-body-sm text-outline">Unknown publication year: {state.data.unknownYear}. These counts are not citation histories.</p></>:<p>No publication years are available.</p>}</div><div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"><h3 className="font-title-md text-primary">Publications by Research Area</h3><p className="text-on-surface-variant mt-3">Research-area publication statistics are unavailable until publication area associations are verified.</p></div></div></section>;
+src/pages/Dashboard\components\DashboardPageMyResearchInterestsSection.jsx:28:              " Configured domain anchors for personalizing citation pipelines, scholar affinities, and paper discovery feeds. "
+src/pages/Analytics\components\AnalyticsPageExploreResearchDataSection.jsx:92:                  {"2,375"}
+src/pages/Analytics\components\AnalyticsPageExploreResearchDataSection.jsx:259:                  {"2,375"}
+src/pages/Publications\PublicationsPage.jsx:120:                {"178"}
+src/pages/Publications\PublicationsPage.jsx:147:                  name="verified"
+src/pages/Publications\PublicationsPage.jsx:170:                  {"of 178"}
+src/pages/Dashboard\components\DashboardPageExploreResearchAreasSection.jsx:165:                " Scalable data engineering, statistical inference pipelines, semantic processing, and computational graphing. "
+src/pages/Dashboard\components\DashboardPageExploreResearchAreasSection.jsx:173:                {"Pipelines"}
+src/pages/Analytics\components\AnalyticsPageCustomizeYourResearchAnalysisSection.jsx:29:          {" Entire Dataset (4 HEIs, 4 Scholars, 178 Pubs) "}
+src/pages/Analytics\components\AnalyticsPageCustomizeYourResearchAnalysisSection.jsx:46:              <option value="not-assigned-178-publications">
+src/pages/Analytics\components\AnalyticsPageCustomizeYourResearchAnalysisSection.jsx:47:                {"Not Assigned (178 publications)"}
+src/pages/Analytics\AnalyticsPage.jsx:175:                  " Publication counts reflect deduplicated unique bibliographic records linked directly to verified scholar profiles, avoiding double counting in multi-authored papers. "
+src/pages/Analytics\AnalyticsPage.jsx:258:                    <strong>{"Deduplication Pipeline:"}</strong>
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:50:                        {page.entityText("Verified Record")}
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:80:                        "2,375 confirmed citations across sources",
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:304:              {page.entityText("Verified Public")}
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:379:              {page.entityText("Citation Trajectory (Recent)")}
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:382:              {page.entityText("2,375 Total")}
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:386:            <svg
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:392:              <path
+src/pages/Researchers\components\ResearcherDetailsPageAcademicOverviewSection.jsx:399:              <path
+src/pages/Researchers\components\ResearcherDetailsPageProfDrUmarShahbazKhanSection.jsx:27:                    name="verified"

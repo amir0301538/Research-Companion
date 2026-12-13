@@ -3,11 +3,12 @@ import csv
 import io
 import json
 import os
+from collections import OrderedDict
 from pathlib import Path
 from urllib.parse import urlparse
 
 from .dataset_ops import _commit_files
-from .erd_schema import CSV_FILES, ERD_ENTITIES
+from .erd_schema import CSV_FILES, PUBLICATIONS_DESCRIPTION_COLUMN, csv_columns_for_entity
 from .output_paths import OutputPaths
 from .validator import DatasetValidationError, validate_dataset
 
@@ -54,9 +55,20 @@ def image_record(out_dir, scholar, profile, previous, timestamp):
     elif old_real:
         relative, status, extra = old_path, "PRESERVED", {}
     else:
-        relative = Path(os.path.relpath(Path(__file__).resolve().parent.parent / DEFAULT_IMAGE, out_dir)).as_posix()
+        # Prefer a path relative to out_dir (normally ../assets/... when output
+        # lives under the project). On Windows, os.path.relpath raises ValueError
+        # across drives (e.g. project on D:, pytest tmp on C:). In that case stage
+        # a copy under profile_images/ via extra so callers commit it transactionally
+        # — never write outside the dataset transaction here.
+        asset = Path(__file__).resolve().parent.parent / DEFAULT_IMAGE
+        try:
+            relative = Path(os.path.relpath(asset, out_dir)).as_posix()
+            staged = {}
+        except ValueError:
+            relative = "profile_images/default_anonymous.svg"
+            staged = {relative: asset.read_bytes()}
         failed_download = bool(url) and not any(marker in url.lower() for marker in ("anonymous", "default", "avatar"))
-        status, extra = "FAILED" if failed_download else "DEFAULT", {}
+        status, extra = ("FAILED" if failed_download else "DEFAULT"), staged
     row = dict(scholar_id=sid, google_scholar_id=gid, local_profile_image_path=relative,
                original_image_url=url, image_status=status, last_image_synced_at=timestamp)
     return row, extra
@@ -68,6 +80,21 @@ def csv_bytes(columns, rows):
     writer.writeheader()
     writer.writerows({column: row.get(column, "") for column in columns} for row in rows)
     return stream.getvalue().encode("utf-8")
+
+
+def ensure_publication_descriptions(tables: dict) -> dict:
+    """Ensure every PUBLICATIONS row includes the Description column (empty when unknown)."""
+    cols = csv_columns_for_entity("PUBLICATIONS")
+    normalized = []
+    for row in tables.get("PUBLICATIONS", []):
+        item = OrderedDict((c, "" if row.get(c) is None else str(row.get(c, ""))) for c in cols)
+        if not item.get(PUBLICATIONS_DESCRIPTION_COLUMN):
+            legacy = row.get("description")
+            if legacy:
+                item[PUBLICATIONS_DESCRIPTION_COLUMN] = str(legacy)
+        normalized.append(item)
+    tables["PUBLICATIONS"] = normalized
+    return tables
 
 
 def load_images(out_dir):
@@ -94,11 +121,12 @@ def validate_images(tables, images):
 
 
 def export_replacements(tables, images):
+    ensure_publication_descriptions(tables)
     errors = validate_dataset(tables)
     if errors:
         raise DatasetValidationError(errors)
     validate_images(tables, images)
-    replacements = {f"csv/{name}": csv_bytes(ERD_ENTITIES[entity], tables[entity])
+    replacements = {f"csv/{name}": csv_bytes(csv_columns_for_entity(entity), tables[entity])
                     for entity, name in CSV_FILES.items()}
     replacements["csv/scholar_images.csv"] = csv_bytes(IMAGE_COLUMNS, images)
     payload = {entity: tables[entity] for entity in CSV_FILES}
@@ -106,7 +134,7 @@ def export_replacements(tables, images):
     replacements["json/dataset.json"] = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     from .target_scope import selected_scope_dataset
     scoped, scoped_images = selected_scope_dataset(tables, images)
-    replacements.update({f"selected_scope/csv/{name}": csv_bytes(ERD_ENTITIES[entity], scoped[entity])
+    replacements.update({f"selected_scope/csv/{name}": csv_bytes(csv_columns_for_entity(entity), scoped[entity])
                          for entity, name in CSV_FILES.items()})
     replacements["selected_scope/csv/scholar_images.csv"] = csv_bytes(IMAGE_COLUMNS, scoped_images)
     replacements["selected_scope/json/dataset.json"] = json.dumps(

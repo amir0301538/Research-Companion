@@ -14,7 +14,14 @@ from pathlib import Path
 from typing import Optional
 
 from .browser import redact_url
-from .erd_schema import CSV_FILES, DETAIL_CSV_FILES, DETAIL_ENTITIES, ERD_ENTITIES
+from .erd_schema import (
+    CSV_FILES,
+    DETAIL_CSV_FILES,
+    DETAIL_ENTITIES,
+    ERD_ENTITIES,
+    PUBLICATIONS_DESCRIPTION_COLUMN,
+    csv_columns_for_entity,
+)
 from .output_paths import OutputPaths
 from .validator import DatasetValidationError, validate_dataset
 
@@ -101,6 +108,17 @@ def write_csv(path: Path, columns, rows):
         raise CsvPermissionError(path, operation="write to", original_error=exc) from exc
 
 
+def _normalize_loaded_publication_row(row: dict) -> dict:
+    """Ensure PUBLICATIONS rows expose Description (empty when the CSV predates Phase 2)."""
+    normalized = {c: ("" if row.get(c) is None else str(row.get(c))) for c in csv_columns_for_entity("PUBLICATIONS")}
+    # Prefer exact "Description"; ignore legacy lowercase if the canonical column is already set.
+    if not normalized.get(PUBLICATIONS_DESCRIPTION_COLUMN):
+        legacy = row.get("description")
+        if legacy:
+            normalized[PUBLICATIONS_DESCRIPTION_COLUMN] = str(legacy)
+    return normalized
+
+
 def load_existing_csvs(out_dir: Path) -> dict[str, list[dict]]:
     """
     Read existing database entity CSVs from `out_dir` so cross-run duplicate
@@ -114,7 +132,10 @@ def load_existing_csvs(out_dir: Path) -> dict[str, list[dict]]:
         if fpath.exists():
             try:
                 with open(fpath, "r", encoding="utf-8", newline="") as f:
-                    loaded[entity] = list(csv.DictReader(f))
+                    rows = list(csv.DictReader(f))
+                if entity == "PUBLICATIONS":
+                    rows = [_normalize_loaded_publication_row(r) for r in rows]
+                loaded[entity] = rows
             except PermissionError as exc:
                 raise CsvPermissionError(fpath, operation="read", original_error=exc) from exc
     return loaded
@@ -124,6 +145,8 @@ def load_existing_detail_csvs(out_dir: Path) -> dict[str, list[dict]]:
     """
     Read historical detail CSVs from `out_dir/system/historical` so previously
     exported publication details and yearly citations are preserved across runs.
+    Rows are normalized to the current DETAIL_ENTITIES column order so older
+    files missing Phase-2 description metadata columns still validate.
     """
     loaded: dict[str, list[dict]] = {entity: [] for entity in DETAIL_CSV_FILES}
     sup_dir = OutputPaths(out_dir).historical if out_dir else None
@@ -134,9 +157,14 @@ def load_existing_detail_csvs(out_dir: Path) -> dict[str, list[dict]]:
         if fpath.exists():
             try:
                 with open(fpath, "r", encoding="utf-8", newline="") as f:
-                    loaded[entity] = list(csv.DictReader(f))
+                    raw_rows = list(csv.DictReader(f))
             except PermissionError as exc:
                 raise CsvPermissionError(fpath, operation="read", original_error=exc) from exc
+            columns = DETAIL_ENTITIES[entity]
+            loaded[entity] = [
+                {col: ("" if row.get(col) is None else row.get(col, "")) for col in columns}
+                for row in raw_rows
+            ]
     return loaded
 
 
@@ -153,6 +181,9 @@ def write_all_csvs(
     or schema check fails (leaving any previous valid CSV files untouched).
     Writes into a temporary staging directory and replaces final files atomically.
     """
+    from .frontpage_export import ensure_publication_descriptions
+    ensure_publication_descriptions(tables)
+
     if validate:
         errors = validate_dataset(
             tables,
@@ -174,7 +205,7 @@ def write_all_csvs(
         for entity, fname in CSV_FILES.items():
             target = OutputPaths(out_dir).csv(fname)
             staged_path = staging_dir / fname
-            write_csv(staged_path, ERD_ENTITIES[entity], tables.get(entity, []))
+            write_csv(staged_path, csv_columns_for_entity(entity), tables.get(entity, []))
             target.parent.mkdir(parents=True, exist_ok=True)
             staged_pairs.append((entity, fname, staged_path, target))
 

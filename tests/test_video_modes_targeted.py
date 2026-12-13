@@ -23,7 +23,7 @@ def test_modes(app,preview,manual):
   app.root.update();app.process_pending_events()
   if not app.is_running:break
   time.sleep(.01)
- assert received['headed']==manual and received['persistent'] is True
+ assert received['headed']==(preview or manual) and received['persistent'] is True
  assert ('preview_callback' in received)==preview
 
 def test_wrapped_alignment(app):

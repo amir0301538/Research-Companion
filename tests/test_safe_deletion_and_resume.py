@@ -14,7 +14,13 @@ from scholar_scraper.dataset_ops import (
 all_checkpoints, dataset_lock, delete_scholar, preview_deletion, recover_deletion,
     scoped_detail_path,
 )
-from scholar_scraper.erd_schema import CSV_FILES, DETAIL_CSV_FILES, DETAIL_ENTITIES, ERD_ENTITIES
+from scholar_scraper.erd_schema import (
+    CSV_FILES,
+    DETAIL_CSV_FILES,
+    DETAIL_ENTITIES,
+    ERD_ENTITIES,
+    csv_columns_for_entity,
+)
 from scholar_scraper.id_registry import IdRegistry
 from scholar_scraper.reporting import load_existing_csvs, load_existing_detail_csvs, write_all_csvs
 from scholar_scraper.validator import validate_dataset
@@ -134,7 +140,7 @@ def test_headers_and_registry_ids_stable(tmp_path):
     delete_scholar(tmp_path, "A123")
     for entity, name in CSV_FILES.items():
         header = (tmp_path / "csv" / name).read_text(encoding="utf-8").splitlines()[0].split(",")
-        assert header == ERD_ENTITIES[entity]
+        assert header == csv_columns_for_entity(entity)
     registry = IdRegistry(tmp_path / "system" / "id_registry.json")
     assert registry.get_id("SCHOLARS", "A123") == "1"
     assert registry.get_id("SCHOLARS", "B123") == "2"

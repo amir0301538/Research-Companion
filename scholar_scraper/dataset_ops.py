@@ -191,11 +191,13 @@ def delete_scholar(out_dir: Path, google_id: str):
         from .browser import ProfileData
         images = load_images(out_dir)
         image_ids = {row["scholar_id"] for row in images}
+        staged_images = {}
         for stored_scholar in tables["SCHOLARS"]:
             if stored_scholar["scholar_id"] not in image_ids:
-                default_image, _ = image_record(out_dir, stored_scholar, ProfileData(requested_url=""),
-                                                images, "")
+                default_image, image_extra = image_record(
+                    out_dir, stored_scholar, ProfileData(requested_url=""), images, "")
                 images.append(default_image)
+                staged_images.update(image_extra)
         scholar = matches[0]
         sid = scholar["scholar_id"]
         old_linked = {r["publication_id"] for r in tables["Authors Publications"] if r["scholar_id"] == sid}
@@ -234,6 +236,7 @@ def delete_scholar(out_dir: Path, google_id: str):
             replacements["system/id_registry.json"] = registry_bytes
         # Keep both representations synchronized with the canonical CSV rows.
         replacements.update(export_replacements(tables, images))
+        replacements.update(staged_images)
         source_trace = out_dir / "system" / "publication_sources" / f"{google_id}.json"
         if source_trace.exists():
             replacements[f"system/publication_sources/{google_id}.json"] = None

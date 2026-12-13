@@ -11,7 +11,7 @@ import pytest
 
 from run_scraper import execute_scraper_pipeline
 from scholar_scraper.browser import AccessBlockedError
-from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES
+from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES, csv_columns_for_entity
 from scholar_scraper.frontpage_export import IMAGE_COLUMNS, csv_bytes, load_images
 from scholar_scraper.id_registry import IdRegistry
 from scholar_scraper.output_migration import migrate_output
@@ -32,7 +32,7 @@ def legacy_fixture(root):
     assert not transformed.validation_errors
     root.mkdir(parents=True, exist_ok=True)
     for entity, filename in CSV_FILES.items():
-        (root / filename).write_bytes(csv_bytes(ERD_ENTITIES[entity], transformed.tables[entity]))
+        (root / filename).write_bytes(csv_bytes(csv_columns_for_entity(entity), transformed.tables[entity]))
     registry.save()
     (root / "dataset.json").write_text(json.dumps({entity: transformed.tables[entity] for entity in CSV_FILES}),
                                        encoding="utf-8")
@@ -225,7 +225,7 @@ def test_gui_refresh_confirmation_worker_and_cancel(tmp_path):
             wait_for_gui_job(gui, root)
         assert not gui.is_running
         assert gui.refresh_success_var.get() == "1"
-        assert gui.status_var.get() == "Refresh Completed"
+        assert gui.status_var.get() == "Completed Successfully"
         assert OutputPaths(tmp_path).report("refresh_all_report.json").is_file()
     finally:
         root.destroy()

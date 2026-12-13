@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from .erd_schema import CSV_FILES, ERD_ENTITIES
+from .erd_schema import CSV_FILES, ERD_ENTITIES, PUBLICATIONS_CSV_COLUMNS, csv_columns_for_entity
 from .output_paths import OutputPaths
 from .validator import DatasetValidationError, validate_dataset
 
@@ -20,9 +20,15 @@ def _legacy_tables(root):
             raise FileNotFoundError(f"Legacy dataset is missing {path}")
         with path.open(encoding="utf-8", newline="") as stream:
             reader = csv.DictReader(stream)
-            if reader.fieldnames != ERD_ENTITIES[entity]:
+            expected = csv_columns_for_entity(entity)
+            fields = list(reader.fieldnames or ())
+            if fields not in (list(ERD_ENTITIES[entity]), expected):
                 raise ValueError(f"Unexpected legacy CSV header: {path}")
-            tables[entity] = list(reader)
+            rows = list(reader)
+            if entity == "PUBLICATIONS":
+                cols = PUBLICATIONS_CSV_COLUMNS
+                rows = [{c: ("" if r.get(c) is None else str(r.get(c, ""))) for c in cols} for r in rows]
+            tables[entity] = rows
     return tables
 
 

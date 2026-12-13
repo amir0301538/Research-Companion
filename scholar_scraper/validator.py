@@ -18,7 +18,12 @@ import re
 from datetime import datetime
 from typing import Optional
 
-from .erd_schema import DETAIL_ENTITIES, ERD_ENTITIES
+from .erd_schema import (
+    DETAIL_ENTITIES,
+    ERD_ENTITIES,
+    PUBLICATIONS_CSV_COLUMNS,
+    PUBLICATIONS_DESCRIPTION_COLUMN,
+)
 from .id_registry import (
     MAX_NUMBER_19,
     hei_natural_key,
@@ -78,19 +83,38 @@ def validate_dataset(
     if unresolved_errors:
         errors.extend(unresolved_errors)
 
-    # 1. Verify all 6 entities exist and have exact column headers / no unexpected columns
+    # 1. Verify all 6 entities exist and have exact column headers / no unexpected columns.
+    # PUBLICATIONS may append the Phase 2 "Description" column after the DOCX columns.
     for entity, expected_cols in erd_entities.items():
         if entity not in tables:
             errors.append(f"[{entity}] Table is missing from dataset.")
             continue
+        cols = list(expected_cols)
+        if entity == "PUBLICATIONS" and cols == list(ERD_ENTITIES["PUBLICATIONS"]):
+            cols = list(PUBLICATIONS_CSV_COLUMNS)
         rows = tables[entity]
         for idx, row in enumerate(rows, 1):
             actual_cols = list(row.keys())
-            if actual_cols != expected_cols:
-                extra = [c for c in actual_cols if c not in expected_cols]
-                missing = [c for c in expected_cols if c not in actual_cols]
+            if actual_cols != cols:
+                # Accept legacy in-memory rows that still lack Description.
+                if (
+                    entity == "PUBLICATIONS"
+                    and actual_cols == list(ERD_ENTITIES["PUBLICATIONS"])
+                    and cols == list(PUBLICATIONS_CSV_COLUMNS)
+                ):
+                    continue
+                extra = [c for c in actual_cols if c not in cols]
+                missing = [c for c in cols if c not in actual_cols]
+                # Tolerate Description present but unordered relative to legacy rows.
+                if (
+                    entity == "PUBLICATIONS"
+                    and PUBLICATIONS_DESCRIPTION_COLUMN in actual_cols
+                    and [c for c in actual_cols if c != PUBLICATIONS_DESCRIPTION_COLUMN]
+                    == list(ERD_ENTITIES["PUBLICATIONS"])
+                ):
+                    continue
                 errors.append(
-                    f"[{entity} row #{idx}] Column mismatch: expected exact order {expected_cols}, "
+                    f"[{entity} row #{idx}] Column mismatch: expected exact order {cols}, "
                     f"got {actual_cols} (extra={extra}, missing={missing})."
                 )
 

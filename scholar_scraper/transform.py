@@ -24,7 +24,12 @@ from typing import Optional, Sequence
 from urllib.parse import parse_qs, urlparse
 
 from .browser import ProfileData, canonicalize_detail_url
-from .erd_schema import DETAIL_ENTITIES, ERD_ENTITIES
+from .erd_schema import (
+    DETAIL_ENTITIES,
+    ERD_ENTITIES,
+    PUBLICATIONS_CSV_COLUMNS,
+    PUBLICATIONS_DESCRIPTION_COLUMN,
+)
 from .id_registry import (
     IdRegistry,
     hei_natural_key,
@@ -109,10 +114,52 @@ def find_author_order(authors_text: str, variants: set[str]) -> tuple[Optional[i
 
 def _ordered_row(entity: str, values: dict) -> OrderedDict:
     """Build a row dict with exact column names and order from ERD_ENTITIES or DETAIL_ENTITIES."""
-    cols = ERD_ENTITIES.get(entity) or DETAIL_ENTITIES.get(entity)
+    if entity == "PUBLICATIONS":
+        cols = PUBLICATIONS_CSV_COLUMNS
+    else:
+        cols = ERD_ENTITIES.get(entity) or DETAIL_ENTITIES.get(entity)
     if not cols:
         raise KeyError(f"Unknown entity {entity!r}")
-    return OrderedDict((c, "" if values.get(c) is None else str(values.get(c))) for c in cols)
+    row = OrderedDict((c, "" if values.get(c) is None else str(values.get(c))) for c in cols)
+    # Never invent descriptions in Phase 1; keep a prior Description when callers pass it through.
+    if entity == "PUBLICATIONS" and not row.get(PUBLICATIONS_DESCRIPTION_COLUMN):
+        legacy = values.get("description")
+        if legacy:
+            row[PUBLICATIONS_DESCRIPTION_COLUMN] = str(legacy)
+    return row
+
+
+def _description_stash(existing_tables: Optional[dict]) -> tuple[dict[str, str], dict[str, str]]:
+    """Map prior non-empty Description values by publication_id and canonical source_url."""
+    by_pid: dict[str, str] = {}
+    by_url: dict[str, str] = {}
+    if not existing_tables:
+        return by_pid, by_url
+    for row in existing_tables.get("PUBLICATIONS", []):
+        text = (row.get(PUBLICATIONS_DESCRIPTION_COLUMN) or row.get("description") or "").strip()
+        if not text:
+            continue
+        pid = str(row.get("publication_id") or "").strip()
+        if pid:
+            by_pid[pid] = text
+        url = canonicalize_detail_url(row.get("source_url") or "")
+        if url:
+            by_url[url.lower()] = text
+    return by_pid, by_url
+
+
+def _restore_descriptions(pubs_by_id: dict, by_pid: dict[str, str], by_url: dict[str, str]):
+    """Fill empty Description cells from a prior stash; never overwrite non-empty text."""
+    for pid, row in pubs_by_id.items():
+        current = (row.get(PUBLICATIONS_DESCRIPTION_COLUMN) or "").strip()
+        if current:
+            continue
+        text = by_pid.get(str(pid), "")
+        if not text:
+            url = canonicalize_detail_url(row.get("source_url") or "")
+            text = by_url.get(url.lower(), "") if url else ""
+        if text:
+            row[PUBLICATIONS_DESCRIPTION_COLUMN] = text
 
 
 def clean_scholar_from_tables(
@@ -286,6 +333,8 @@ def transform_profiles(
     # Synchronize registry with existing CSV tables before any cleanup or transformation
     if existing_tables:
         reg.sync_from_tables(existing_tables, default_timestamp=timestamp)
+    # Capture Descriptions before cleanup so a re-scrape cannot wipe prior text with empty.
+    desc_by_pid, desc_by_url = _description_stash(existing_tables)
     from .publication_identity import PublicationResolver, complete_bibliography, same_work
     publication_resolver = PublicationResolver(reg, existing_tables)
     publication_decisions = []
@@ -760,6 +809,7 @@ def transform_profiles(
                 }
             )
 
+    _restore_descriptions(pubs_by_id, desc_by_pid, desc_by_url)
     out.tables["HEIs"] = list(heis_by_id.values())
     out.tables["SCHOLARS"] = list(scholars_by_id.values())
     out.tables["PUBLICATIONS"] = list(pubs_by_id.values())

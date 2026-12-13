@@ -44,7 +44,7 @@ def test_removed_controls_default_export_and_remaining_options(ui):
     assert app.export_format_var.get()=='CSV'
     app.export_format_var.set('JSON');assert app.export_format_var.get()=='JSON'
 
-@pytest.mark.parametrize('manual,visible,expected',[(False,False,False),(False,True,False),(True,False,True)])
+@pytest.mark.parametrize('manual,visible,expected',[(False,False,False),(False,True,True),(True,False,True),(True,True,True)])
 def test_worker_fixed_profile_options_and_responsiveness(ui,manual,visible,expected):
     root,app=ui
     received={};gate=threading.Event()

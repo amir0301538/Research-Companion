@@ -532,6 +532,98 @@ def _polite_pause(base: float):
     time.sleep(base + random.uniform(0, base / 2))
 
 
+def bring_browser_window_to_foreground(page) -> None:
+    """Best-effort focus of the app-controlled Chromium window (never personal Chrome)."""
+    try:
+        page.bring_to_front()
+    except Exception as exc:
+        log.debug("bring_to_front skipped: %s", exc)
+    session = None
+    try:
+        session = page.context.new_cdp_session(page)
+        target = session.send("Browser.getWindowForTarget")
+        window_id = target.get("windowId")
+        if window_id is not None:
+            session.send(
+                "Browser.setWindowBounds",
+                {"windowId": window_id, "bounds": {"windowState": "normal"}},
+            )
+    except Exception as exc:
+        log.debug("CDP window focus skipped: %s", exc)
+    finally:
+        if session is not None:
+            try:
+                session.detach()
+            except Exception:
+                pass
+
+
+def _hold_visible_rate_limit(
+    page,
+    reason: str,
+    wait_s: float,
+    *,
+    progress_callback=None,
+    cancel_event=None,
+    blocked_url: Optional[str] = None,
+    http_status: Optional[int] = 429,
+):
+    """
+    Keep headed Chrome open and visible after HTTP 429 / rate-limit.
+    Never reloads, retries, or bypasses the limit. Ends on cancel, closed window, or timeout.
+    """
+    url = blocked_url
+    if not url:
+        try:
+            url = page.url if page is not None and not page.is_closed() else None
+        except Exception:
+            url = None
+    clean = redact_url(url)
+    status_code = http_status or 429
+    log.error(
+        "HTTP %s — server temporarily limited requests. Scraping paused; browser kept open. URL: %s | %s",
+        status_code,
+        clean or "(unknown)",
+        reason,
+    )
+    if progress_callback:
+        progress_callback({
+            "phase": "manual_rate_limited",
+            "status": "HTTP 429 • Rate Limited",
+            "preview_status": "HTTP 429 • Rate Limited",
+            "message": (
+                "Server temporarily limited requests (HTTP 429). Scraping is paused. "
+                "The browser window stays open on the limited page. "
+                f"URL: {clean or '(unknown)'}. No automatic retry."
+            ),
+            "http_status": status_code,
+            "blocked_url": clean,
+        })
+    deadline = time.time() + max(0.0, float(wait_s))
+    while time.time() < deadline:
+        if cancel_event is not None and cancel_event.is_set():
+            if progress_callback:
+                progress_callback({
+                    "phase": "manual_verification_cancelled",
+                    "status": "Scraping Paused",
+                    "preview_status": "Scraping Paused",
+                    "message": "Rate-limit pause ended by user. No blocked page was retried.",
+                })
+            raise ManualVerificationCancelled(
+                "Rate-limit pause was ended by the user. No automatic retry was attempted."
+            )
+        try:
+            if page is not None and page.is_closed():
+                raise ManualVerificationCancelled(
+                    "Browser window was closed during the rate-limit pause."
+                )
+        except ManualVerificationCancelled:
+            raise
+        except Exception:
+            pass
+        time.sleep(0.25)
+
+
 def validate_user_data_dir(user_data_dir: Path):
     """
     Ensures that the user_data_dir is an isolated dedicated directory and never
@@ -1119,151 +1211,192 @@ def _scrape(data, url, headless, delay, timeout_s, max_show_more, channel,
             page.on("framenavigated",
                     lambda fr: data.navigations.append(fr.url) if fr == page.main_frame else None)
 
-            log.info("Opening profile: %s", url)
-            try:
-                resp = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
-            except PlaywrightTimeout as e:
-                _check_blocked(page, stats=stats)
-                classified = classify_navigation_error(
-                    e, url, diagnostics=conn_diag, context_label="profile"
-                )
-                data.connection_diagnostics = conn_diag.to_dict()
-                log_connection_diagnostics(conn_diag, log)
-                raise classified from e
-            except PlaywrightError as e:
-                _check_blocked(page, stats=stats)
-                classified = classify_navigation_error(
-                    e, url, diagnostics=conn_diag, context_label="profile"
-                )
-                data.connection_diagnostics = conn_diag.to_dict()
-                log_connection_diagnostics(conn_diag, log)
-                raise classified from e
-
-            conn_diag.network_connected = True
-            data.http_status = resp.status if resp else None
-            conn_diag.http_status = data.http_status
-            data.loaded_url = page.url
-            log.info("HTTP status: %s | landed on: %s", data.http_status, redact_url(page.url))
-
-            try:
-                _check_blocked(page, data.http_status, stats=stats)
-            except AccessBlockedError as blk:
-                if not manual:
-                    conn_diag.scholar_accessible = False
-                    conn_diag.failure_category = "blocked_429_captcha"
-                    conn_diag.navigation_failure_reason = str(blk)
-                    data.connection_diagnostics = conn_diag.to_dict()
-                    log_connection_diagnostics(conn_diag, log)
-                    raise
-                try:
-                    manual_state = page.evaluate(JS_PAGE_STATE)
-                except PlaywrightError:
-                    manual_state = "unknown"
-                if manual_state != "captcha":
-                    if progress_callback:
-                        progress_callback({
-                            "phase": "manual_rate_limited",
-                            "status": "HTTP 429 / access restriction — no interactive verification available",
-                            "message": "Google restricted the profile request without an interactive CAPTCHA. "
-                                       "The scraper stopped without refreshing or retrying.",
-                        })
-                    raise AccessBlockedError(
-                        f"{blk} No interactive CAPTCHA is available for manual verification.",
-                        block_kind="http_429_no_challenge" if getattr(blk, "http_status", None) == 429
-                        else "sorry_page_no_challenge",
-                        http_status=getattr(blk, "http_status", None),
-                    ) from blk
-                _await_manual_access(
-                    page, data, str(blk), manual_wait_s, progress_callback=progress_callback,
-                    cancel_event=manual_cancel_event, stats=stats,
-                )
-                data.http_status = stats.last_main_frame_status
-                _check_blocked(page, status=data.http_status, stats=stats)
-            if data.http_status == 404:
-                conn_diag.scholar_accessible = False
-                conn_diag.failure_category = "http_404"
-                conn_diag.navigation_failure_reason = "Profile not found (HTTP 404)"
-                data.connection_diagnostics = conn_diag.to_dict()
-                log_connection_diagnostics(conn_diag, log)
-                raise ScraperError("Profile not found (HTTP 404). Check the 'user' id in the URL.")
-
-            conn_diag.scholar_accessible = True
-            data.connection_diagnostics = conn_diag.to_dict()
-            log_connection_diagnostics(conn_diag, log)
-
-            try:
-                page.wait_for_selector("#gsc_prf_in", timeout=timeout_ms)
-            except PlaywrightTimeout as e:
-                _check_blocked(page, stats=stats)
-                raise ScraperError("Profile header (#gsc_prf_in) never appeared; page layout may have changed.") from e
-            _verify_profile_owner(page, data, stats=stats)
+            # Same Playwright page as Preview Workspace (CDP screencast) — start before navigation.
             if preview_callback is not None:
                 from .browser_preview import BrowserPreview
                 preview = BrowserPreview(page, preview_callback, data.google_scholar_id, preview_interval_s)
                 preview.start()
-            if manual:
-                data.warnings.append("Manual mode: browser was visible; the user could inspect the page.")
+            if not headless:
+                bring_browser_window_to_foreground(page)
+                if progress_callback:
+                    progress_callback({
+                        "phase": "step1_opening",
+                        "google_scholar_id": data.google_scholar_id,
+                        "status": "Loading Google Scholar Profile",
+                        "preview_status": "Loading Google Scholar Profile",
+                        "message": f"Opening Google Scholar profile ({data.google_scholar_id}) in visible Chrome…",
+                    })
+
+            log.info("Opening profile: %s", url)
             try:
-                page.wait_for_load_state("networkidle", timeout=15000)
-            except PlaywrightTimeout:
-                data.warnings.append("Network did not become idle within 15 s; continued with loaded DOM.")
-
-            # ---- Expand the publication table via SHOW MORE -------------------
-            hdr_preview = page.evaluate(JS_HEADER)
-            from .university_catalog import require_university
-            university_match = require_university(hdr_preview, data.google_scholar_id)
-            if progress_callback:
-                progress_callback({"phase": "university_matched", "status": "University Matched Successfully",
-                    "message": f"Selected 11 Target Universities\nScholar: {hdr_preview.get('scholar_name', '')}\nOriginal affiliation: {university_match.raw}\nCanonical university: {university_match.university.name}\nShort name: {university_match.university.short}\nKeyword: {university_match.keyword}\nMethod: {university_match.method}"})
-            if progress_callback and hdr_preview.get("scholar_name"):
-                progress_callback({
-                    "phase": "step1_header_loaded",
-                    "researcher_name": hdr_preview.get("scholar_name"),
-                    "status": f"Loaded profile for {hdr_preview.get('scholar_name')}. Expanding publications...",
-                })
-            _expand_publications(
-                page,
-                data,
-                stats=stats,
-                delay=delay,
-                timeout_ms=timeout_ms,
-                max_show_more=max_show_more,
-                progress_callback=progress_callback,
-            )
-
-            # ---- Extract everything from the live DOM -------------------------
-            data.header = page.evaluate(JS_HEADER)
-            data.profile_image_url = data.header.get("profile_image_url")
-            image_host = urlparse(data.profile_image_url or "").hostname or ""
-            if (data.profile_image_url and
-                    urlparse(data.profile_image_url).scheme == "https" and
-                    (image_host in ("scholar.google.com", "scholar.googleusercontent.com") or
-                     image_host.endswith(".googleusercontent.com")) and
-                    "anonymous" not in data.profile_image_url.lower() and
-                    "default" not in data.profile_image_url.lower() and
-                    "avatar" not in data.profile_image_url.lower()):
                 try:
-                    image_response = page.context.request.get(data.profile_image_url, timeout=10000)
-                    if image_response.ok:
-                        data.profile_image_bytes = image_response.body()
-                        data.profile_image_content_type = image_response.headers.get("content-type", "")
-                    else:
-                        data.warnings.append(f"Profile image HTTP {image_response.status}; using fallback.")
-                except Exception as image_error:
-                    data.warnings.append(f"Profile image download failed: {image_error}")
-            data.metrics = page.evaluate(JS_METRICS)
-            data.publications = page.evaluate(JS_PUBLICATIONS)
-            data.final_row_count = page.locator(ROW_SELECTOR).count()
-            footer = page.locator("#gsc_a_nn")
-            data.footer_text = footer.inner_text().strip() if footer.count() else None
-            log.info("Extracted %d publication rows; footer reads: %s", len(data.publications), data.footer_text)
-            if progress_callback:
-                progress_callback({
-                    "phase": "step1_extracted",
-                    "researcher_name": data.header.get("scholar_name") or "",
-                    "publications_found": len(data.publications),
-                    "status": f"Extracted {len(data.publications)} raw publication rows from profile.",
-                })
+                    resp = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+                except PlaywrightTimeout as e:
+                    _check_blocked(page, stats=stats)
+                    classified = classify_navigation_error(
+                        e, url, diagnostics=conn_diag, context_label="profile"
+                    )
+                    data.connection_diagnostics = conn_diag.to_dict()
+                    log_connection_diagnostics(conn_diag, log)
+                    raise classified from e
+                except PlaywrightError as e:
+                    _check_blocked(page, stats=stats)
+                    classified = classify_navigation_error(
+                        e, url, diagnostics=conn_diag, context_label="profile"
+                    )
+                    data.connection_diagnostics = conn_diag.to_dict()
+                    log_connection_diagnostics(conn_diag, log)
+                    raise classified from e
+
+                conn_diag.network_connected = True
+                data.http_status = resp.status if resp else None
+                conn_diag.http_status = data.http_status
+                data.loaded_url = page.url
+                log.info("HTTP status: %s | landed on: %s", data.http_status, redact_url(page.url))
+
+                try:
+                    _check_blocked(page, data.http_status, stats=stats)
+                except AccessBlockedError as blk:
+                    if not manual:
+                        conn_diag.scholar_accessible = False
+                        conn_diag.failure_category = "blocked_429_captcha"
+                        conn_diag.navigation_failure_reason = str(blk)
+                        data.connection_diagnostics = conn_diag.to_dict()
+                        log_connection_diagnostics(conn_diag, log)
+                        raise
+                    try:
+                        manual_state = page.evaluate(JS_PAGE_STATE)
+                    except PlaywrightError:
+                        manual_state = "unknown"
+                    if manual_state != "captcha":
+                        if progress_callback:
+                            progress_callback({
+                                "phase": "manual_rate_limited",
+                                "status": "HTTP 429 • Rate Limited",
+                                "preview_status": "HTTP 429 • Rate Limited",
+                                "message": "Server temporarily limited requests (HTTP 429). "
+                                           "Google restricted the profile without an interactive CAPTCHA. "
+                                           "Scraping paused; browser stays open. No automatic retry.",
+                                "blocked_url": redact_url(page.url),
+                                "http_status": getattr(blk, "http_status", None),
+                            })
+                        raise AccessBlockedError(
+                            f"{blk} No interactive CAPTCHA is available for manual verification.",
+                            block_kind="http_429_no_challenge" if getattr(blk, "http_status", None) == 429
+                            else "sorry_page_no_challenge",
+                            http_status=getattr(blk, "http_status", None),
+                        ) from blk
+                    _await_manual_access(
+                        page, data, str(blk), manual_wait_s, progress_callback=progress_callback,
+                        cancel_event=manual_cancel_event, stats=stats,
+                    )
+                    data.http_status = stats.last_main_frame_status
+                    _check_blocked(page, status=data.http_status, stats=stats)
+                if data.http_status == 404:
+                    conn_diag.scholar_accessible = False
+                    conn_diag.failure_category = "http_404"
+                    conn_diag.navigation_failure_reason = "Profile not found (HTTP 404)"
+                    data.connection_diagnostics = conn_diag.to_dict()
+                    log_connection_diagnostics(conn_diag, log)
+                    raise ScraperError("Profile not found (HTTP 404). Check the 'user' id in the URL.")
+
+                conn_diag.scholar_accessible = True
+                data.connection_diagnostics = conn_diag.to_dict()
+                log_connection_diagnostics(conn_diag, log)
+
+                try:
+                    page.wait_for_selector("#gsc_prf_in", timeout=timeout_ms)
+                except PlaywrightTimeout as e:
+                    _check_blocked(page, stats=stats)
+                    raise ScraperError("Profile header (#gsc_prf_in) never appeared; page layout may have changed.") from e
+                _verify_profile_owner(page, data, stats=stats)
+                if not headless or manual:
+                    data.warnings.append("Visible browser: Chrome window and Preview Workspace share this session.")
+                if progress_callback:
+                    progress_callback({
+                        "phase": "step1_header_loaded",
+                        "preview_status": "Live Browser • Scraping",
+                        "status": "Live Browser • Scraping",
+                    })
+                try:
+                    page.wait_for_load_state("networkidle", timeout=15000)
+                except PlaywrightTimeout:
+                    data.warnings.append("Network did not become idle within 15 s; continued with loaded DOM.")
+
+                # ---- Expand the publication table via SHOW MORE -------------------
+                hdr_preview = page.evaluate(JS_HEADER)
+                from .university_catalog import require_university
+                university_match = require_university(hdr_preview, data.google_scholar_id)
+                if progress_callback:
+                    progress_callback({"phase": "university_matched", "status": "University Matched Successfully",
+                        "message": f"Selected 11 Target Universities\nScholar: {hdr_preview.get('scholar_name', '')}\nOriginal affiliation: {university_match.raw}\nCanonical university: {university_match.university.name}\nShort name: {university_match.university.short}\nKeyword: {university_match.keyword}\nMethod: {university_match.method}"})
+                if progress_callback and hdr_preview.get("scholar_name"):
+                    progress_callback({
+                        "phase": "step1_header_loaded",
+                        "researcher_name": hdr_preview.get("scholar_name"),
+                        "status": f"Loaded profile for {hdr_preview.get('scholar_name')}. Expanding publications...",
+                        "preview_status": "Live Browser • Scraping",
+                    })
+                _expand_publications(
+                    page,
+                    data,
+                    stats=stats,
+                    delay=delay,
+                    timeout_ms=timeout_ms,
+                    max_show_more=max_show_more,
+                    progress_callback=progress_callback,
+                )
+
+                # ---- Extract everything from the live DOM -------------------------
+                data.header = page.evaluate(JS_HEADER)
+                data.profile_image_url = data.header.get("profile_image_url")
+                image_host = urlparse(data.profile_image_url or "").hostname or ""
+                if (data.profile_image_url and
+                        urlparse(data.profile_image_url).scheme == "https" and
+                        (image_host in ("scholar.google.com", "scholar.googleusercontent.com") or
+                         image_host.endswith(".googleusercontent.com")) and
+                        "anonymous" not in data.profile_image_url.lower() and
+                        "default" not in data.profile_image_url.lower() and
+                        "avatar" not in data.profile_image_url.lower()):
+                    try:
+                        image_response = page.context.request.get(data.profile_image_url, timeout=10000)
+                        if image_response.ok:
+                            data.profile_image_bytes = image_response.body()
+                            data.profile_image_content_type = image_response.headers.get("content-type", "")
+                        else:
+                            data.warnings.append(f"Profile image HTTP {image_response.status}; using fallback.")
+                    except Exception as image_error:
+                        data.warnings.append(f"Profile image download failed: {image_error}")
+                data.metrics = page.evaluate(JS_METRICS)
+                data.publications = page.evaluate(JS_PUBLICATIONS)
+                data.final_row_count = page.locator(ROW_SELECTOR).count()
+                footer = page.locator("#gsc_a_nn")
+                data.footer_text = footer.inner_text().strip() if footer.count() else None
+                log.info("Extracted %d publication rows; footer reads: %s", len(data.publications), data.footer_text)
+                if progress_callback:
+                    progress_callback({
+                        "phase": "step1_extracted",
+                        "researcher_name": data.header.get("scholar_name") or "",
+                        "publications_found": len(data.publications),
+                        "status": f"Extracted {len(data.publications)} raw publication rows from profile.",
+                        "preview_status": "Scraping Completed",
+                    })
+            except AccessBlockedError as blk:
+                # Headed monitoring: keep Chrome visible on 429; never auto-retry.
+                if not headless:
+                    try:
+                        _hold_visible_rate_limit(
+                            page,
+                            str(blk),
+                            manual_wait_s,
+                            progress_callback=progress_callback,
+                            cancel_event=manual_cancel_event,
+                            blocked_url=getattr(stats, "last_429_url", None) or data.loaded_url or url,
+                            http_status=getattr(blk, "http_status", None) or 429,
+                        )
+                    except ManualVerificationCancelled:
+                        raise
+                raise
         finally:
             if preview is not None:
                 preview.close()

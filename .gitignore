@@ -30,3 +30,12 @@ tests/_tmp_*/
 
 # Unrelated local CAPTCHA training data (never part of the scraper repository)
 Recaptcha Dataset/
+
+# Local setup temp and smoke outputs
+.tmp/
+output_smoke_*/
+_pytest_*.txt
+_smoke_*.txt
+_gitbash_smoke.sh
+SETUP_AND_EXECUTION_REPORT.md
+

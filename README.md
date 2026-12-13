@@ -337,14 +337,17 @@ and video asynchronously in-process. Returning, closing the app, or starting liv
 preview releases player/media/instance resources and cancels polling. No external
 VLC player window or process is launched.
 
-Show Browser Window now means internal preview only. Manual Verification Mode is
-independent and alone determines whether Chrome is headed. The combinations are:
-unchecked/unchecked=headless without preview; checked/unchecked=headless with
-preview; unchecked/checked=headed without preview; checked/checked=headed with
-preview. Persistent `.chrome_profile`, direct networking and access-restriction
-handling are unchanged. Headless scraping without preview can leave the guide
-playing; starting preview stops the guide and audio first. Frame frequency,
-quality, queue bounds and Playwright thread ownership are unchanged.
+Show Browser Window launches the app-controlled Chrome in headed mode and keeps
+Preview Workspace mirroring that same Playwright session (CDP screencast — no
+second scrape). Manual Verification Mode remains independent for challenge
+handling. Combinations: unchecked/unchecked=headless without preview;
+checked/unchecked=headed with preview; unchecked/checked=headed without preview;
+checked/checked=headed with preview. On HTTP 429, headed Chrome stays open while
+scraping pauses (no auto-retry). Persistent `.chrome_profile`, direct networking,
+and access-restriction handling are otherwise unchanged. Headless scraping without
+preview can leave the guide playing; starting preview stops the guide and audio
+first. Frame frequency, quality, queue bounds and Playwright thread ownership are
+unchanged.
 
 Wrapped toolbar groups align left instead of separating Export Format at the
 right edge. Actual group requests determine whether browser/export share a row;

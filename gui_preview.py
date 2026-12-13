@@ -72,10 +72,9 @@ class PreviewWorkspace(tk.Frame):
         self.video.close()
         self.mode = 'live'
         self.guide_button.configure(state=tk.DISABLED)
-        self.status.set('● Live preview • Starting')
-        self.badge.configure(bg='#DCFCE7', fg='#166534')
+        self.set_monitor_status('Live Browser • Starting', 'loading')
         self.url.set(url or 'Waiting for the current profile')
-        self._message('Waiting for the actual scraping browser…\n\nVisual preview only. Use Chrome for interaction.')
+        self._message('Waiting for the actual scraping browser…\n\nSame session as the Chrome window. Preview is visual only.')
 
     def show_guide(self):
         if self.mode == 'live':
@@ -92,6 +91,20 @@ class PreviewWorkspace(tk.Frame):
             self.status.set('Guide unavailable')
             self._message(str(error))
 
+    def set_monitor_status(self, label, kind='live'):
+        """Update Preview Workspace badge text/colors only — layout unchanged."""
+        styles = {
+            'live': ('#DCFCE7', '#166534'),
+            'loading': ('#DBEAFE', '#1E40AF'),
+            'rate_limit': ('#FEE2E2', '#991B1B'),
+            'verify': ('#FFEDD5', '#9A3412'),
+            'paused': ('#FFEDD5', '#9A3412'),
+            'done': ('#DCFCE7', '#166534'),
+        }
+        bg, fg = styles.get(kind, styles['live'])
+        self.status.set(label)
+        self.badge.configure(bg=bg, fg=fg)
+
     def frame(self, data):
         if self.mode != 'live':
             return
@@ -101,7 +114,8 @@ class PreviewWorkspace(tk.Frame):
             self.source = image.convert('RGB')
         self._display_key = None
         self.url.set(data['url'])
-        self.status.set('● Live preview • Scraping')
+        if 'HTTP 429' not in self.status.get():
+            self.set_monitor_status('Live Browser • Scraping', 'live')
         self.canvas.itemconfigure(self.text_item, state='hidden')
         self.canvas.itemconfigure(self.heading_item,state='hidden')
         for item in self.monitor_items:self.canvas.itemconfigure(item,state='hidden')
@@ -110,14 +124,19 @@ class PreviewWorkspace(tk.Frame):
     def finish(self, state):
         self.mode = 'finished'
         self.guide_button.configure(state=tk.NORMAL)
-        self.status.set('Preview • ' + state.title())
-        self.badge.configure(bg='#DCFCE7' if state == 'COMPLETED' else '#FFEDD5',
-                             fg='#166534' if state == 'COMPLETED' else '#9A3412')
+        if state == 'COMPLETED':
+            self.set_monitor_status('Scraping Completed', 'done')
+        elif state == 'BLOCKED':
+            self.set_monitor_status('HTTP 429 • Rate Limited', 'rate_limit')
+        elif state in ('CANCELLED', 'WARNING'):
+            self.set_monitor_status('Scraping Paused', 'paused')
+        else:
+            self.set_monitor_status('Preview • ' + state.title(), 'paused')
         if self.source is None:
             self._message('Browser preview ' + state.lower() + '.\nSee Activity Logs for details.')
 
     def manual(self):
-        self.status.set('Manual verification • Use Chrome')
+        self.set_monitor_status('Verification Required', 'verify')
         self._message('Manual verification is required in the actual Chrome window.\n\nThis visual preview is not interactive.')
 
     def _schedule_draw(self, _event=None):

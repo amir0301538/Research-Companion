@@ -102,6 +102,18 @@ CSV_FILES = OrderedDict(
     ]
 )
 
+# Phase 2 appends this column on the existing publications.csv export only.
+# It is intentionally NOT part of ERD_ENTITIES so DOCX verification stays exact.
+PUBLICATIONS_DESCRIPTION_COLUMN = "Description"
+PUBLICATIONS_CSV_COLUMNS = list(ERD_ENTITIES["PUBLICATIONS"]) + [PUBLICATIONS_DESCRIPTION_COLUMN]
+
+
+def csv_columns_for_entity(entity: str) -> list[str]:
+    """Return CSV header columns for a core entity (PUBLICATIONS includes Description)."""
+    if entity == "PUBLICATIONS":
+        return list(PUBLICATIONS_CSV_COLUMNS)
+    return list(ERD_ENTITIES[entity])
+
 # Extended / proposed Stage-2 publication detail entities written to
 # output/supplementary/ while keeping the 6 core DOCX-verified CSVs intact.
 DETAIL_ENTITIES = OrderedDict(
@@ -126,6 +138,11 @@ DETAIL_ENTITIES = OrderedDict(
                 "publisher_url",
                 "doi",
                 "last_synced_at",
+                # Phase 2 description-extraction metadata (appended; core DOCX CSVs unchanged)
+                "description_source_url",
+                "description_extraction_status",
+                "description_extraction_method",
+                "description_retrieved_at",
             ],
         ),
         (

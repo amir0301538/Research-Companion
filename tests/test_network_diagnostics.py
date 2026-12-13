@@ -116,6 +116,7 @@ def test_normal_mode_stops_immediately_on_429():
     data = ProfileData(requested_url="https://scholar.google.com/citations?hl=en&user=vdh-mOQAAAAJ")
 
     with patch("scholar_scraper.browser._launch", return_value=mock_browser), \
+         patch("scholar_scraper.browser._hold_visible_rate_limit") as hold_mock, \
          patch("scholar_scraper.browser.sync_playwright"):
         try:
             _scrape(data, data.requested_url, headless=True, delay=1.0, timeout_s=5.0,
@@ -124,6 +125,7 @@ def test_normal_mode_stops_immediately_on_429():
         except AccessBlockedError:
             pass
 
+    hold_mock.assert_not_called()
     print("PASS 2. test_normal_mode_stops_immediately_on_429")
 
 
@@ -159,6 +161,8 @@ def test_manual_mode_stops_on_429_without_interactive_challenge():
 
     with patch("scholar_scraper.browser._launch", return_value=mock_browser), \
          patch("scholar_scraper.browser._await_manual_access") as wait_mock, \
+         patch("scholar_scraper.browser._hold_visible_rate_limit") as hold_mock, \
+         patch("scholar_scraper.browser.bring_browser_window_to_foreground"), \
          patch("scholar_scraper.browser.sync_playwright"):
         try:
             _scrape(data, data.requested_url, headless=False, delay=1.0, timeout_s=5.0,
@@ -168,6 +172,7 @@ def test_manual_mode_stops_on_429_without_interactive_challenge():
             assert exc.block_kind == "http_429_no_challenge"
 
     wait_mock.assert_not_called()
+    hold_mock.assert_called_once()
     print("PASS 1. test_manual_mode_stops_on_429_without_interactive_challenge")
 
 

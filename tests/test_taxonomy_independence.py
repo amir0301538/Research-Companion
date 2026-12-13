@@ -7,7 +7,7 @@ import pytest
 
 from scholar_scraper.browser import ProfileData
 from scholar_scraper.dataset_ops import delete_scholar, scoped_detail_path
-from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES
+from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES, csv_columns_for_entity
 from scholar_scraper.id_registry import IdRegistry
 from scholar_scraper.reporting import load_existing_csvs, write_all_csvs
 from scholar_scraper.transform import transform
@@ -185,7 +185,7 @@ def test_six_core_headers_remain_exact(tmp_path):
     write_all_csvs(tmp_path, result.tables)
     for entity, filename in CSV_FILES.items():
         with open(tmp_path / "csv" / filename, encoding="utf-8", newline="") as stream:
-            assert next(csv.reader(stream)) == ERD_ENTITIES[entity]
+            assert next(csv.reader(stream)) == csv_columns_for_entity(entity)
 
 
 def test_deletion_and_checkpoint_remain_compatible(tmp_path):

@@ -283,7 +283,7 @@ class ScholarScraperGUI:
                                           command=self._browser_options_changed, bg="white", font=("Segoe UI", 9))
         self.headed_check.pack(side=tk.LEFT)
         self.manual_check.pack(side=tk.LEFT, padx=(12, 0))
-        self.tooltips = [ToolTip(self.headed_check, "Display the live browser preview inside this workspace."),
+        self.tooltips = [ToolTip(self.headed_check, "Show app-controlled Chrome and Preview Workspace together (same browser session)."),
                          ToolTip(self.manual_check, "Pause scraping when Google requires manual verification.")]
         export = tk.Frame(self.toolbar, bg="white")
         self.export_group = export
@@ -836,9 +836,10 @@ class ScholarScraperGUI:
             self.changed_records_var.set("0")
             self.progress_pct_var.set(0)
             self.status_var.set("Refreshing stored scholars...")
-            use_headed = bool(self.manual_var.get())
+            use_headed = bool(self.headed_var.get() or self.manual_var.get())
             use_manual = bool(self.manual_var.get())
             selected_format = self.export_format_var.get()
+            self.manual_cancel_event.clear()
             post = self._event_sink()
             preview_callback = self._preview_sink() if self._preview_active else None
             def worker():
@@ -850,6 +851,7 @@ class ScholarScraperGUI:
                         user_data_dir=HERE / ".chrome_profile",
                         manual=use_manual, export_format=selected_format,
                         preview_callback=preview_callback, preview_interval_s=self.preview_interval_s,
+                        manual_cancel_event=self.manual_cancel_event,
                     )
                     post({"type": "refresh_done", "report": report})
                 except Exception as error:
@@ -1001,6 +1003,7 @@ class ScholarScraperGUI:
             self.last_result = None
             self.last_existing_scholar = None
             self.last_notification_text = ""
+            self.manual_cancel_event.clear()
             self._begin_operation("scrape")
             mode_name = "PROFILE SCRAPING"
             self.status_var.set(f"Running {mode_name}...")
@@ -1018,7 +1021,7 @@ class ScholarScraperGUI:
                 "connection=direct)"
             )
 
-            use_headed = bool(self.manual_var.get())
+            use_headed = bool(self.headed_var.get() or self.manual_var.get())
             use_manual = bool(self.manual_var.get())
             selected_export_format = self.export_format_var.get()
             preview_callback = self._preview_sink() if self._preview_active else None
@@ -1172,6 +1175,38 @@ class ScholarScraperGUI:
         self.append_log(f"DELETION FAILED: {error}")
         self._notify("error", "Deletion Failed Safely", error)
 
+    def _update_preview_monitor(self, ev: dict):
+        """Map scrape phases onto Preview Workspace status when Show Browser Window is on."""
+        if not self._preview_active:
+            return
+        preview = self.preview_workspace
+        label = ev.get("preview_status")
+        phase = ev.get("phase", "")
+        if label:
+            kind = "rate_limit" if "429" in label else (
+                "verify" if "Verification" in label else (
+                    "paused" if "Paused" in label else (
+                        "done" if "Completed" in label else (
+                            "loading" if "Loading" in label or "Navigating" in label else "live"))))
+            preview.set_monitor_status(label, kind)
+            return
+        if phase in ("manual_verification_required", "manual_verification_waiting"):
+            preview.manual()
+        elif phase in ("manual_rate_limited", "blocked", "step2_blocked"):
+            preview.set_monitor_status("HTTP 429 • Rate Limited", "rate_limit")
+            if ev.get("blocked_url"):
+                preview.url.set(ev["blocked_url"])
+        elif phase == "manual_verification_cancelled":
+            preview.set_monitor_status("Scraping Paused", "paused")
+        elif phase in ("step1_opening",):
+            preview.set_monitor_status("Loading Google Scholar Profile", "loading")
+        elif phase in ("step2_extracting", "step2_starting"):
+            preview.set_monitor_status("Navigating to Publication", "loading")
+        elif phase in ("step1_expanding", "step1_header_loaded", "step1_extracted", "university_matched"):
+            preview.set_monitor_status("Live Browser • Scraping", "live")
+        elif phase in ("completed", "step2_completed"):
+            preview.set_monitor_status("Scraping Completed", "done")
+
     def _handle_progress_event(self, ev: dict):
         if not self._accept_progress:
             return
@@ -1188,9 +1223,21 @@ class ScholarScraperGUI:
             self._show_manual_cancel(True)
             if self._preview_active:
                 self.preview_workspace.manual()
+        elif phase in ("manual_rate_limited", "step2_blocked"):
+            # Allow ending a headed 429 hold; resume still uses Manual Verification Mode.
+            self._show_manual_cancel(bool(self.headed_var.get() or self.manual_var.get()))
         elif phase in ("manual_verification_succeeded", "manual_verification_cancelled",
-                       "manual_verification_unsuccessful", "manual_rate_limited", "step2_blocked"):
+                       "manual_verification_unsuccessful"):
             self._show_manual_cancel(False)
+        self._update_preview_monitor(ev)
+        if phase in ("step2_starting", "step2_extracting", "step2_completed", "step2_skipped", "step2_blocked"):
+            # Reuse existing Found/Processed metrics for "Extracting Publication Descriptions: N / T".
+            for attr, key in (
+                ("pubs_found_var", "publications_found"),
+                ("pubs_processed_var", "publications_processed"),
+            ):
+                if key in ev and ev[key] is not None:
+                    getattr(self, attr).set(str(ev[key]))
         if ev.get("researcher_name"):
             self.researcher_var.set(ev["researcher_name"])
         if ev.get("status"):
@@ -1230,7 +1277,7 @@ class ScholarScraperGUI:
         if ev.get("message"):
             kind = (
                 "warning"
-                if phase in ("blocked", "manual_verification_required", "manual_verification_waiting",
+                if phase in ("blocked", "step2_blocked", "manual_verification_required", "manual_verification_waiting",
                              "manual_rate_limited", "manual_verification_unsuccessful")
                 else ("error" if phase in ("error", "network_error", "permission_error") else ("success" if phase == "completed" else "running"))
             )

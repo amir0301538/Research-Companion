@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from scholar_scraper import browser as browser_mod  # noqa: E402
 from scholar_scraper.browser import ProfileData  # noqa: E402
 from scholar_scraper.docx_schema import validate_against_docx  # noqa: E402
-from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES  # noqa: E402
+from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES, csv_columns_for_entity  # noqa: E402
 from scholar_scraper.id_registry import (  # noqa: E402
     IdRegistry,
     RegistryCollisionError,
@@ -283,9 +283,9 @@ def main() -> int:
     for ent, fname in CSV_FILES.items():
         with open(TMP / "csv" / fname, encoding="utf-8", newline="") as f:
             header = next(csv.reader(f))
-        headers_ok &= header == ERD_ENTITIES[ent]
+        headers_ok &= header == csv_columns_for_entity(ent)
     check(
-        "10. Every foreign key resolves to an existing parent record and all 6 CSV headers match DOCX",
+        "10. Every foreign key resolves to an existing parent record and all 6 CSV headers match DOCX (+ Description on publications)",
         len(val_errors) == 0 and headers_ok,
     )
 

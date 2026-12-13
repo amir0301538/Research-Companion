@@ -18,6 +18,7 @@ from scholar_scraper.browser import (
     parse_google_scholar_id, scrape_profile,
 )
 from scholar_scraper.dataset_ops import dataset_lock, recover_deletion
+from scholar_scraper.detail_scrape import extract_description_phase
 from scholar_scraper.docx_schema import validate_against_docx
 from scholar_scraper.frontpage_export import commit_export, csv_bytes, image_record, load_images
 from scholar_scraper.id_registry import IdRegistry, RegistryError
@@ -56,6 +57,59 @@ class PipelineResult:
     changes: dict = field(default_factory=dict)
     review: list = field(default_factory=list)
     publication_counts: dict = field(default_factory=dict)
+    detail_summary: dict = field(default_factory=dict)
+
+
+def _run_phase2_descriptions(
+    out_dir: Path,
+    google_id: str,
+    scholar_id: str,
+    researcher_name: str,
+    *,
+    headed: bool,
+    timeout_s: float,
+    browser_channel: str,
+    persistent: bool,
+    user_data_dir: Optional[Path],
+    manual: bool,
+    manual_wait_s: float,
+    emit,
+    manual_cancel_event=None,
+    preview_callback=None,
+    preview_interval_s: float = 1.0,
+    description_delay_min: float = 1.0,
+    description_delay_max: float = 4.0,
+    skip_descriptions: bool = False,
+) -> dict:
+    """Phase 2 after Phase 1 storage — open saved publication URLs only."""
+    if skip_descriptions:
+        emit(dict(
+            phase="step2_skipped",
+            status="Publication description extraction skipped",
+            message="Phase 2 description extraction was skipped by configuration.",
+            google_scholar_id=google_id,
+            researcher_name=researcher_name,
+        ))
+        return {}
+    return extract_description_phase(
+        out_dir=out_dir,
+        google_id=google_id,
+        scholar_id=scholar_id,
+        researcher_name=researcher_name,
+        headed=headed,
+        delay_min=description_delay_min,
+        delay_max=description_delay_max,
+        timeout_s=timeout_s,
+        browser_channel=browser_channel,
+        persistent=persistent,
+        user_data_dir=user_data_dir,
+        manual=manual,
+        manual_wait_s=manual_wait_s,
+        progress_callback=emit,
+        manual_cancel_event=manual_cancel_event,
+        preview_callback=preview_callback,
+        preview_interval_s=preview_interval_s,
+    )
 
 
 def _snapshot(path):
@@ -89,6 +143,9 @@ def _execute_scraper_pipeline(
     progress_callback: Optional[Callable[[dict], None]] = None,
     scrape_profile_fn=None, manual_cancel_event=None,
     preview_callback=None, preview_interval_s: float = 1.0,
+    description_delay_min: float = 1.0,
+    description_delay_max: float = 4.0,
+    skip_descriptions: bool = False,
 ) -> PipelineResult:
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -111,11 +168,13 @@ def _execute_scraper_pipeline(
         registry.sync_from_tables(existing, default_timestamp=stamp)
         previous_images = load_images(out_dir)
         known_image_ids = {row["scholar_id"] for row in previous_images}
+        backfill_image_extra = {}
         for stored_scholar in existing["SCHOLARS"]:
             if stored_scholar["scholar_id"] not in known_image_ids:
-                default_image, _ = image_record(out_dir, stored_scholar, ProfileData(requested_url=""),
-                                                previous_images, stamp)
+                default_image, image_extra = image_record(
+                    out_dir, stored_scholar, ProfileData(requested_url=""), previous_images, stamp)
                 previous_images.append(default_image)
+                backfill_image_extra.update(image_extra)
         request_url = _snapshot(from_snapshot).requested_url if from_snapshot else (url or "").strip()
         google_id = parse_google_scholar_id(request_url)
         old = next((r for r in existing["SCHOLARS"] if r["google_scholar_id"] == google_id), None)
@@ -123,14 +182,35 @@ def _execute_scraper_pipeline(
             raise ValueError(f"Scholar {google_id} is not stored; refresh cannot create a new scholar.")
         if old and not refresh_existing:
             if fmt == "JSON" or not paths.json_export.exists() or not paths.image_metadata.exists():
-                commit_export(out_dir, existing, previous_images)
+                commit_export(out_dir, existing, previous_images, backfill_image_extra or None)
             msg = f"Scholar Already Stored — Profile front-page data already exists. Scholar: {old['scholar_name']}; Google Scholar ID: {google_id}."
             if fmt == "JSON":
                 msg += f" JSON export synchronized at {paths.json_export}."
             emit(dict(phase="already_stored", status="Scholar Already Stored", message=msg,
                       researcher_name=old["scholar_name"], google_scholar_id=google_id, progress_pct=100))
+            # Resume/complete Phase 2 for any pending saved publication URLs without re-scraping Scholar.
+            detail_summary = _run_phase2_descriptions(
+                out_dir, google_id, old["scholar_id"], old["scholar_name"],
+                headed=headed, timeout_s=timeout_s, browser_channel=browser_channel,
+                persistent=persistent, user_data_dir=Path(user_data_dir) if user_data_dir else None,
+                manual=manual, manual_wait_s=manual_wait_s, emit=emit,
+                manual_cancel_event=manual_cancel_event, preview_callback=preview_callback,
+                preview_interval_s=preview_interval_s,
+                description_delay_min=description_delay_min,
+                description_delay_max=description_delay_max,
+                # Injected scrapers/snapshots are offline test hooks — skip live Phase 2 there.
+                skip_descriptions=skip_descriptions or scrape_profile_fn is not None or bool(from_snapshot),
+            )
+            if detail_summary:
+                msg += (
+                    f" Phase 2 descriptions — attempted: {detail_summary.get('attempted_this_run', 0)}; "
+                    f"succeeded: {detail_summary.get('succeeded_this_run', detail_summary.get('succeeded_total', 0))}; "
+                    f"unavailable: {detail_summary.get('unavailable', 0)}; "
+                    f"skipped: {detail_summary.get('skipped', 0)}; "
+                    f"failed: {detail_summary.get('failed_this_run', 0)}."
+                )
             return PipelineResult(0, "ALREADY_STORED", msg, google_id, old["scholar_name"],
-                                  output_dir=out_dir, export_format=fmt)
+                                  output_dir=out_dir, export_format=fmt, detail_summary=detail_summary or {})
         emit(dict(phase="step1_opening", status="Opening scholar profile", google_scholar_id=google_id, progress_pct=5))
         if from_snapshot:
             data = _snapshot(from_snapshot)
@@ -213,7 +293,7 @@ def _execute_scraper_pipeline(
                 if tuple(reader.fieldnames or ()) != linkage_columns:
                     raise ValueError("Existing record_linkage.csv has an unexpected header.")
                 previous_linkage = [row for row in reader if row.get("google_scholar_id") != google_id]
-        extra = {"system/id_registry.json": registry_payload, **image_extra,
+        extra = {"system/id_registry.json": registry_payload, **backfill_image_extra, **image_extra,
                  f"system/publication_sources/{google_id}.json": json.dumps(
                      transformed.stats.get("publication_decisions", []) + [dict(status="UNRESOLVED", **r) for r in review],
                      ensure_ascii=False, indent=2).encode("utf-8"),
@@ -251,11 +331,39 @@ def _execute_scraper_pipeline(
                   publication_counts=publication_counts, output_location=str(location), researcher_name=scholar["scholar_name"],
                   google_scholar_id=google_id, publications_found=count, publications_processed=count,
                   show_more_clicks=data.show_more_clicks, image_status=new_image["image_status"],
-                  export_format=fmt, progress_pct=0 if warning else 100))
+                  export_format=fmt, progress_pct=0 if warning else 95))
+        # Phase 1 browser is already closed by scrape_profile; Phase 2 opens saved publication URLs only.
+        detail_summary = _run_phase2_descriptions(
+            out_dir, google_id, scholar["scholar_id"], scholar["scholar_name"],
+            headed=headed, timeout_s=timeout_s, browser_channel=browser_channel,
+            persistent=persistent, user_data_dir=Path(user_data_dir) if user_data_dir else None,
+            manual=manual, manual_wait_s=manual_wait_s, emit=emit,
+            manual_cancel_event=manual_cancel_event, preview_callback=preview_callback,
+            preview_interval_s=preview_interval_s,
+            description_delay_min=description_delay_min,
+            description_delay_max=description_delay_max,
+            # Injected scrapers/snapshots are offline test hooks — skip live Phase 2 there.
+            skip_descriptions=skip_descriptions or scrape_profile_fn is not None or bool(from_snapshot),
+        )
+        if detail_summary:
+            msg += (
+                f"\nPhase 2 descriptions — attempted: {detail_summary.get('attempted_this_run', 0)}; "
+                f"succeeded: {detail_summary.get('succeeded_this_run', 0)}; "
+                f"unavailable: {detail_summary.get('unavailable', 0)}; "
+                f"skipped: {detail_summary.get('skipped', 0)}; "
+                f"failed: {detail_summary.get('failed_this_run', 0)}."
+            )
+            emit(dict(phase="completed", status="Completed With Warnings" if warning else "Completed",
+                      message=msg, publication_counts=publication_counts, output_location=str(location),
+                      researcher_name=scholar["scholar_name"], google_scholar_id=google_id,
+                      publications_found=count, publications_processed=count,
+                      show_more_clicks=data.show_more_clicks, image_status=new_image["image_status"],
+                      export_format=fmt, progress_pct=0 if warning else 100, detail_summary=detail_summary))
         return PipelineResult(0, "WARNING" if warning else "SUCCESS", msg, google_id, scholar["scholar_name"], count, count,
                               output_dir=out_dir, profile_data=data, transformed=transformed,
                               image_status=new_image["image_status"], export_format=fmt,
-                              show_more_clicks=data.show_more_clicks, changes=changes, review=review + identity_reviews, publication_counts=publication_counts)
+                              show_more_clicks=data.show_more_clicks, changes=changes, review=review + identity_reviews,
+                              publication_counts=publication_counts, detail_summary=detail_summary or {})
     except Exception as error:
         text = str(error)
         if isinstance(error, DatasetValidationError) and "data" in locals():
@@ -321,6 +429,12 @@ def parse_args():
     parser.add_argument("--setup-session", action="store_true")
     parser.add_argument("--manual", action="store_true")
     parser.add_argument("--manual-wait", type=float, default=600.0)
+    parser.add_argument("--description-delay-min", type=float, default=1.0,
+                        help="Phase 2 minimum pause between publication URLs (seconds).")
+    parser.add_argument("--description-delay-max", type=float, default=4.0,
+                        help="Phase 2 maximum pause between publication URLs (seconds).")
+    parser.add_argument("--skip-descriptions", action="store_true",
+                        help="Skip Phase 2 publication description extraction.")
     return parser.parse_args()
 
 
@@ -342,7 +456,10 @@ def main():
         from_snapshot=args.from_snapshot, headed=args.headed, delay=args.delay,
         timeout_s=args.timeout, max_show_more=args.max_show_more, browser_channel=args.browser_channel,
         persistent=args.persistent, user_data_dir=Path(args.user_data_dir),
-        manual=args.manual, manual_wait_s=args.manual_wait, export_format=args.export_format)
+        manual=args.manual, manual_wait_s=args.manual_wait, export_format=args.export_format,
+        description_delay_min=args.description_delay_min,
+        description_delay_max=args.description_delay_max,
+        skip_descriptions=args.skip_descriptions)
     print(result.message)
     return result.exit_code
 

@@ -159,7 +159,7 @@ def test_preview_errors_leave_operation_running_and_guide_cannot_interrupt(app):
     assert app.is_running and app.operation_state == 'RUNNING'
     assert 'Preview rendering failed' in app.log_text.get('1.0', 'end')
     app._handle_progress_event(dict(phase='manual_verification_required'))
-    assert 'Use Chrome' in app.preview_workspace.status.get()
+    assert 'Verification Required' in app.preview_workspace.status.get()
 
 
 def test_delete_neutral_and_simulated_refresh_profile_switch(app):

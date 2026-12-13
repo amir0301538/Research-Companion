@@ -14,7 +14,7 @@ from run_scraper import execute_scraper_pipeline
 from scholar_scraper.browser import AccessBlockedError, ProfileData
 from scholar_scraper.browser import JS_HEADER
 from scholar_scraper.dataset_ops import delete_scholar
-from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES
+from scholar_scraper.erd_schema import CSV_FILES, ERD_ENTITIES, csv_columns_for_entity
 from scholar_scraper.frontpage_export import image_extension, image_record, load_images
 from scholar_scraper.reporting import load_existing_csvs
 from scholar_scraper.validator import validate_dataset
@@ -58,7 +58,7 @@ def test_csv_json_equivalence_and_stable_ids(tmp_path):
     for entity, filename in CSV_FILES.items():
         assert payload[entity] == tables[entity]
         with (tmp_path / "csv" / filename).open(encoding="utf-8", newline="") as stream:
-            assert csv.DictReader(stream).fieldnames == ERD_ENTITIES[entity]
+            assert csv.DictReader(stream).fieldnames == csv_columns_for_entity(entity)
     assert validate_dataset(tables) == []
     assert len(tables["PUBLICATIONS"]) == 2
     assert all(row["source_url"] for row in tables["PUBLICATIONS"])
@@ -98,9 +98,15 @@ def test_image_validation_and_preservation(tmp_path):
     path.parent.mkdir()
     path.write_bytes(extra[row["local_profile_image_path"]])
     profile.profile_image_bytes = b""
-    failed_without_prior, _ = image_record(tmp_path, scholar, profile, [], "2026-11-18")
+    failed_without_prior, failed_extra = image_record(tmp_path, scholar, profile, [], "2026-11-18")
     assert failed_without_prior["image_status"] == "FAILED"
-    assert (tmp_path / failed_without_prior["local_profile_image_path"]).is_file()
+    failed_rel = failed_without_prior["local_profile_image_path"]
+    # Cross-drive Windows setups stage the bundled default via extra instead of
+    # a path that reaches the project assets folder.
+    if failed_rel in failed_extra:
+        (tmp_path / failed_rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / failed_rel).write_bytes(failed_extra[failed_rel])
+    assert (tmp_path / failed_rel).is_file()
     retained, extra = image_record(tmp_path, scholar, profile, [row], "2026-11-18")
     assert retained["image_status"] == "PRESERVED" and not extra
 

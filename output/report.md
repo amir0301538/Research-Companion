@@ -1,10 +1,22 @@
 # Publication classification report
 
-## Targets
+## Before / after (phase 2 de-overfit)
 
-- **In-scope coverage** (labelled rows with TRUE_AREA ≠ Unclassified that receive a label): 36/39 = **92.3%** (target ≥ 60%)
-- **Accuracy** (prediction ∈ TRUE_AREA among rows the classifier labels): 36/36 = **100.0%** (target ≥ 60%)
-- **Coverage over all rows**: 1008/4993 = **20.2%**
+| Metric | Before | After |
+|---|---:|---:|
+| Coverage over all rows | 20.2% (1008/4993) | 24.9% (1245/4993) |
+| Dev set in-scope coverage (used for tuning) | 92.3% (36/39) | 84.6% (33/39) |
+| Dev set accuracy (used for tuning) | 100.0% (36/36) | 100.0% (33/33) |
+
+## Dev set (used for tuning)
+
+- **In-scope coverage**: 33/39 = **84.6%** (target ≥ 60%)
+- **Accuracy**: 33/33 = **100.0%** (target ≥ 60%)
+
+## Full corpus
+
+- **Coverage over all rows**: 1245/4993 = **24.9%**
+- **Venue-only matches** (classified from venue keywords with no title hit): **90**
 
 ## Kept and dropped areas
 
@@ -119,33 +131,34 @@ Dropped areas (82):
 
 ## Counts per predicted area
 
-- machine learning: 283
-- internet of things: 156
-- wireless communications: 144
-- artificial intelligence: 91
-- deep learning: 77
-- robotics: 67
-- cryptography: 33
-- cloud computing: 24
-- information security: 20
-- medical imaging: 19
-- data science: 17
-- image processing: 16
-- cybersecurity: 14
-- computer networks: 9
-- computer vision: 9
-- embedded systems: 9
-- network security: 7
-- agentic ai: 5
-- natural language processing: 3
-- computer science: 3
-- generative ai: 1
-- computer architecture: 1
+- machine learning: 235
+- wireless communications: 221
+- internet of things: 183
+- artificial intelligence: 95
+- deep learning: 89
+- robotics: 82
+- cybersecurity: 44
+- cloud computing: 37
+- cryptography: 34
+- computer vision: 32
+- information security: 32
+- medical imaging: 24
+- embedded systems: 24
+- data science: 23
+- image processing: 21
+- natural language processing: 17
+- computer networks: 12
+- network security: 8
+- digital forensics: 8
+- agentic ai: 7
+- computer science: 7
+- generative ai: 6
+- computer architecture: 4
 
 ## Counts per REASON
 
-- NO_MATCH: 3176
-- MATCH: 1008
+- NO_MATCH: 2939
+- MATCH: 1245
 - NO_COMMON_AREA: 754
 - BAD_TITLE: 55
 
@@ -159,88 +172,90 @@ Scholars under 20% classified are flagged (possible wrong Google Scholar profile
 | Faiza Iqbal (2000008) | 58 | 0 | 0.0% | LOW |
 | Ahmad Salman Khan (2000024) | 48 | 0 | 0.0% | LOW |
 | Muhammad Shabbir Hassan (2000032) | 663 | 0 | 0.0% | LOW |
-| MUHAMMAD SUFYAN KHAN (5) | 557 | 10 | 1.8% | LOW |
-| Saif Ullah Awan (6) | 812 | 22 | 2.7% | LOW |
-| KHAN FARHAN RAFAT (2000027) | 58 | 2 | 3.4% | LOW |
+| Saif Ullah Awan (6) | 812 | 15 | 1.8% | LOW |
+| MUHAMMAD SUFYAN KHAN (5) | 557 | 14 | 2.5% | LOW |
 | Shahzad Amin Sheikh (PhD) (2000002) | 86 | 3 | 3.5% | LOW |
-| Muhammad Tahir (2000007) | 66 | 3 | 4.5% | LOW |
-| MUHAMMAD SHAHZAD (13) | 162 | 10 | 6.2% | LOW |
-| M Munawwar Iqbal Ch (2000015) | 15 | 1 | 6.7% | LOW |
-| Muhammad Muneeb Ullah (2) | 12 | 1 | 8.3% | LOW |
+| MUHAMMAD SHAHZAD (13) | 162 | 11 | 6.8% | LOW |
+| Dr. Adnan Abid (2000010) | 187 | 19 | 10.2% | LOW |
 | Muhammad Omer Bin Saeed (2000019) | 46 | 5 | 10.9% | LOW |
-| Dr. Adnan Abid (2000010) | 187 | 24 | 12.8% | LOW |
-| Dr. Maria Zuraiz (15) | 7 | 1 | 14.3% | LOW |
-| Dr Mansoor Ahmed Khan (1004) | 13 | 2 | 15.4% | LOW |
-| Ahmad Din (4) | 37 | 6 | 16.2% | LOW |
-| Hasan Mahmood (2000013) | 116 | 22 | 19.0% | LOW |
-| Dr. Muhammad Khalil Afzal, Tenured Professor (2000004) | 165 | 39 | 23.6% |  |
-| Saad Mustafa (2000017) | 32 | 8 | 25.0% |  |
-| Musharif Ahmed (2000031) | 20 | 6 | 30.0% |  |
-| Ali Daud (7) | 239 | 72 | 30.1% |  |
-| Asrar U. H. Sheikh (2000022) | 340 | 114 | 33.5% |  |
-| Tanvir Fatima Naik Bukht, Ph.D (2000026) | 37 | 13 | 35.1% |  |
-| Saddam Hussain (12) | 89 | 32 | 36.0% |  |
-| Prof. Dr. Umar Shahbaz Khan (1001) | 145 | 60 | 41.4% |  |
-| Muhammad Awais Javed (2000005) | 169 | 72 | 42.6% |  |
-| Zia Ul-Qayyum (3) | 52 | 24 | 46.2% |  |
-| Kashif Javed (2000009) | 39 | 18 | 46.2% |  |
+| Muhammad Tahir (2000007) | 66 | 12 | 18.2% | LOW |
+| Ahmad Din (4) | 37 | 7 | 18.9% | LOW |
+| Hasan Mahmood (2000013) | 116 | 24 | 20.7% |  |
+| Musharif Ahmed (2000031) | 20 | 5 | 25.0% |  |
+| Dr. Muhammad Khalil Afzal, Tenured Professor (2000004) | 165 | 42 | 25.5% |  |
+| Ali Daud (7) | 239 | 74 | 31.0% |  |
+| Ammad Noor (16) | 3 | 1 | 33.3% |  |
+| Muhammad Muneeb Ullah (2) | 12 | 5 | 41.7% |  |
+| Dr. Maria Zuraiz (15) | 7 | 3 | 42.9% |  |
+| Zia Ul-Qayyum (3) | 52 | 23 | 44.2% |  |
+| Noman Naseer (8) | 187 | 88 | 47.1% |  |
 | Dr. Muhammad Shahid Khan (10) | 2 | 1 | 50.0% |  |
 | Dr. Samra Kanwal (11) | 4 | 2 | 50.0% |  |
-| Sarah Iqbal (2000020) | 8 | 4 | 50.0% |  |
 | Ahmad Maaz (2000021) | 4 | 2 | 50.0% |  |
+| KHAN FARHAN RAFAT (2000027) | 58 | 29 | 50.0% |  |
 | Dr. Muhammad Zubair (2000028) | 57 | 29 | 50.9% |  |
-| Noman Naseer (8) | 187 | 99 | 52.9% |  |
-| Ali Raza (2000018) | 26 | 15 | 57.7% |  |
+| Saddam Hussain (12) | 89 | 47 | 52.8% |  |
+| Saad Mustafa (2000017) | 32 | 17 | 53.1% |  |
+| M Munawwar Iqbal Ch (2000015) | 15 | 8 | 53.3% |  |
+| Kashif Javed (2000009) | 39 | 21 | 53.8% |  |
+| Asrar U. H. Sheikh (2000022) | 340 | 184 | 54.1% |  |
+| Muhammad Awais Javed (2000005) | 169 | 97 | 57.4% |  |
 | Dr. Iram Noreen (2000016) | 29 | 17 | 58.6% |  |
-| Dr. Basit Raza (2000006) | 107 | 65 | 60.7% |  |
-| Nasir Ayub (2000001) | 73 | 45 | 61.6% |  |
-| Bilal Jan (1) | 50 | 31 | 62.0% |  |
+| Prof. Dr. Umar Shahbaz Khan (1001) | 145 | 89 | 61.4% |  |
+| Dr Mansoor Ahmed Khan (1004) | 13 | 8 | 61.5% |  |
 | Saif ur Rehman (2000012) | 8 | 5 | 62.5% |  |
-| Yasir Niaz Khan (2000011) | 14 | 9 | 64.3% |  |
-| Dr.Arif Ullah (2000025) | 65 | 43 | 66.2% |  |
-| Syed Sherjeel Gilani (2000030) | 9 | 6 | 66.7% |  |
+| Bilal Jan (1) | 50 | 32 | 64.0% |  |
+| Nasir Ayub (2000001) | 73 | 50 | 68.5% |  |
+| Dr. Basit Raza (2000006) | 107 | 74 | 69.2% |  |
+| Ali Raza (2000018) | 26 | 18 | 69.2% |  |
+| Dr.Arif Ullah (2000025) | 65 | 45 | 69.2% |  |
+| Yasir Niaz Khan (2000011) | 14 | 10 | 71.4% |  |
 | Dr. Asif Mehmood (14) | 8 | 6 | 75.0% |  |
-| Faizan Younas (2000023) | 12 | 9 | 75.0% |  |
+| Sarah Iqbal (2000020) | 8 | 6 | 75.0% |  |
 | Safi Ullah (2000014) | 11 | 9 | 81.8% |  |
+| Faizan Younas (2000023) | 12 | 10 | 83.3% |  |
+| Tanvir Fatima Naik Bukht, Ph.D (2000026) | 37 | 31 | 83.8% |  |
 | Khwaja Mansoor (2000003) | 21 | 18 | 85.7% |  |
 | Takreem Haider (1003) | 17 | 15 | 88.2% |  |
 | Anum Naseem (9) | 4 | 4 | 100.0% |  |
-| Ammad Noor (16) | 3 | 3 | 100.0% |  |
 | Zeeshan Ali (2000029) | 1 | 1 | 100.0% |  |
+| Syed Sherjeel Gilani (2000030) | 9 | 9 | 100.0% |  |
 
 ## Frequent words in NO_MATCH titles
 
-networks (186), performance (133), control (123), learning (108), energy (103), detection (101), wireless (86), evaluation (85), management (85), endoscopic (84), algorithm (83), multi (82), efficient (81), mobile (80), network (78), adaptive (77), systematic (75), framework (74), optimization (73), outcomes (72), smart (71), channel (71), disease (71), applications (68), soil (68), power (66), development (64), different (64), health (64), radio (62), human (60), through (58), meta (58), yield (57), design (56), recognition (54), hybrid (52), communication (52), research (51), rice (51)
+networks (161), performance (116), control (112), learning (98), energy (89), detection (88), endoscopic (84), management (80), evaluation (77), classification (74), systematic (73), algorithm (72), outcomes (72), wireless (72), multi (71), disease (71), soil (68), adaptive (67), optimization (66), efficient (65), power (65), fnirs (64), network (63), different (63), development (62), health (62), applications (59), framework (57), yield (57), meta (55), through (54), channel (52), mobile (51), rice (51), coronary (51), quality (50), human (50), research (49), hybrid (49), application (48)
 
 ## 30 random classified examples
 
-1. **artificial intelligence** (score=3.0, matches=fault diagnosi) — Advanced bearing-fault diagnosis and classification using mel-scalograms and FOX-optimized ANN
-2. **internet of things** (score=1.0, matches=wsn) — Cooperative parameter estimation using PSO in ad-hoc WSN
-3. **machine learning** (score=1.0, matches=classif) — Improving Classification Accuracy for fNIRS-BCI using Novel Features Estimated by Vector-based Phase Analysis
-4. **wireless communications** (score=4.5, matches=cognit radio | venue:cognit radio) — Hybrid Cooperative Energy Detection Techniques in Cognitive Radio Networks Raza Umar King Saud University, Saudi Arabia
-5. **wireless communications** (score=4.0, matches=channel estim | ofdm) — Performance of wireless OFDM system channel estimation with different pilot patterns
-6. **internet of things** (score=6.0, matches=internet of thing | fog comput) — Method and system for computational resource management in fog computing enabled internet of things network
-7. **internet of things** (score=3.0, matches=internet of thing) — A novel efficient certificateless signature scheme for the prevention of content poisoning attack in named data networking-based internet of
-8. **wireless communications** (score=1.0, matches=modul) — Performance of hierarchical Quadrature Amplitude Modulation in layered space-time coding
-9. **wireless communications** (score=1.0, matches=6g) — Quantum computing-assisted 6G networks: Use cases and future opportunities
-10. **deep learning** (score=3.0, matches=deep learn) — Optimizing Deep learning Model for Software Cost Estimation Using Hybrid Meta‐Heuristic Algorithmic Approach
-11. **data science** (score=3.0, matches=data warehous) — Application of data warehouse in real life: State-of-the-art survey from user preferences’ perspective
-12. **machine learning** (score=4.0, matches=deep learn | classif) — Deep Learning Approach for Finger Tapping Classification: An fNIRS Study
-13. **machine learning** (score=3.0, matches=sentiment analysi) — A dataset for the sentiment analysis of indo-pak music industry
-14. **cybersecurity** (score=1.0, matches=malwar) — Enhancing smart IoT malware detection: A GhostNet-based hybrid approach
-15. **wireless communications** (score=4.0, matches=cdma | venue:wireless communic) — Effect of time-varying user population on the performance of the adaptive combined space-time receiver for DS-CDMA systems
-16. **robotics** (score=2.0, matches=robot) — fNIRS-Based Command Generation to Control Robotic Hand Gripping
-17. **internet of things** (score=4.0, matches=iot base | iot) — IoT Based Smart Fish-Feeder and Monitoring System
-18. **machine learning** (score=1.0, matches=classif) — Optimal feature extraction technique for crop classification using aerial imagery
-19. **machine learning** (score=6.0, matches=deep learn | transfer learn) — Adapting Deep Learning Models for Cross-Environment fNIRS Brain Signal Analysis Using Transfer Learning
-20. **internet of things** (score=1.0, matches=iot) — Exploring lightweight deep learning solution for malware detection in IoT constraint environment
-21. **machine learning** (score=3.0, matches=featur select) — Enhancing Multiclass COVID-19 Prediction with ESN-MDFS: Extreme Smart Network using Mean Dropout Feature Selection Technique
-22. **machine learning** (score=1.0, matches=classif) — Controlled vocabulary based software requirements classification
-23. **internet of things** (score=9.0, matches=internet of thing | wireless sensor | sensor network) — Multi-criteria based zone head selection in Internet of Things based wireless sensor networks
-24. **machine learning** (score=3.0, matches=machin learn) — Predicting employee attrition using machine learning approaches
-25. **machine learning** (score=4.0, matches=machin learn | classif) — Significance of machine learning algorithms in professional blogger's classification
-26. **internet of things** (score=3.0, matches=internet of thing) — Industrial internet of things: Recent advances, enabling technologies and open challenges
-27. **machine learning** (score=3.0, matches=machin learn) — Assessment of Sensor-based Physiological Markers for Health Workers’ Stress-level Identification through Machine Learning
-28. **wireless communications** (score=1.0, matches=cdma) — Performance of new adaptive combined space-time receiver for multiuser interference rejection in multipath slow fading CDMA channels
-29. **medical imaging** (score=1.0, matches=segment) — U-Net based glioblastoma segmentation with patient’s overall survival prediction
-30. **internet of things** (score=6.0, matches=internet of thing | smart home) — A generic internet of things architecture for controlling electrical energy consumption in smart homes
+1. **machine learning** (score=3.0, matches=machin learn) — Predicting employee attrition using machine learning approaches
+2. **deep learning** (score=3.0, matches=deep learn) — State-of-the-Art Traditional to the Machine and Deep Learning Based Skull Stripping Techniques, Models and Algorithms
+3. **computer architecture** (score=1.0, matches=risc) — Architectural Exploration and Performance Enhancement of the CVA6 RISC-V Core using the Gem5 Simulation Framework
+4. **computer vision** (score=3.0, matches=interact recognit) — A novel full-body and geometric features for physical sports interaction recognition
+5. **wireless communications** (score=1.0, matches=interfer) — Interference-aware transmission scheduling for internet of vehicles
+6. **wireless communications** (score=1.0, matches=cdma) — PN code acquisition in CDMA systems using a MMSE adaptive filter
+7. **cybersecurity** (score=2.0, matches=steganographi | secur) — Advancing reversible LSB steganography: Addressing imperfections and embracing pioneering techniques for enhanced security
+8. **deep learning** (score=3.0, matches=deep learn) — A Novel Approach Using Deep Learning for Network Based Intrusion Detection System
+9. **artificial intelligence** (score=3.0, matches=path plan) — Optimal path planning using RRT* based approaches: a survey and future directions
+10. **internet of things** (score=3.0, matches=sensor network) — Trust-based Security Adaptation Mechanism for Vehicular Sensor Networks
+11. **machine learning** (score=3.0, matches=machin learn) — Bias–variance tradeoff decomposition-based machine learning model selection: application to credit risk analysis
+12. **computer vision** (score=6.0, matches=action recognit | human action) — Actlets: A novel local representation for human action recognition in video
+13. **artificial intelligence** (score=3.0, matches=particl swarm) — Multi-user Detection using Soft Particle Swarm Optimization for Asynchronous MC-CDMA
+14. **artificial intelligence** (score=1.5, matches=venue:artifici intellig) — A Comparative Analysis of Multiple Biasing Techniques for Softmax Regression Algorithm
+15. **information security** (score=1.0, matches=authent) — A lightweight and secure two factor anonymous authentication protocol for Global Mobility Networks
+16. **internet of things** (score=10.0, matches=wireless sensor | sensor network | iot | venue:internet of thing | venue:thing journal) — Special issue on information-centric wireless sensor networking (ICWSN) for IoT
+17. **data science** (score=1.0, matches=workload) — Workload management: a technology perspective with respect to self-* characteristics
+18. **cloud computing** (score=3.0, matches=cloud comput) — Cloud computing needs to explore into sky computing
+19. **computer vision** (score=3.0, matches=object detect) — Edge-Guided Shallow and Contextual Deep Feature Learning via Bidirectional Attention for Salient Object Detection in Optical Remote Sensing 
+20. **machine learning** (score=3.0, matches=transfer learn) — Kidney Cancer Prediction Empowered with Blockchain Security Using Transfer Learning
+21. **wireless communications** (score=3.0, matches=venue:wireless communic) — Low‐complexity linear group‐SIC detectors
+22. **machine learning** (score=3.0, matches=smart grid) — Nature-inspired approaches for clean energy integration in smart grids
+23. **data science** (score=1.0, matches=predict) — Optimizing coverage of churn prediction in telecommunication industry
+24. **robotics** (score=1.0, matches=autom) — Precision segmentation and binary masking of skin lesions in automated dermatological diagnostics using Detectron2
+25. **cloud computing** (score=8.5, matches=edg comput | task offload | offload | venue:cluster comput) — Joint wireless power transfer and task offloading in mobile edge computing: a survey
+26. **machine learning** (score=1.0, matches=cluster) — Accuracy improvement of non-intrusive load monitoring using voting-based consensus clustering
+27. **cybersecurity** (score=1.0, matches=secur) — On The Limits Of Perfect Security For Steganographic System
+28. **deep learning** (score=1.0, matches=cnn) — Residential electricity power forecasting using GRU-based CNN and SAE ensembler
+29. **computer vision** (score=3.0, matches=action recognit) — Evaluation of local spatio-temporal features for action recognition
+30. **wireless communications** (score=3.0, matches=venue:wireless communic) — Design and implementation of real time wideband channel simulator
+
+See also `output/spot_check.csv` (50 random classified rows, fixed seed, empty CORRECT column).

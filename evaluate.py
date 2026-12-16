@@ -5,28 +5,31 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import random
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from classifier import (
-    classify,
-    compute_kept_areas_from_rows,
-    normalize_scholar_areas,
-    stem_tokens,
-    tokenize,
-)
-from run import classify_row, load_json
+from classifier import classify, compute_kept_areas_from_rows, tokenize
+from run import classify_row, is_venue_only_match, load_json
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_FULL = Path(r"D:\nlp\Full data.csv")
-DEFAULT_LABELS = Path(r"D:\nlp\labels_dev_100.csv")
 DEFAULT_BAGS = ROOT / "bags_of_words.json"
 DEFAULT_CONFIG = ROOT / "config.json"
 DEFAULT_REPORT = ROOT / "output" / "report.md"
 DEFAULT_CLASSIFIED = ROOT / "output" / "classified.csv"
+DEFAULT_SPOT_CHECK = ROOT / "output" / "spot_check.csv"
+DEFAULT_BEFORE = ROOT / "output" / "before_metrics.json"
+DEFAULT_KEPT = ROOT / "kept_areas.json"
+
+
+def _env_path(name: str, default: Optional[Path] = None) -> Optional[Path]:
+    raw = os.environ.get(name)
+    if raw:
+        return Path(raw)
+    return default
 
 
 def parse_true_areas(raw: str) -> Set[str]:
@@ -58,7 +61,6 @@ def evaluate_labels(
         key = join_key(lab["SCHOLAR_ID"], lab["PUBLICATION_ID"], lab["PUBLICATION_TITLE"])
         row = full_by_key.get(key)
         if row is None:
-            # Fall back to label fields alone
             areas = [
                 a.strip()
                 for a in (lab.get("SCHOLAR_KEPT_AREAS") or "").split("|")
@@ -66,8 +68,6 @@ def evaluate_labels(
             ]
             title = lab.get("PUBLICATION_TITLE", "")
             venue = lab.get("PUBLICATION_VENUE", "")
-            # scholar_areas for classify should be the scholar's areas; labels
-            # only give kept areas — use those as the candidate set.
             result = classify(
                 title,
                 venue,
@@ -97,8 +97,6 @@ def evaluate_labels(
             pred_labelled += 1
             if pred.lower() in true_set:
                 pred_correct += 1
-            # Predicting anything on an Unclassified row is wrong (already handled
-            # because true_set is empty).
 
         results.append(
             {
@@ -154,7 +152,9 @@ def scholar_stats(classified_rows: List[Dict[str, str]]) -> List[Dict[str, Any]]
     return out
 
 
-def frequent_nomatch_words(classified_rows: List[Dict[str, str]], top_n: int = 40) -> List[Tuple[str, int]]:
+def frequent_nomatch_words(
+    classified_rows: List[Dict[str, str]], top_n: int = 40
+) -> List[Tuple[str, int]]:
     stop = {
         "the", "a", "an", "of", "and", "in", "on", "for", "to", "with", "from",
         "by", "using", "based", "study", "review", "case", "new", "novel",
@@ -175,6 +175,57 @@ def frequent_nomatch_words(classified_rows: List[Dict[str, str]], top_n: int = 4
     return counter.most_common(top_n)
 
 
+def count_venue_only(classified_rows: List[Dict[str, str]]) -> int:
+    n = 0
+    for row in classified_rows:
+        if row.get("PUBLICATION_RESEARCH_AREA") in ("", "Unclassified"):
+            continue
+        words = [w.strip() for w in (row.get("MATCHED_WORDS") or "").split("|") if w.strip()]
+        if is_venue_only_match(words):
+            n += 1
+    return n
+
+
+def write_spot_check(
+    path: Path,
+    classified_rows: List[Dict[str, str]],
+    seed: int = 42,
+    n: int = 50,
+) -> None:
+    classified = [
+        r
+        for r in classified_rows
+        if r.get("PUBLICATION_RESEARCH_AREA") not in ("", "Unclassified")
+    ]
+    rng = random.Random(seed)
+    sample = classified[:]
+    rng.shuffle(sample)
+    sample = sample[:n]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "PUBLICATION_TITLE",
+                "PUBLICATION_VENUE",
+                "PUBLICATION_RESEARCH_AREA",
+                "MATCHED_WORDS",
+                "CORRECT",
+            ],
+        )
+        writer.writeheader()
+        for row in sample:
+            writer.writerow(
+                {
+                    "PUBLICATION_TITLE": row.get("PUBLICATION_TITLE", ""),
+                    "PUBLICATION_VENUE": row.get("PUBLICATION_VENUE", ""),
+                    "PUBLICATION_RESEARCH_AREA": row.get("PUBLICATION_RESEARCH_AREA", ""),
+                    "MATCHED_WORDS": row.get("MATCHED_WORDS", ""),
+                    "CORRECT": "",
+                }
+            )
+
+
 def write_report(
     path: Path,
     *,
@@ -184,6 +235,8 @@ def write_report(
     area_scholars: Dict[str, Set[str]],
     kept_areas: List[str],
     dropped_areas: List[str],
+    before: Optional[Dict[str, Any]] = None,
+    venue_only: int = 0,
     seed: int = 42,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -197,7 +250,9 @@ def write_report(
     nomatch_words = frequent_nomatch_words(classified_rows)
 
     classified_examples = [
-        r for r in classified_rows if r.get("PUBLICATION_RESEARCH_AREA") not in ("", "Unclassified")
+        r
+        for r in classified_rows
+        if r.get("PUBLICATION_RESEARCH_AREA") not in ("", "Unclassified")
     ]
     rng = random.Random(seed)
     sample = classified_examples[:]
@@ -207,22 +262,58 @@ def write_report(
     lines: List[str] = []
     lines.append("# Publication classification report")
     lines.append("")
-    lines.append("## Targets")
+    lines.append("## Before / after (phase 2 de-overfit)")
+    lines.append("")
+    if before:
+        lines.append("| Metric | Before | After |")
+        lines.append("|---|---:|---:|")
+        lines.append(
+            f"| Coverage over all rows | "
+            f"{100 * before.get('all_coverage', 0):.1f}% "
+            f"({before.get('all_classified')}/{before.get('all_total')}) | "
+            f"{100 * run_summary['coverage_all']:.1f}% "
+            f"({run_summary['classified']}/{run_summary['total_rows']}) |"
+        )
+        lines.append(
+            f"| Dev set in-scope coverage (used for tuning) | "
+            f"{100 * before.get('dev_in_scope_coverage', 0):.1f}% "
+            f"({before.get('dev_in_scope_labelled')}/{before.get('dev_in_scope')}) | "
+            f"{100 * eval_stats['in_scope_coverage']:.1f}% "
+            f"({eval_stats['in_scope_labelled']}/{eval_stats['in_scope']}) |"
+        )
+        lines.append(
+            f"| Dev set accuracy (used for tuning) | "
+            f"{100 * before.get('dev_accuracy', 0):.1f}% "
+            f"({before.get('dev_pred_correct')}/{before.get('dev_pred_labelled')}) | "
+            f"{100 * eval_stats['accuracy']:.1f}% "
+            f"({eval_stats['pred_correct']}/{eval_stats['pred_labelled']}) |"
+        )
+    else:
+        lines.append("_Before metrics file not found; after numbers only below._")
+    lines.append("")
+    lines.append("## Dev set (used for tuning)")
     lines.append("")
     lines.append(
-        f"- **In-scope coverage** (labelled rows with TRUE_AREA ≠ Unclassified that receive a label): "
+        f"- **In-scope coverage**: "
         f"{eval_stats['in_scope_labelled']}/{eval_stats['in_scope']} = "
         f"**{100 * eval_stats['in_scope_coverage']:.1f}%** (target ≥ 60%)"
     )
     lines.append(
-        f"- **Accuracy** (prediction ∈ TRUE_AREA among rows the classifier labels): "
+        f"- **Accuracy**: "
         f"{eval_stats['pred_correct']}/{eval_stats['pred_labelled']} = "
         f"**{100 * eval_stats['accuracy']:.1f}%** (target ≥ 60%)"
     )
+    lines.append("")
+    lines.append("## Full corpus")
+    lines.append("")
     lines.append(
         f"- **Coverage over all rows**: "
         f"{run_summary['classified']}/{run_summary['total_rows']} = "
         f"**{100 * run_summary['coverage_all']:.1f}%**"
+    )
+    lines.append(
+        f"- **Venue-only matches** (classified from venue keywords with no title hit): "
+        f"**{venue_only}**"
     )
     lines.append("")
     lines.append("## Kept and dropped areas")
@@ -248,7 +339,9 @@ def write_report(
     lines.append("")
     lines.append("## Per-scholar classification rate")
     lines.append("")
-    lines.append("Scholars under 20% classified are flagged (possible wrong Google Scholar profile data).")
+    lines.append(
+        "Scholars under 20% classified are flagged (possible wrong Google Scholar profile data)."
+    )
     lines.append("")
     lines.append("| Scholar | Total | Classified | % | Flag |")
     lines.append("|---|---:|---:|---:|---|")
@@ -272,20 +365,54 @@ def write_report(
             f"{row.get('PUBLICATION_TITLE', '')[:140]}"
         )
     lines.append("")
+    lines.append(
+        "See also `output/spot_check.csv` (50 random classified rows, fixed seed, empty CORRECT column)."
+    )
+    lines.append("")
 
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate publication classifier.")
-    parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
-    parser.add_argument("--full", type=Path, default=DEFAULT_FULL)
-    parser.add_argument("--bags", type=Path, default=DEFAULT_BAGS)
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument(
+        "--labels",
+        type=Path,
+        default=_env_path("LABELS_CSV"),
+        help="Dev labels CSV (or set LABELS_CSV)",
+    )
+    parser.add_argument(
+        "--full",
+        type=Path,
+        default=_env_path("FULL_DATA_CSV"),
+        help="Full data CSV (or set FULL_DATA_CSV)",
+    )
+    parser.add_argument("--bags", type=Path, default=_env_path("BAGS_JSON", DEFAULT_BAGS))
+    parser.add_argument("--config", type=Path, default=_env_path("CONFIG_JSON", DEFAULT_CONFIG))
     parser.add_argument("--classified", type=Path, default=DEFAULT_CLASSIFIED)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--spot-check", type=Path, default=DEFAULT_SPOT_CHECK)
+    parser.add_argument("--before-metrics", type=Path, default=DEFAULT_BEFORE)
+    parser.add_argument(
+        "--kept-areas",
+        type=Path,
+        default=_env_path("KEPT_AREAS_JSON", DEFAULT_KEPT),
+    )
     parser.add_argument("--skip-run", action="store_true", help="Reuse existing classified.csv")
     args = parser.parse_args(argv)
+
+    if args.full is None or args.labels is None:
+        print(
+            "Require --full/--labels or FULL_DATA_CSV/LABELS_CSV env vars",
+            file=sys.stderr,
+        )
+        return 1
+    if not args.full.exists():
+        print(f"Full CSV not found: {args.full}", file=sys.stderr)
+        return 1
+    if not args.labels.exists():
+        print(f"Labels CSV not found: {args.labels}", file=sys.stderr)
+        return 1
 
     bags = load_json(args.bags)
     config = load_json(args.config)
@@ -304,12 +431,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.skip_run:
         from run import run as run_pipeline
 
-        run_summary = run_pipeline(args.full, args.classified, args.bags, args.config)
+        run_summary = run_pipeline(
+            args.full,
+            args.classified,
+            args.bags,
+            args.config,
+            kept_areas_path=args.kept_areas,
+        )
     else:
         run_summary = {
             "total_rows": len(full_rows),
             "classified": 0,
             "coverage_all": 0.0,
+            "venue_only_classified": 0,
         }
 
     with args.classified.open(encoding="utf-8-sig", newline="") as f:
@@ -324,7 +458,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             "total_rows": len(classified_rows),
             "classified": n_cls,
             "coverage_all": n_cls / len(classified_rows) if classified_rows else 0.0,
+            "venue_only_classified": count_venue_only(classified_rows),
         }
+
+    venue_only = int(
+        run_summary.get("venue_only_classified") or count_venue_only(classified_rows)
+    )
 
     with args.labels.open(encoding="utf-8-sig", newline="") as f:
         labels = list(csv.DictReader(f))
@@ -337,6 +476,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         config=config,
     )
 
+    before = None
+    if args.before_metrics.exists():
+        before = load_json(args.before_metrics)
+
+    write_spot_check(args.spot_check, classified_rows, seed=42, n=50)
     write_report(
         args.report,
         eval_stats=eval_stats,
@@ -345,21 +489,41 @@ def main(argv: Optional[List[str]] = None) -> int:
         area_scholars=area_scholars,
         kept_areas=kept_areas,
         dropped_areas=dropped,
+        before=before,
+        venue_only=venue_only,
     )
 
     print(
-        f"In-scope coverage: {100 * eval_stats['in_scope_coverage']:.1f}% "
+        f"Dev set in-scope coverage: {100 * eval_stats['in_scope_coverage']:.1f}% "
         f"({eval_stats['in_scope_labelled']}/{eval_stats['in_scope']})"
     )
     print(
-        f"Accuracy: {100 * eval_stats['accuracy']:.1f}% "
+        f"Dev set accuracy: {100 * eval_stats['accuracy']:.1f}% "
         f"({eval_stats['pred_correct']}/{eval_stats['pred_labelled']})"
     )
     print(
         f"All-row coverage: {100 * run_summary['coverage_all']:.1f}% "
         f"({run_summary['classified']}/{run_summary['total_rows']})"
     )
+    if before:
+        print(
+            f"Before → after all coverage: "
+            f"{100 * before.get('all_coverage', 0):.1f}% → "
+            f"{100 * run_summary['coverage_all']:.1f}%"
+        )
+        print(
+            f"Before → after dev in-scope: "
+            f"{100 * before.get('dev_in_scope_coverage', 0):.1f}% → "
+            f"{100 * eval_stats['in_scope_coverage']:.1f}%"
+        )
+        print(
+            f"Before → after dev accuracy: "
+            f"{100 * before.get('dev_accuracy', 0):.1f}% → "
+            f"{100 * eval_stats['accuracy']:.1f}%"
+        )
+    print(f"Venue-only classified: {venue_only}")
     print(f"Report: {args.report}")
+    print(f"Spot check: {args.spot_check}")
 
     ok = eval_stats["in_scope_coverage"] >= 0.60 and eval_stats["accuracy"] >= 0.60
     return 0 if ok else 2

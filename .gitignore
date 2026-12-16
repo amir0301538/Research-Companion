@@ -11,6 +11,13 @@ venv/
 **/labels_test*.csv
 output/classified.csv
 
-# Local scratch
+# Local scratch / tuning helpers
 _inspect_labels.py
+_eval_quick.py
+_audit_keywords.py
+_mine_terms.py
+_zero_hits.py
+_replace_zeros.py
+output/before_metrics.json
+output/_mined_terms.txt
 *.log

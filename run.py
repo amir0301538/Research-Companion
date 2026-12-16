@@ -73,14 +73,14 @@ def run(
         fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
 
-    kept_areas, area_scholars, _ = compute_kept_areas_from_rows(rows, min_scholars)
+    kept_areas, area_scholars, _ = compute_kept_areas_from_rows(rows, min_scholars, config.get("always_keep_areas", []))
 
     kept_payload = {
         "min_scholars_per_area": min_scholars,
         "kept_areas": kept_areas,
         "scholar_counts": {a: len(area_scholars[a]) for a in kept_areas},
         "dropped_areas": sorted(
-            a for a, ss in area_scholars.items() if len(ss) < min_scholars
+            a for a, ss in area_scholars.items() if a not in kept_areas
         ),
     }
     kept_out.parent.mkdir(parents=True, exist_ok=True)

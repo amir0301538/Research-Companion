@@ -33,6 +33,32 @@
     "data science": 50,
     "machine learning": 40,
     "artificial intelligence": 20,
-    "computer science": 10
-  }
+    "computer science": 10,
+    "medicine": 30,
+    "agriculture": 30,
+    "biology": 30,
+    "chemistry": 30,
+    "materials science": 30,
+    "management sciences": 30,
+    "education": 30,
+    "software engineering": 75,
+    "data mining": 75,
+    "signal processing": 75,
+    "power systems": 75,
+    "brain-computer interfacing": 75
+  },
+  "always_keep_areas": [
+    "agriculture",
+    "biology",
+    "brain-computer interfacing",
+    "chemistry",
+    "data mining",
+    "education",
+    "management sciences",
+    "materials science",
+    "medicine",
+    "power systems",
+    "signal processing",
+    "software engineering"
+  ]
 }

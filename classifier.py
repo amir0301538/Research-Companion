@@ -94,6 +94,11 @@ def normalize_area(raw: str) -> List[str]:
         "nlp": "natural language processing",
         "cyber security": "cybersecurity",
         "genai": "generative ai",
+        "bci": "brain-computer interfacing",
+        "fnirs": "brain-computer interfacing",
+        "digital signal processing": "signal processing",
+        "security": "information security",
+        "information hiding": "information security",
     }
     if a == "machine/deep learning":
         return ["machine learning", "deep learning"]
@@ -367,6 +372,7 @@ def classify(
 def compute_kept_areas_from_rows(
     rows: Sequence[Dict[str, str]],
     min_scholars: int = 2,
+    always_keep: Sequence[str] = (),
 ) -> Tuple[List[str], Dict[str, Set[str]], Dict[str, Set[str]]]:
     """Return (kept_area_list, area->scholar_ids, scholar_id->normalized areas)."""
     scholar_areas: Dict[str, Set[str]] = {}
@@ -381,7 +387,7 @@ def compute_kept_areas_from_rows(
             area_scholars.setdefault(a, set()).add(sid)
 
     kept = sorted(
-        [a for a, ss in area_scholars.items() if len(ss) >= min_scholars],
+        [a for a, ss in area_scholars.items() if len(ss) >= min_scholars or a in set(always_keep)],
         key=lambda a: (-len(area_scholars[a]), a),
     )
     return kept, area_scholars, scholar_areas

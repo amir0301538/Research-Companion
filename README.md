@@ -12,8 +12,8 @@ Input CSVs stay outside the repo (never commit them). Pass paths via CLI flags o
 
 | Variable | Purpose |
 |----------|---------|
-| `FULL_DATA_CSV` | Full publication table (~4993 rows) |
-| `LABELS_CSV` | Hand-checked dev labels for tuning |
+| `FULL_DATA_CSV` | Full publication table (use `Full_data_updated.csv` after phase 3) |
+| `LABELS_CSV` | Optional legacy labels (predate updated areas; not current metrics) |
 | `BAGS_JSON` | Override bags path (default `bags_of_words.json`) |
 | `CONFIG_JSON` | Override config path (default `config.json`) |
 | `KEPT_AREAS_JSON` | Kept-areas artifact for the API (default `kept_areas.json`) |
@@ -22,28 +22,34 @@ Input CSVs stay outside the repo (never commit them). Pass paths via CLI flags o
 
 ```bash
 # Classify all rows → output/classified.csv + kept_areas.json
-python run.py --input "$FULL_DATA_CSV" --output output/classified.csv
+python run.py --input "D:\nlp\Full_data_updated.csv" --output output/classified.csv
 
-# Evaluate on labels + write output/report.md and output/spot_check.csv
-python evaluate.py --full "$FULL_DATA_CSV" --labels "$LABELS_CSV"
+# Write report + spot_check (100 random classified rows)
+python evaluate.py --full "D:\nlp\Full_data_updated.csv" --labels "D:\nlp\labels_dev_100.csv"
 
 # Unit + API tests
 python -m unittest discover -s tests -v
 ```
+
+## Updated research areas (phase 3)
+
+- 12 hand-added areas are listed in `config.json` → `always_keep_areas` and are **never dropped**, even with fewer than 2 scholars.
+- Extra synonyms (e.g. `bci`/`fnirs` → brain-computer interfacing, `security` → information security).
+- Keyword bags cover **35** areas (25 keywords each).
+- `labels_dev_100.csv` was labelled against the old area set — do **not** treat its accuracy as a current quality score.
 
 ## API (FastAPI)
 
 `run.py` writes `kept_areas.json`. The API loads that file with the bags and config **once at startup** (kept areas are never recomputed per request). No database connection.
 
 ```bash
-# After run.py has produced kept_areas.json:
 uvicorn api:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ### `GET /health`
 
 ```json
-{"status": "ok", "kept_areas": 23, "bags_loaded": 23}
+{"status": "ok", "kept_areas": 35, "bags_loaded": 35}
 ```
 
 ### `POST /classify`
@@ -95,9 +101,9 @@ Response: array of classify responses (each includes `publication_id`).
 ## Method
 
 1. Normalize scholar areas (aliases such as `AI`→`artificial intelligence`, `IoT`→`internet of things`, split `machine/deep learning`).
-2. Keep only areas listed by ≥2 scholars (configurable in `config.json`); persist to `kept_areas.json`.
+2. Keep areas listed by ≥2 scholars **or** present in `always_keep_areas`; persist to `kept_areas.json`.
 3. Score `title` + `venue` against that scholar's kept areas using `bags_of_words.json` (25 keywords each). Phrase match weight 3, single-word weight 1, venue matches ×0.5.
-4. Highest score ≥ `min_score` wins; ties prefer the more specific area (e.g. deep learning over machine learning over artificial intelligence).
+4. Highest score ≥ `min_score` wins; ties prefer the more specific area.
 
 `classify(title, venue, scholar_areas)` in `classifier.py` is a pure function (no file I/O).
 
@@ -106,13 +112,13 @@ Response: array of classify responses (each includes `publication_id`).
 | File | Notes |
 |------|--------|
 | `output/classified.csv` | All original columns + filled area fields (gitignored) |
-| `output/report.md` | Before/after metrics, venue-only count, per-area / reason / scholar stats |
-| `output/spot_check.csv` | 50 random classified rows (fixed seed) with empty `CORRECT` column |
+| `output/report.md` | Full-corpus coverage, venue-only count, per-area / reason / scholar stats |
+| `output/spot_check.csv` | 100 random classified rows (fixed seed) with empty `CORRECT` column |
 | `kept_areas.json` | Artifact consumed by the API |
 
 ## Reasons
 
 - `MATCH` — keyword score met the threshold
 - `NO_MATCH` — no bag scored high enough
-- `NO_COMMON_AREA` — scholar has no kept (≥2-scholar) area
+- `NO_COMMON_AREA` — scholar has no kept area
 - `BAD_TITLE` — empty, too short, or junk title

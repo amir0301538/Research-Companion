@@ -40,6 +40,15 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(normalize_area("NLP"), ["natural language processing"])
         self.assertEqual(normalize_area("cyber security"), ["cybersecurity"])
         self.assertEqual(normalize_area("genai"), ["generative ai"])
+        self.assertEqual(normalize_area("bci"), ["brain-computer interfacing"])
+        self.assertEqual(normalize_area("fnirs"), ["brain-computer interfacing"])
+        self.assertEqual(
+            normalize_area("digital signal processing"), ["signal processing"]
+        )
+        self.assertEqual(normalize_area("security"), ["information security"])
+        self.assertEqual(
+            normalize_area("information hiding"), ["information security"]
+        )
         self.assertEqual(
             normalize_area("machine/deep learning"),
             ["machine learning", "deep learning"],
@@ -238,6 +247,18 @@ class TestKeptAreaCounts(unittest.TestCase):
         self.assertIn("artificial intelligence", kept)
         self.assertNotIn("enterprise resource planning implementation", kept)
         self.assertEqual(len(area_scholars["artificial intelligence"]), 2)
+
+    def test_always_keep_areas(self):
+        rows = [
+            {"SCHOLAR_ID": "1", "SCHOLAR_RESEARCH_AREAS": "Medicine"},
+            {"SCHOLAR_ID": "2", "SCHOLAR_RESEARCH_AREAS": "AI"},
+            {"SCHOLAR_ID": "3", "SCHOLAR_RESEARCH_AREAS": "artificial intelligence"},
+        ]
+        kept, _, _ = compute_kept_areas_from_rows(
+            rows, min_scholars=2, always_keep=["medicine"]
+        )
+        self.assertIn("medicine", kept)
+        self.assertIn("artificial intelligence", kept)
 
 
 class TestBagsSize(unittest.TestCase):

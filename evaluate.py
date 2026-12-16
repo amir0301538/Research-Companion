@@ -262,46 +262,18 @@ def write_report(
     lines: List[str] = []
     lines.append("# Publication classification report")
     lines.append("")
-    lines.append("## Before / after (phase 2 de-overfit)")
-    lines.append("")
-    if before:
-        lines.append("| Metric | Before | After |")
-        lines.append("|---|---:|---:|")
-        lines.append(
-            f"| Coverage over all rows | "
-            f"{100 * before.get('all_coverage', 0):.1f}% "
-            f"({before.get('all_classified')}/{before.get('all_total')}) | "
-            f"{100 * run_summary['coverage_all']:.1f}% "
-            f"({run_summary['classified']}/{run_summary['total_rows']}) |"
-        )
-        lines.append(
-            f"| Dev set in-scope coverage (used for tuning) | "
-            f"{100 * before.get('dev_in_scope_coverage', 0):.1f}% "
-            f"({before.get('dev_in_scope_labelled')}/{before.get('dev_in_scope')}) | "
-            f"{100 * eval_stats['in_scope_coverage']:.1f}% "
-            f"({eval_stats['in_scope_labelled']}/{eval_stats['in_scope']}) |"
-        )
-        lines.append(
-            f"| Dev set accuracy (used for tuning) | "
-            f"{100 * before.get('dev_accuracy', 0):.1f}% "
-            f"({before.get('dev_pred_correct')}/{before.get('dev_pred_labelled')}) | "
-            f"{100 * eval_stats['accuracy']:.1f}% "
-            f"({eval_stats['pred_correct']}/{eval_stats['pred_labelled']}) |"
-        )
-    else:
-        lines.append("_Before metrics file not found; after numbers only below._")
-    lines.append("")
-    lines.append("## Dev set (used for tuning)")
+    lines.append("## Phase 3 — updated research areas")
     lines.append("")
     lines.append(
-        f"- **In-scope coverage**: "
-        f"{eval_stats['in_scope_labelled']}/{eval_stats['in_scope']} = "
-        f"**{100 * eval_stats['in_scope_coverage']:.1f}%** (target ≥ 60%)"
+        "Scholar research areas were expanded (12 hand-added areas via "
+        "`always_keep_areas`, plus synonyms). Input: `Full_data_updated.csv` "
+        "(SCHOLAR_RESEARCH_AREAS changed for 16 scholars)."
     )
+    lines.append("")
     lines.append(
-        f"- **Accuracy**: "
-        f"{eval_stats['pred_correct']}/{eval_stats['pred_labelled']} = "
-        f"**{100 * eval_stats['accuracy']:.1f}%** (target ≥ 60%)"
+        "**Note:** The old `labels_dev_100.csv` labels were written for the "
+        "previous area set. Their accuracy/coverage are **not** current "
+        "quality metrics and are omitted here."
     )
     lines.append("")
     lines.append("## Full corpus")
@@ -315,10 +287,19 @@ def write_report(
         f"- **Venue-only matches** (classified from venue keywords with no title hit): "
         f"**{venue_only}**"
     )
+    if before:
+        lines.append(
+            f"- Prior all-row coverage (phase 2 bags, old areas): "
+            f"{100 * before.get('all_coverage', 0):.1f}% "
+            f"({before.get('all_classified')}/{before.get('all_total')})"
+        )
     lines.append("")
     lines.append("## Kept and dropped areas")
     lines.append("")
-    lines.append(f"Kept areas ({len(kept_areas)}, ≥2 scholars):")
+    lines.append(
+        f"Kept areas ({len(kept_areas)}; ≥2 scholars **or** listed in "
+        "`always_keep_areas`):"
+    )
     for a in kept_areas:
         lines.append(f"- {a} ({len(area_scholars[a])} scholars)")
     lines.append("")
@@ -366,7 +347,7 @@ def write_report(
         )
     lines.append("")
     lines.append(
-        "See also `output/spot_check.csv` (50 random classified rows, fixed seed, empty CORRECT column)."
+        "See also `output/spot_check.csv` (100 random classified rows, fixed seed, empty CORRECT column)."
     )
     lines.append("")
 
@@ -401,16 +382,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--skip-run", action="store_true", help="Reuse existing classified.csv")
     args = parser.parse_args(argv)
 
-    if args.full is None or args.labels is None:
-        print(
-            "Require --full/--labels or FULL_DATA_CSV/LABELS_CSV env vars",
-            file=sys.stderr,
-        )
+    if args.full is None:
+        print("Require --full or FULL_DATA_CSV", file=sys.stderr)
         return 1
     if not args.full.exists():
         print(f"Full CSV not found: {args.full}", file=sys.stderr)
         return 1
-    if not args.labels.exists():
+    if args.labels is not None and not args.labels.exists():
         print(f"Labels CSV not found: {args.labels}", file=sys.stderr)
         return 1
 
@@ -420,7 +398,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     with args.full.open(encoding="utf-8-sig", newline="") as f:
         full_rows = list(csv.DictReader(f))
-    kept_areas, area_scholars, _ = compute_kept_areas_from_rows(full_rows, min_scholars)
+    always_keep = config.get("always_keep_areas", [])
+    kept_areas, area_scholars, _ = compute_kept_areas_from_rows(
+        full_rows, min_scholars, always_keep=always_keep
+    )
     dropped = sorted(a for a in area_scholars if a not in set(kept_areas))
 
     full_by_key = {
@@ -465,22 +446,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_summary.get("venue_only_classified") or count_venue_only(classified_rows)
     )
 
-    with args.labels.open(encoding="utf-8-sig", newline="") as f:
-        labels = list(csv.DictReader(f))
-
-    eval_stats = evaluate_labels(
-        labels,
-        full_by_key,
-        bags=bags,
-        kept_areas=kept_areas,
-        config=config,
-    )
+    eval_stats: Dict[str, Any] = {
+        "n_labels": 0,
+        "in_scope": 0,
+        "in_scope_labelled": 0,
+        "in_scope_coverage": 0.0,
+        "pred_labelled": 0,
+        "pred_correct": 0,
+        "accuracy": 0.0,
+        "results": [],
+    }
+    if args.labels is not None:
+        with args.labels.open(encoding="utf-8-sig", newline="") as f:
+            labels = list(csv.DictReader(f))
+        # Computed for optional diagnostics only — old labels are not current metrics.
+        eval_stats = evaluate_labels(
+            labels,
+            full_by_key,
+            bags=bags,
+            kept_areas=kept_areas,
+            config=config,
+        )
 
     before = None
     if args.before_metrics.exists():
         before = load_json(args.before_metrics)
 
-    write_spot_check(args.spot_check, classified_rows, seed=42, n=50)
+    write_spot_check(args.spot_check, classified_rows, seed=42, n=100)
     write_report(
         args.report,
         eval_stats=eval_stats,
@@ -494,39 +486,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
 
     print(
-        f"Dev set in-scope coverage: {100 * eval_stats['in_scope_coverage']:.1f}% "
-        f"({eval_stats['in_scope_labelled']}/{eval_stats['in_scope']})"
-    )
-    print(
-        f"Dev set accuracy: {100 * eval_stats['accuracy']:.1f}% "
-        f"({eval_stats['pred_correct']}/{eval_stats['pred_labelled']})"
-    )
-    print(
         f"All-row coverage: {100 * run_summary['coverage_all']:.1f}% "
         f"({run_summary['classified']}/{run_summary['total_rows']})"
     )
-    if before:
-        print(
-            f"Before → after all coverage: "
-            f"{100 * before.get('all_coverage', 0):.1f}% → "
-            f"{100 * run_summary['coverage_all']:.1f}%"
-        )
-        print(
-            f"Before → after dev in-scope: "
-            f"{100 * before.get('dev_in_scope_coverage', 0):.1f}% → "
-            f"{100 * eval_stats['in_scope_coverage']:.1f}%"
-        )
-        print(
-            f"Before → after dev accuracy: "
-            f"{100 * before.get('dev_accuracy', 0):.1f}% → "
-            f"{100 * eval_stats['accuracy']:.1f}%"
-        )
+    print(
+        "(Old labels_dev_100 metrics omitted — labels predate the updated areas.)"
+    )
     print(f"Venue-only classified: {venue_only}")
     print(f"Report: {args.report}")
     print(f"Spot check: {args.spot_check}")
-
-    ok = eval_stats["in_scope_coverage"] >= 0.60 and eval_stats["accuracy"] >= 0.60
-    return 0 if ok else 2
+    return 0
 
 
 if __name__ == "__main__":

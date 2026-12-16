@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Large / private data — never commit
+**/Full data.csv
+**/labels_dev_*.csv
+**/labels_test*.csv
+output/classified.csv
+
+# Local scratch
+_inspect_labels.py
+*.log

@@ -1,0 +1,38 @@
+{
+  "min_scholars_per_area": 2,
+  "phrase_weight": 3.0,
+  "word_weight": 1.0,
+  "venue_weight_factor": 0.5,
+  "min_score": 1.0,
+  "min_title_chars": 15,
+  "min_title_alpha_words": 3,
+  "broad_areas": [
+    "artificial intelligence",
+    "computer science"
+  ],
+  "specificity_rank": {
+    "computer vision": 90,
+    "deep learning": 88,
+    "medical imaging": 87,
+    "natural language processing": 86,
+    "cybersecurity": 85,
+    "cryptography": 84,
+    "digital forensics": 83,
+    "network security": 82,
+    "information security": 81,
+    "robotics": 80,
+    "image processing": 78,
+    "computer networks": 76,
+    "wireless communications": 75,
+    "internet of things": 74,
+    "embedded systems": 73,
+    "computer architecture": 72,
+    "cloud computing": 71,
+    "agentic ai": 70,
+    "generative ai": 69,
+    "data science": 50,
+    "machine learning": 40,
+    "artificial intelligence": 20,
+    "computer science": 10
+  }
+}

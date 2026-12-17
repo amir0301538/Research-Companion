@@ -19,9 +19,6 @@ _AUTHOR_LIST_RE = re.compile(
 # Words that alone must not justify broad areas (AI / CS).
 _WEAK_BROAD_TOKENS = {
     "model",
-    "network",
-    "learning",
-    "detection",
     "system",
     "approach",
     "analysis",
@@ -29,7 +26,6 @@ _WEAK_BROAD_TOKENS = {
     "performance",
     "data",
     "method",
-    "algorithm",
 }
 
 # Imaging evidence required for medical imaging assignments.
@@ -151,6 +147,49 @@ def normalize_area(raw: str) -> List[str]:
         "destributed computing": "computer science",
         "distributed systems": "computer science",
         "parallel and distributed computing": "computer science",
+        "formal methods": "computer science",
+        "formal modeling and simulation": "computer science",
+        "petri nets": "computer science",
+        "modelling & simulation": "computer science",
+        "image recognition": "computer vision",
+        "vehicular networks": "computer networks",
+        "computing": "computer science",
+        "semi-structured data": "data science",
+        "cloud forensic": "digital forensics",
+        "software fault tolerance": "software engineering",
+        "uml": "software engineering",
+        "design patterns": "software engineering",
+        "antipatterns": "software engineering",
+        "reverse engineering": "software engineering",
+        "aspect-oriented modelling": "software engineering",
+        "model driven security": "software engineering",
+        "bioinformatics": "biology",
+        "biomedical engineering": "medicine",
+        "remote sensing": "agriculture",
+        "gis": "agriculture",
+        "hydrology": "agriculture",
+        "optimization algorithms": "artificial intelligence",
+        "optimization": "artificial intelligence",
+        "evolutionary algorithms": "artificial intelligence",
+        "reinforcement learning": "machine learning",
+        "federated learning": "machine learning",
+        "automata learning": "machine learning",
+        "time series forecasting": "machine learning",
+        "electrical impedance tomography": "medical imaging",
+        "digital communication": "wireless communications",
+        "communication systems": "wireless communications",
+        "communications": "wireless communications",
+        "5g": "wireless communications",
+        "blockchain": "information security",
+        "|| blockchain": "information security",
+        "|| quantum cryptography": "cryptography",
+        "|| smart grid security": "cybersecurity",
+        "security for big data": "cybersecurity",
+        "ai driven cyber security": "cybersecurity",
+        "ambient intelligence": "artificial intelligence",
+        "collective intelligence": "artificial intelligence",
+        "artificial intelligence (ai)": "artificial intelligence",
+        "diverse domains with ai": "artificial intelligence",
     }
     if a == "machine/deep learning":
         return ["machine learning", "deep learning"]
@@ -252,15 +291,21 @@ def _score_text_against_bag(
 ) -> Tuple[float, List[str]]:
     score = 0.0
     matched: List[str] = []
+    stem_set = set(stemmed_tokens)
     # Longer phrases first so multi-word hits consume tokens preferentially
     # for reporting; scoring still counts each keyword independently.
     for phrase in sorted(bag_phrases, key=len, reverse=True):
         hits = _find_phrase_matches(stemmed_tokens, phrase)
-        if hits <= 0:
+        if hits > 0:
+            weight = phrase_weight if len(phrase) >= 2 else word_weight
+            score += hits * weight
+            matched.append(" ".join(phrase))
             continue
-        weight = phrase_weight if len(phrase) >= 2 else word_weight
-        score += hits * weight
-        matched.append(" ".join(phrase))
+        # Non-adjacent fallback: all phrase tokens appear somewhere in the title.
+        # Counts at half phrase weight (still ≥ min_score 0.5 when phrase_weight=3).
+        if len(phrase) >= 2 and all(tok in stem_set for tok in phrase):
+            score += 0.5 * phrase_weight
+            matched.append(" ".join(phrase))
     return score, matched
 
 

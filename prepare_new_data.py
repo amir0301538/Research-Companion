@@ -25,9 +25,9 @@ from run import load_json
 ROOT = Path(__file__).resolve().parent
 DEFAULT_FINAL = Path(r"D:\nlp\Final Data")
 DEFAULT_OUT = ROOT / "output" / "prepared_full_data.csv"
-MIN_AREAS = 4
+MIN_AREAS = 8
 # Require this many titles to clearly match an area before adding it.
-MIN_TITLE_HITS = 3
+MIN_TITLE_HITS = 1
 
 
 def load_final_tables(base: Path) -> Dict[str, Any]:
@@ -146,7 +146,6 @@ def prepare(
     scholar_areas: Dict[str, List[str]] = {}
     extensions: Dict[str, List[str]] = {}
     for sid, raw_names in tables["sra_raw"].items():
-        # Raw listed count (pre-normalization) — leave scholars with 4–5+ areas alone.
         raw_count = len([n for n in raw_names if str(n).strip()])
         normalized = normalize_name_list(raw_names)
         # Keep only names that exist in bags (classifiable) for the scholar list used by classify
@@ -154,15 +153,19 @@ def prepare(
         # Preserve order; if nothing mapped into bags, keep normalized anyway (may become NO_COMMON_AREA)
         base_areas = in_bags if in_bags else normalized
 
-        if extend_sparse and raw_count < MIN_AREAS:
+        # Add title-evidenced bag areas up to MIN_AREAS (coverage pass).
+        # Raw 4–5+ profiles still only gain areas with clear title keyword support.
+        if extend_sparse and len(base_areas) < MIN_AREAS:
             titles = scholar_titles(sid, tables["links"], tables["pubs"])
+            # Prefer stronger evidence for scholars who already listed many raw areas.
+            min_hits = 3 if raw_count >= 4 else MIN_TITLE_HITS
             extended = suggest_extra_areas(
                 titles,
                 base_areas,
                 bags=bags,
                 kept_areas=kept_from_bags,
                 config=config,
-                min_hits=MIN_TITLE_HITS,
+                min_hits=min_hits,
                 target_count=MIN_AREAS,
             )
             added = [a for a in extended if a not in base_areas]

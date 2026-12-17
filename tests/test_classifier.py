@@ -53,6 +53,12 @@ class TestNormalize(unittest.TestCase):
             normalize_area("machine/deep learning"),
             ["machine learning", "deep learning"],
         )
+        self.assertEqual(
+            normalize_area("Wireless Communication"),
+            ["wireless communications"],
+        )
+        self.assertEqual(normalize_area("Healthcare"), ["medicine"])
+        self.assertEqual(normalize_area("Cryptology"), ["cryptography"])
 
     def test_scholar_split(self):
         areas = normalize_scholar_areas("A.I | Deep Learning | IoT")

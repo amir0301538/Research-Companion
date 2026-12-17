@@ -38,6 +38,18 @@ python -m unittest discover -s tests -v
 - Keyword bags cover **35** areas (25 keywords each).
 - `labels_dev_100.csv` was labelled against the old area set — do **not** treat its accuracy as a current quality score.
 
+## New final data (81 scholars / ~7148 pubs)
+
+```bash
+# Join Final Data CSVs + optionally extend sparse scholar area lists
+python prepare_new_data.py --final-dir "D:\nlp\Final Data" --output output/prepared_full_data.csv
+
+# Title-only classification (venue_weight_factor=0 in config.json)
+python run.py --input output/prepared_full_data.csv --output output/classified_new.csv
+```
+
+See `output/report_new_data.md` for coverage and per-area counts. Prepared/classified CSVs are gitignored.
+
 ## API (FastAPI)
 
 `run.py` writes `kept_areas.json`. The API loads that file with the bags and config **once at startup** (kept areas are never recomputed per request). No database connection.

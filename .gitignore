@@ -11,6 +11,7 @@ venv/
 **/labels_test*.csv
 output/classified.csv
 output/classified_new.csv
+output/classified_improved.csv
 output/prepared_full_data.csv
 output/prepare_summary.json
 

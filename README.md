@@ -50,6 +50,15 @@ python run.py --input output/prepared_full_data.csv --output output/classified_n
 
 See `output/report_new_data.md` for coverage and per-area counts. Prepared/classified CSVs are gitignored.
 
+### Improved coverage pass
+
+```bash
+python prepare_new_data.py --final-dir "D:\nlp\Final Data" --output output/prepared_full_data.csv
+python run.py --input output/prepared_full_data.csv --output output/classified_improved.csv
+```
+
+Target ≥70% title-only coverage — see `output/report_improved.md` (achieved ~71%).
+
 ## API (FastAPI)
 
 `run.py` writes `kept_areas.json`. The API loads that file with the bags and config **once at startup** (kept areas are never recomputed per request). No database connection.

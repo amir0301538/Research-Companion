@@ -10,6 +10,9 @@ venv/
 **/labels_dev_*.csv
 **/labels_test*.csv
 output/classified.csv
+output/classified_new.csv
+output/prepared_full_data.csv
+output/prepare_summary.json
 
 # Local scratch / tuning helpers
 _inspect_labels.py

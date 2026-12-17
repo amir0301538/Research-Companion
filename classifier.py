@@ -83,6 +83,9 @@ def normalize_area(raw: str) -> List[str]:
     a = (raw or "").strip().lower()
     if not a:
         return []
+    # Strip parenthetical suffixes: "artificial intelligence (ai)" -> "artificial intelligence"
+    a = re.sub(r"\s*\([^)]*\)\s*", " ", a).strip()
+    a = re.sub(r"\s+", " ", a)
     replacements = {
         "ai": "artificial intelligence",
         "a.i": "artificial intelligence",
@@ -91,14 +94,63 @@ def normalize_area(raw: str) -> List[str]:
         "artificial intel": "artificial intelligence",
         "ml": "machine learning",
         "iot": "internet of things",
+        "internet of things (iot)": "internet of things",
         "nlp": "natural language processing",
         "cyber security": "cybersecurity",
         "genai": "generative ai",
         "bci": "brain-computer interfacing",
         "fnirs": "brain-computer interfacing",
+        "brain-computer interfacing": "brain-computer interfacing",
         "digital signal processing": "signal processing",
         "security": "information security",
         "information hiding": "information security",
+        "cryptology": "cryptography",
+        "applied cryptography": "cryptography",
+        "wireless communication": "wireless communications",
+        "wireless communications": "wireless communications",
+        "wireless and mobile communications": "wireless communications",
+        "wireless comm.": "wireless communications",
+        "wireless networks": "wireless communications",
+        "communication networks": "computer networks",
+        "ad hoc networks": "computer networks",
+        "vehicular networks": "computer networks",
+        "healthcare": "medicine",
+        "medical image processing": "medical imaging",
+        "text mining": "natural language processing",
+        "big data": "data science",
+        "edge computing": "cloud computing",
+        "fog/edge computing": "cloud computing",
+        "mobile edge/fog computing": "cloud computing",
+        "cloud-based frameworks": "cloud computing",
+        "software testing": "software engineering",
+        "software maintenance": "software engineering",
+        "software process engineering": "software engineering",
+        "software transition": "software engineering",
+        "software security": "software engineering",
+        "secure software development": "software engineering",
+        "wsn": "internet of things",
+        "wireless sensors network": "internet of things",
+        "iot/iov": "internet of things",
+        "iot security": "internet of things",
+        "image recognition": "computer vision",
+        "object detection": "computer vision",
+        "pattern recognition": "computer vision",
+        "pattern recongnition": "computer vision",
+        "dip": "image processing",
+        "large language models": "generative ai",
+        "educational data mining": "education",
+        "moocs": "education",
+        "hei rankings": "education",
+        "information and network security": "network security",
+        "intrusion detection": "network security",
+        "agentic ai": "agentic ai",
+        "data mining": "data mining",
+        "hpc": "computer science",
+        "high performance computing": "computer science",
+        "computational science": "computer science",
+        "destributed computing": "computer science",
+        "distributed systems": "computer science",
+        "parallel and distributed computing": "computer science",
     }
     if a == "machine/deep learning":
         return ["machine learning", "deep learning"]
@@ -321,7 +373,9 @@ def classify(
         }
 
     title_stems = stem_tokens(tokenize(title))
-    venue_stems = stem_tokens(tokenize(venue or ""))
+    venue_stems = (
+        stem_tokens(tokenize(venue or "")) if venue_factor > 0 else []
+    )
 
     scored: List[Tuple[float, int, str, List[str]]] = []
     for area in candidate_areas:
@@ -330,9 +384,12 @@ def classify(
         t_score, t_matched = _score_text_against_bag(
             title_stems, phrases, phrase_w, word_w
         )
-        v_score, v_matched = _score_text_against_bag(
-            venue_stems, phrases, phrase_w, word_w
-        )
+        if venue_factor > 0 and venue_stems:
+            v_score, v_matched = _score_text_against_bag(
+                venue_stems, phrases, phrase_w, word_w
+            )
+        else:
+            v_score, v_matched = 0.0, []
         total = t_score + venue_factor * v_score
         matched = list(dict.fromkeys(t_matched + [f"venue:{m}" for m in v_matched]))
 

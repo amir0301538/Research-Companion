@@ -1,0 +1,319 @@
+{
+  "rule": "Only scholars with fewer than 4 listed research areas may receive extras; require >=3 title keyword hits.",
+  "scholars_extended": 24,
+  "extensions": {
+    "2": {
+      "name": "Muhammad Muneeb Ullah",
+      "added": [
+        "data science"
+      ],
+      "final": [
+        "machine learning",
+        "computer vision",
+        "data science"
+      ]
+    },
+    "3": {
+      "name": "Zia Ul-Qayyum",
+      "added": [
+        "data mining",
+        "internet of things"
+      ],
+      "final": [
+        "machine learning",
+        "artificial intelligence",
+        "data mining",
+        "internet of things"
+      ]
+    },
+    "6": {
+      "name": "Saif Ullah Awan",
+      "added": [
+        "medicine",
+        "agriculture",
+        "chemistry"
+      ],
+      "final": [
+        "artificial intelligence",
+        "medicine",
+        "agriculture",
+        "chemistry"
+      ]
+    },
+    "7": {
+      "name": "Ali Daud",
+      "added": [
+        "data mining",
+        "natural language processing"
+      ],
+      "final": [
+        "machine learning",
+        "agentic ai",
+        "data mining",
+        "natural language processing"
+      ]
+    },
+    "12": {
+      "name": "Saddam Hussain",
+      "added": [
+        "cybersecurity",
+        "machine learning"
+      ],
+      "final": [
+        "internet of things",
+        "information security",
+        "cybersecurity",
+        "machine learning"
+      ]
+    },
+    "13": {
+      "name": "MUHAMMAD SHAHZAD",
+      "added": [
+        "agriculture"
+      ],
+      "final": [
+        "internet of things",
+        "machine learning",
+        "natural language processing",
+        "agriculture"
+      ]
+    },
+    "1003": {
+      "name": "Takreem Haider",
+      "added": [
+        "cybersecurity",
+        "computer science"
+      ],
+      "final": [
+        "information security",
+        "cryptography",
+        "cybersecurity",
+        "computer science"
+      ]
+    },
+    "2000008": {
+      "name": "Faiza Iqbal",
+      "added": [
+        "computer networks",
+        "cybersecurity",
+        "internet of things"
+      ],
+      "final": [
+        "cloud computing",
+        "computer networks",
+        "cybersecurity",
+        "internet of things"
+      ]
+    },
+    "2000009": {
+      "name": "Kashif Javed",
+      "added": [
+        "data science"
+      ],
+      "final": [
+        "deep learning",
+        "machine learning",
+        "natural language processing",
+        "data science"
+      ]
+    },
+    "2000010": {
+      "name": "Dr. Adnan Abid",
+      "added": [
+        "computer science",
+        "data science"
+      ],
+      "final": [
+        "machine learning",
+        "education",
+        "computer science",
+        "data science"
+      ]
+    },
+    "2000022": {
+      "name": "Asrar U. H. Sheikh",
+      "added": [
+        "signal processing",
+        "medicine",
+        "computer science"
+      ],
+      "final": [
+        "wireless communications",
+        "signal processing",
+        "medicine",
+        "computer science"
+      ]
+    },
+    "2000027": {
+      "name": "KHAN FARHAN RAFAT",
+      "added": [
+        "medicine",
+        "cryptography"
+      ],
+      "final": [
+        "cybersecurity",
+        "information security",
+        "medicine",
+        "cryptography"
+      ]
+    },
+    "2000032": {
+      "name": "Muhammad Shabbir Hassan",
+      "added": [
+        "medicine",
+        "agriculture",
+        "biology"
+      ],
+      "final": [
+        "enterprise resource planning implementation",
+        "medicine",
+        "agriculture",
+        "biology"
+      ]
+    },
+    "2000040": {
+      "name": "Asia Samreen",
+      "added": [
+        "computer networks",
+        "image processing",
+        "information security"
+      ],
+      "final": [
+        "natural language processing",
+        "computer networks",
+        "image processing",
+        "information security"
+      ]
+    },
+    "2000041": {
+      "name": "Muhammad Tariq Siddique",
+      "added": [
+        "artificial intelligence",
+        "biology"
+      ],
+      "final": [
+        "deep learning",
+        "computer vision",
+        "artificial intelligence",
+        "biology"
+      ]
+    },
+    "2000042": {
+      "name": "Hadiqua Fazal",
+      "added": [
+        "computer networks"
+      ],
+      "final": [
+        "medicine",
+        "network security",
+        "computer networks"
+      ]
+    },
+    "2000043": {
+      "name": "Ghulam Rasool",
+      "added": [
+        "software engineering"
+      ],
+      "final": [
+        "reverse engineering",
+        "design patterns",
+        "antipatterns",
+        "software engineering"
+      ]
+    },
+    "2000045": {
+      "name": "Dr. Hamid Turab Mirza",
+      "added": [
+        "machine learning",
+        "artificial intelligence",
+        "cybersecurity"
+      ],
+      "final": [
+        "data mining",
+        "machine learning",
+        "artificial intelligence",
+        "cybersecurity"
+      ]
+    },
+    "2000046": {
+      "name": "Dr Syed Asad Hussain",
+      "added": [
+        "embedded systems",
+        "internet of things",
+        "artificial intelligence"
+      ],
+      "final": [
+        "computer networks",
+        "embedded systems",
+        "internet of things",
+        "artificial intelligence"
+      ]
+    },
+    "2000047": {
+      "name": "M. Hasan Jamal",
+      "added": [
+        "artificial intelligence"
+      ],
+      "final": [
+        "data science",
+        "natural language processing",
+        "computer science",
+        "artificial intelligence"
+      ]
+    },
+    "2000049": {
+      "name": "Aamer Nadeem",
+      "added": [
+        "robotics",
+        "biology",
+        "generative ai"
+      ],
+      "final": [
+        "software engineering",
+        "robotics",
+        "biology",
+        "generative ai"
+      ]
+    },
+    "2000050": {
+      "name": "Nadeem Anjum",
+      "added": [
+        "machine learning",
+        "artificial intelligence"
+      ],
+      "final": [
+        "deep learning",
+        "computer vision",
+        "machine learning",
+        "artificial intelligence"
+      ]
+    },
+    "2000057": {
+      "name": "Farrukh Salim Shaikh",
+      "added": [
+        "computer networks",
+        "cloud computing",
+        "computer science"
+      ],
+      "final": [
+        "wireless communications",
+        "computer networks",
+        "cloud computing",
+        "computer science"
+      ]
+    },
+    "2000061": {
+      "name": "Ahmar Rashid",
+      "added": [
+        "medical imaging",
+        "power systems"
+      ],
+      "final": [
+        "optimization algorithms",
+        "electrical impedance tomography",
+        "medical imaging",
+        "power systems"
+      ]
+    }
+  }
+}

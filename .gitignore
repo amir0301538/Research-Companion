@@ -27,3 +27,7 @@ _make_smart_reports.py
 output/before_metrics.json
 output/_mined_terms.txt
 *.log
+
+# Local HF model weights (multi-GB) — never commit
+models/
+output/generate_bags_hf_raw.json

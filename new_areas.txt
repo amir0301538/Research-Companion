@@ -1,0 +1,4 @@
+# Example areas for HF bag generation smoke tests
+quantum computing
+human computer interaction
+digital twin

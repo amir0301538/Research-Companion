@@ -33,6 +33,8 @@ python -m unittest discover -s tests -v
 
 ## Auto-generate keyword bags
 
+### Rule-based (no LLM)
+
 When new research areas appear in Final Data, generate bags without hand-editing JSON:
 
 ```bash
@@ -49,6 +51,31 @@ python generate_bags.py --final-dir "D:\nlp\Final Data" --extra-areas "quantum c
 - To promote after review: `python generate_bags.py --final-dir "D:\nlp\Final Data" --write-existing`
 
 New bags (~25–30 keywords) are built from the area name, simple synonym/expansion rules, and frequent title tokens from scholars who list that area.
+
+### Hugging Face flan-t5-large (local, zero-shot)
+
+For higher-quality keywords, use the locally downloaded model at `models/flan-t5-large` (not committed — multi-GB):
+
+```bash
+pip install -r requirements-hf.txt
+
+# Single area
+python generate_bags_hf.py --area "quantum computing"
+
+# Several areas
+python generate_bags_hf.py --area "human computer interaction" --area "digital twin"
+
+# From a text file (one area per line)
+python generate_bags_hf.py --areas-file new_areas.txt
+
+# Only areas present in Final Data that are missing from bags_of_words.json
+python generate_bags_hf.py --from-csv --final-dir "D:\nlp\Final Data"
+```
+
+- Writes `generated_bags_hf.json` + `output/generate_bags_hf_report.md`.
+- Zero-shot flan-t5-large keywords are cleaned and merged with deterministic name/synonym seeds (so bags stay usable if the model under-lists).
+- Does **not** overwrite `bags_of_words.json` unless you pass `--write-existing` after review.
+- Classifier stays on `bags_of_words.json` by default. Review HF bags before promoting.
 
 ## Updated research areas (phase 3)
 

@@ -31,6 +31,25 @@ python evaluate.py --full "D:\nlp\Full_data_updated.csv" --labels "D:\nlp\labels
 python -m unittest discover -s tests -v
 ```
 
+## Auto-generate keyword bags
+
+When new research areas appear in Final Data, generate bags without hand-editing JSON:
+
+```bash
+# On project start, or after new areas are added (CSV mode — no DB required yet):
+python generate_bags.py --final-dir "D:\nlp\Final Data"
+
+# Force-generate bags for areas not yet in the DB extract (smoke test):
+python generate_bags.py --final-dir "D:\nlp\Final Data" --extra-areas "quantum computing|human computer interaction"
+```
+
+- Keeps every existing entry in `bags_of_words.json` unchanged.
+- Writes merged bags to `generated_bags.json` plus `output/generate_bags_report.md`.
+- Production classifier still loads `bags_of_words.json` unless you pass `--bags generated_bags.json` to `run.py`.
+- To promote after review: `python generate_bags.py --final-dir "D:\nlp\Final Data" --write-existing`
+
+New bags (~25–30 keywords) are built from the area name, simple synonym/expansion rules, and frequent title tokens from scholars who list that area.
+
 ## Updated research areas (phase 3)
 
 - 12 hand-added areas are listed in `config.json` → `always_keep_areas` and are **never dropped**, even with fewer than 2 scholars.

@@ -24,6 +24,8 @@ _mine_terms.py
 _zero_hits.py
 _replace_zeros.py
 _make_smart_reports.py
+_eval_suggestions.py
+output/_suggestion_eval_raw.json
 output/before_metrics.json
 output/_mined_terms.txt
 *.log

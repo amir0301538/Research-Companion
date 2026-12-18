@@ -1,0 +1,2098 @@
+{
+  "scholars_total": 81,
+  "scholars_considered": 81,
+  "scholars_enriched": 59,
+  "scholars_skipped": 22,
+  "min_areas": 4,
+  "evidence_only": true,
+  "suggestions": {
+    "2": {
+      "scholar_id": "2",
+      "scholar_name": "Muhammad Muneeb Ullah",
+      "raw_areas": [
+        "Machine Learning",
+        "Computer Vision"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "computer vision"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "data science"
+      ],
+      "areas_after": [
+        "machine learning",
+        "computer vision",
+        "artificial intelligence",
+        "data science"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~7 titles with matches such as: cognitive.",
+        "data science": "Supported by ~3 titles with matches such as: database, statistical."
+      },
+      "titles": 12
+    },
+    "3": {
+      "scholar_id": "3",
+      "scholar_name": "Zia Ul-Qayyum",
+      "raw_areas": [
+        "Machine Learning",
+        "Applied AI",
+        "Semantic Information retrieval"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "artificial intelligence",
+        "semantic information retrieval"
+      ],
+      "suggested_areas": [
+        "cloud computing",
+        "education",
+        "internet of things",
+        "computer networks"
+      ],
+      "areas_after": [
+        "machine learning",
+        "artificial intelligence",
+        "semantic information retrieval",
+        "cloud computing",
+        "education",
+        "internet of things",
+        "computer networks"
+      ],
+      "justifications": {
+        "cloud computing": "Supported by ~6 titles with matches such as: cloud, edge computing, cloud platform, cloud service, serverless.",
+        "education": "Supported by ~6 titles with matches such as: e learning, learner.",
+        "internet of things": "Supported by ~6 titles with matches such as: edge computing, internet of things, iot based, sensing, ubiquitous.",
+        "computer networks": "Supported by ~5 titles with matches such as: networking, ad hoc."
+      },
+      "titles": 52
+    },
+    "4": {
+      "scholar_id": "4",
+      "scholar_name": "Ahmad Din",
+      "raw_areas": [
+        "Artificial Swarms",
+        "Collective Intelligence",
+        "Agentic AI",
+        "Generative AI",
+        "Reinforcement Learning"
+      ],
+      "normalized_before": [
+        "artificial swarms",
+        "artificial intelligence",
+        "agentic ai",
+        "generative ai",
+        "machine learning"
+      ],
+      "suggested_areas": [
+        "robotics",
+        "computer science",
+        "medical imaging",
+        "computer vision"
+      ],
+      "areas_after": [
+        "artificial swarms",
+        "artificial intelligence",
+        "agentic ai",
+        "generative ai",
+        "machine learning",
+        "robotics",
+        "computer science",
+        "medical imaging",
+        "computer vision"
+      ],
+      "justifications": {
+        "robotics": "Supported by ~9 titles with matches such as: robotics, robot, robotic, control, swarm robotics.",
+        "computer science": "Supported by ~7 titles with matches such as: computational, computing, algorithm, algorithmic, simulation.",
+        "medical imaging": "Supported by ~5 titles with matches such as: segmentation, tumor segmentation, retinal.",
+        "computer vision": "Supported by ~4 titles with matches such as: semantic segmentation, tumor segmentation, image segmentation."
+      },
+      "titles": 37
+    },
+    "5": {
+      "scholar_id": "5",
+      "scholar_name": "MUHAMMAD SUFYAN KHAN",
+      "raw_areas": [
+        "Deep Learning",
+        "Medical Imaging",
+        "Cost estimation",
+        "Image recognition"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "medical imaging",
+        "cost estimation",
+        "computer vision"
+      ],
+      "suggested_areas": [
+        "medicine",
+        "biology",
+        "agriculture",
+        "machine learning"
+      ],
+      "areas_after": [
+        "deep learning",
+        "medical imaging",
+        "cost estimation",
+        "computer vision",
+        "medicine",
+        "biology",
+        "agriculture",
+        "machine learning"
+      ],
+      "justifications": {
+        "medicine": "Supported by ~283 titles with matches such as: disease, trial, coronary, aortic valve, hospital.",
+        "biology": "Supported by ~59 titles with matches such as: genetic, species, protein, molecular, mutation.",
+        "agriculture": "Supported by ~51 titles with matches such as: plant, yield, farming, agriculture, pesticide.",
+        "machine learning": "Supported by ~33 titles with matches such as: predictive, predict, machine learning, prediction model, neural network."
+      },
+      "titles": 557
+    },
+    "6": {
+      "scholar_id": "6",
+      "scholar_name": "Saif Ullah Awan",
+      "raw_areas": [
+        "Artificial Intelligence"
+      ],
+      "normalized_before": [
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "agriculture",
+        "medicine",
+        "chemistry",
+        "biology"
+      ],
+      "areas_after": [
+        "artificial intelligence",
+        "agriculture",
+        "medicine",
+        "chemistry",
+        "biology"
+      ],
+      "justifications": {
+        "agriculture": "Supported by ~144 titles with matches such as: yield, fertilizer, plant, wheat, irrigation.",
+        "medicine": "Supported by ~138 titles with matches such as: therapy, disease, clinical, hospital, diagnosis.",
+        "chemistry": "Supported by ~125 titles with matches such as: oxidation, synthesis, derivative, inhibitor, nanoparticle.",
+        "biology": "Supported by ~104 titles with matches such as: microbial, species, pathogen, enzyme, cellular."
+      },
+      "titles": 812
+    },
+    "7": {
+      "scholar_id": "7",
+      "scholar_name": "Ali Daud",
+      "raw_areas": [
+        "Machine Learning",
+        "Agentic AI",
+        "Time Series Forecasting"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "agentic ai"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "natural language processing",
+        "information security",
+        "deep learning"
+      ],
+      "areas_after": [
+        "machine learning",
+        "agentic ai",
+        "artificial intelligence",
+        "natural language processing",
+        "information security",
+        "deep learning"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~48 titles with matches such as: deep learning, machine learning, reinforcement learning, neural network, cognitive.",
+        "natural language processing": "Supported by ~42 titles with matches such as: transformer, topic modeling, sentiment, language model, named entity.",
+        "information security": "Supported by ~36 titles with matches such as: authorization, secure, integrity, privacy, data privacy.",
+        "deep learning": "Supported by ~32 titles with matches such as: deep learning, transformer, neural network, word embedding, neural nets."
+      },
+      "titles": 239
+    },
+    "10": {
+      "scholar_id": "10",
+      "scholar_name": "Dr. Muhammad Shahid Khan",
+      "raw_areas": [
+        "Artificial Intelligence"
+      ],
+      "normalized_before": [
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "machine learning"
+      ],
+      "areas_after": [
+        "artificial intelligence",
+        "machine learning"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~2 titles with matches such as: neural network, feature extraction."
+      },
+      "titles": 2
+    },
+    "11": {
+      "scholar_id": "11",
+      "scholar_name": "Dr. Samra Kanwal",
+      "raw_areas": [
+        "Deep Learning",
+        "Computer Vision",
+        "Artificial Intelligence",
+        "Object detection"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "computer vision",
+        "artificial intelligence"
+      ],
+      "suggested_areas": [],
+      "areas_after": [
+        "deep learning",
+        "computer vision",
+        "artificial intelligence"
+      ],
+      "justifications": {},
+      "titles": 4
+    },
+    "12": {
+      "scholar_id": "12",
+      "scholar_name": "Saddam Hussain",
+      "raw_areas": [
+        "Internet of Things",
+        "Information Security",
+        "Named Data Networking"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "information security",
+        "named data networking"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "machine learning",
+        "artificial intelligence",
+        "computer networks"
+      ],
+      "areas_after": [
+        "internet of things",
+        "information security",
+        "named data networking",
+        "cybersecurity",
+        "machine learning",
+        "artificial intelligence",
+        "computer networks"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~35 titles with matches such as: secure, security, attack, threat, malware.",
+        "machine learning": "Supported by ~25 titles with matches such as: deep learning, predictive, predict, neural network, ensemble.",
+        "artificial intelligence": "Supported by ~20 titles with matches such as: deep learning, neural network, cognitive, heuristic, machine learning.",
+        "computer networks": "Supported by ~18 titles with matches such as: networking, named data, protocol, routing."
+      },
+      "titles": 89
+    },
+    "13": {
+      "scholar_id": "13",
+      "scholar_name": "MUHAMMAD SHAHZAD",
+      "raw_areas": [
+        "IoT",
+        "Machine Learning",
+        "NLP"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "machine learning",
+        "natural language processing"
+      ],
+      "suggested_areas": [
+        "agriculture",
+        "education",
+        "management sciences",
+        "materials science"
+      ],
+      "areas_after": [
+        "internet of things",
+        "machine learning",
+        "natural language processing",
+        "agriculture",
+        "education",
+        "management sciences",
+        "materials science"
+      ],
+      "justifications": {
+        "agriculture": "Supported by ~24 titles with matches such as: plant, agriculture, grain, farming, cotton.",
+        "education": "Supported by ~20 titles with matches such as: education, educational, assessment, school, teaching.",
+        "management sciences": "Supported by ~18 titles with matches such as: economic, management, organizational, marketing, governance.",
+        "materials science": "Supported by ~17 titles with matches such as: composite, alloy, graphene, microstructure, nanotube."
+      },
+      "titles": 162
+    },
+    "14": {
+      "scholar_id": "14",
+      "scholar_name": "Dr. Asif Mehmood",
+      "raw_areas": [
+        "Deep Learning",
+        "Computer Science",
+        "Computer Neural Network",
+        "Pattern Recognition",
+        "Artificial"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "computer science",
+        "computer neural network",
+        "computer vision",
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "data mining"
+      ],
+      "areas_after": [
+        "deep learning",
+        "computer science",
+        "computer neural network",
+        "computer vision",
+        "artificial intelligence",
+        "machine learning",
+        "data mining"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~5 titles with matches such as: deep learning, feature selection, predictive, predict, neural network.",
+        "data mining": "Supported by ~2 titles with matches such as: feature selection."
+      },
+      "titles": 8
+    },
+    "15": {
+      "scholar_id": "15",
+      "scholar_name": "Dr. Maria Zuraiz",
+      "raw_areas": [
+        "Network Security",
+        "Cyber Security",
+        "Digital Forensics",
+        "Information and Technology"
+      ],
+      "normalized_before": [
+        "network security",
+        "cybersecurity",
+        "digital forensics",
+        "information and technology"
+      ],
+      "suggested_areas": [
+        "information security",
+        "internet of things",
+        "management sciences"
+      ],
+      "areas_after": [
+        "network security",
+        "cybersecurity",
+        "digital forensics",
+        "information and technology",
+        "information security",
+        "internet of things",
+        "management sciences"
+      ],
+      "justifications": {
+        "information security": "Supported by ~2 titles with matches such as: access control, privacy, blockchain.",
+        "internet of things": "Supported by ~2 titles with matches such as: fog computing, smart grid.",
+        "management sciences": "Supported by ~2 titles with matches such as: business, management."
+      },
+      "titles": 7
+    },
+    "1001": {
+      "scholar_id": "1001",
+      "scholar_name": "Prof. Dr. Umar Shahbaz Khan",
+      "raw_areas": [
+        "Robotics",
+        "Embedded Systems",
+        "Image Processing",
+        "BCI",
+        "Automation"
+      ],
+      "normalized_before": [
+        "robotics",
+        "embedded systems",
+        "image processing",
+        "brain-computer interfacing",
+        "automation"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "internet of things"
+      ],
+      "areas_after": [
+        "robotics",
+        "embedded systems",
+        "image processing",
+        "brain-computer interfacing",
+        "automation",
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "internet of things"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~27 titles with matches such as: cognitive, deep learning, machine learning, neural network, fuzzy logic.",
+        "machine learning": "Supported by ~24 titles with matches such as: deep learning, machine learning, neural network, regression, ensemble.",
+        "deep learning": "Supported by ~17 titles with matches such as: deep learning, neural, convolutional, neural network, neural nets.",
+        "internet of things": "Supported by ~17 titles with matches such as: actuators, sensing, iot based, sensor, sensors."
+      },
+      "titles": 145
+    },
+    "1002": {
+      "scholar_id": "1002",
+      "scholar_name": "Dr. Muhammad Sajid Qureshi",
+      "raw_areas": [
+        "HEI Rankings",
+        "Learning and Testing Systems",
+        "Educational Data Mining",
+        "MOOCs"
+      ],
+      "normalized_before": [
+        "education",
+        "learning and testing systems"
+      ],
+      "suggested_areas": [],
+      "areas_after": [
+        "education",
+        "learning and testing systems"
+      ],
+      "justifications": {},
+      "titles": 3
+    },
+    "1003": {
+      "scholar_id": "1003",
+      "scholar_name": "Takreem Haider",
+      "raw_areas": [
+        "Information Security",
+        "Cryptography"
+      ],
+      "normalized_before": [
+        "information security",
+        "cryptography"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "computer science",
+        "generative ai",
+        "medical imaging"
+      ],
+      "areas_after": [
+        "information security",
+        "cryptography",
+        "cybersecurity",
+        "computer science",
+        "generative ai",
+        "medical imaging"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~7 titles with matches such as: encryption, secure, security.",
+        "computer science": "Supported by ~6 titles with matches such as: computational, computing, algorithm, algorithmic, graph algorithm.",
+        "generative ai": "Supported by ~5 titles with matches such as: generative.",
+        "medical imaging": "Supported by ~3 titles with matches such as: medical imaging, medical image."
+      },
+      "titles": 17
+    },
+    "1004": {
+      "scholar_id": "1004",
+      "scholar_name": "Dr Mansoor Ahmed Khan",
+      "raw_areas": [
+        "Information Security",
+        "Digital Forensics",
+        "Cryptology"
+      ],
+      "normalized_before": [
+        "information security",
+        "digital forensics",
+        "cryptography"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "computer networks",
+        "image processing",
+        "medicine"
+      ],
+      "areas_after": [
+        "information security",
+        "digital forensics",
+        "cryptography",
+        "cybersecurity",
+        "computer networks",
+        "image processing",
+        "medicine"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~5 titles with matches such as: attack, secure, security.",
+        "computer networks": "Supported by ~2 titles with matches such as: protocol, networking.",
+        "image processing": "Supported by ~2 titles with matches such as: aerial imagery, pixel.",
+        "medicine": "Supported by ~2 titles with matches such as: randomized, clinical, therapy."
+      },
+      "titles": 13
+    },
+    "2000004": {
+      "scholar_id": "2000004",
+      "scholar_name": "Dr. Muhammad Khalil Afzal, Tenured Professor",
+      "raw_areas": [
+        "IoT",
+        "Cooperative Communication",
+        "WSN",
+        "Data-driven Intelligence",
+        "Blockchain in Wireless Networks"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "cooperative communication",
+        "data-driven intelligence",
+        "blockchain in wireless networks"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "wireless communications",
+        "agriculture",
+        "artificial intelligence"
+      ],
+      "areas_after": [
+        "internet of things",
+        "cooperative communication",
+        "data-driven intelligence",
+        "blockchain in wireless networks",
+        "computer networks",
+        "wireless communications",
+        "agriculture",
+        "artificial intelligence"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~55 titles with matches such as: networking, protocol, routing, ad hoc, routing protocol.",
+        "wireless communications": "Supported by ~25 titles with matches such as: channel, cognitive radio, radio, wireless network, fading.",
+        "agriculture": "Supported by ~18 titles with matches such as: cotton, maize, wheat, yield, cultivation.",
+        "artificial intelligence": "Supported by ~18 titles with matches such as: cognitive, deep learning, neural network, fuzzy logic, heuristic."
+      },
+      "titles": 165
+    },
+    "2000007": {
+      "scholar_id": "2000007",
+      "scholar_name": "Muhammad Tahir",
+      "raw_areas": [
+        "Embedded Systems",
+        "Computer Architecture",
+        "Convex Optimization",
+        "Stochastic Modeling"
+      ],
+      "normalized_before": [
+        "embedded systems",
+        "computer architecture",
+        "convex optimization",
+        "stochastic modeling"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "robotics",
+        "power systems",
+        "internet of things"
+      ],
+      "areas_after": [
+        "embedded systems",
+        "computer architecture",
+        "convex optimization",
+        "stochastic modeling",
+        "computer networks",
+        "robotics",
+        "power systems",
+        "internet of things"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~33 titles with matches such as: networking, protocol, routing, bandwidth, packet.",
+        "robotics": "Supported by ~32 titles with matches such as: control.",
+        "power systems": "Supported by ~19 titles with matches such as: inverter, microgrid, converter, distributed generation, energy.",
+        "internet of things": "Supported by ~15 titles with matches such as: sensing, sensor, sensors, sensor network, wireless sensor."
+      },
+      "titles": 66
+    },
+    "2000008": {
+      "scholar_id": "2000008",
+      "scholar_name": "Faiza Iqbal",
+      "raw_areas": [
+        "Cloud-based Frameworks",
+        "AI driven Cyber Security",
+        "Data driven Networks"
+      ],
+      "normalized_before": [
+        "cloud computing",
+        "cybersecurity",
+        "data driven networks"
+      ],
+      "suggested_areas": [
+        "information security",
+        "computer networks",
+        "machine learning",
+        "internet of things"
+      ],
+      "areas_after": [
+        "cloud computing",
+        "cybersecurity",
+        "data driven networks",
+        "information security",
+        "computer networks",
+        "machine learning",
+        "internet of things"
+      ],
+      "justifications": {
+        "information security": "Supported by ~16 titles with matches such as: secure, blockchain, cryptography, post quantum, trusted computing.",
+        "computer networks": "Supported by ~15 titles with matches such as: networking, routing, mesh network, wireless mesh, protocol.",
+        "machine learning": "Supported by ~12 titles with matches such as: predictive, predict, deep learning, ensemble, support vector.",
+        "internet of things": "Supported by ~9 titles with matches such as: internet of things, iot devices, smart home, edge computing, smart city."
+      },
+      "titles": 58
+    },
+    "2000009": {
+      "scholar_id": "2000009",
+      "scholar_name": "Kashif Javed",
+      "raw_areas": [
+        "Deep Learning",
+        "Machine Learning",
+        "Natural Language Processing"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "machine learning",
+        "natural language processing"
+      ],
+      "suggested_areas": [
+        "data mining",
+        "artificial intelligence",
+        "computer science",
+        "computer architecture"
+      ],
+      "areas_after": [
+        "deep learning",
+        "machine learning",
+        "natural language processing",
+        "data mining",
+        "artificial intelligence",
+        "computer science",
+        "computer architecture"
+      ],
+      "justifications": {
+        "data mining": "Supported by ~8 titles with matches such as: feature selection.",
+        "artificial intelligence": "Supported by ~7 titles with matches such as: machine learning, cognitive, deep learning.",
+        "computer science": "Supported by ~3 titles with matches such as: algorithm, algorithmic.",
+        "computer architecture": "Supported by ~2 titles with matches such as: processor, pipeline."
+      },
+      "titles": 39
+    },
+    "2000010": {
+      "scholar_id": "2000010",
+      "scholar_name": "Dr. Adnan Abid",
+      "raw_areas": [
+        "Machine Learning",
+        "Education",
+        "Information Systems"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "education",
+        "information systems"
+      ],
+      "suggested_areas": [
+        "computer science",
+        "data science",
+        "artificial intelligence",
+        "natural language processing"
+      ],
+      "areas_after": [
+        "machine learning",
+        "education",
+        "information systems",
+        "computer science",
+        "data science",
+        "artificial intelligence",
+        "natural language processing"
+      ],
+      "justifications": {
+        "computer science": "Supported by ~27 titles with matches such as: computational, computing, programming language, algorithm, algorithmic.",
+        "data science": "Supported by ~23 titles with matches such as: dataset, analytics, database, big data, data modeling.",
+        "artificial intelligence": "Supported by ~22 titles with matches such as: cognitive, machine learning, deep learning, expert system, heuristic.",
+        "natural language processing": "Supported by ~19 titles with matches such as: sign language, machine translation, sentiment analysis, sentiment, corpus."
+      },
+      "titles": 187
+    },
+    "2000012": {
+      "scholar_id": "2000012",
+      "scholar_name": "Saif ur Rehman",
+      "raw_areas": [
+        "IoT",
+        "Artificial Intelligence",
+        "Cybersecurity",
+        "Smart Devices",
+        "Business"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "artificial intelligence",
+        "cybersecurity",
+        "smart devices",
+        "business"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "network security",
+        "machine learning",
+        "deep learning"
+      ],
+      "areas_after": [
+        "internet of things",
+        "artificial intelligence",
+        "cybersecurity",
+        "smart devices",
+        "business",
+        "computer networks",
+        "network security",
+        "machine learning",
+        "deep learning"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~4 titles with matches such as: networking, routing.",
+        "network security": "Supported by ~4 titles with matches such as: intrusion, anomaly detection, denial of service, privacy preservation.",
+        "machine learning": "Supported by ~3 titles with matches such as: neural network, anomaly detection, predictive, predict.",
+        "deep learning": "Supported by ~2 titles with matches such as: neural network, neural nets, neural, convolutional neural, convolutional."
+      },
+      "titles": 8
+    },
+    "2000013": {
+      "scholar_id": "2000013",
+      "scholar_name": "Hasan Mahmood",
+      "raw_areas": [
+        "Cryptography",
+        "Computer Architecture",
+        "Information Theory",
+        "Game Theory",
+        "Ad Hoc Networks"
+      ],
+      "normalized_before": [
+        "cryptography",
+        "computer architecture",
+        "information theory",
+        "game theory",
+        "computer networks"
+      ],
+      "suggested_areas": [
+        "wireless communications",
+        "internet of things",
+        "computer science",
+        "power systems"
+      ],
+      "areas_after": [
+        "cryptography",
+        "computer architecture",
+        "information theory",
+        "game theory",
+        "computer networks",
+        "wireless communications",
+        "internet of things",
+        "computer science",
+        "power systems"
+      ],
+      "justifications": {
+        "wireless communications": "Supported by ~35 titles with matches such as: cooperative, radio, interference, cognitive radio, channel.",
+        "internet of things": "Supported by ~22 titles with matches such as: sensor, sensors, sensing, sensor network, wireless sensor.",
+        "computer science": "Supported by ~15 titles with matches such as: algorithm, algorithmic, computational, computing, simulation.",
+        "power systems": "Supported by ~15 titles with matches such as: energy, power control, solar."
+      },
+      "titles": 116
+    },
+    "2000014": {
+      "scholar_id": "2000014",
+      "scholar_name": "Safi Ullah",
+      "raw_areas": [
+        "Deep Learning",
+        "Intrusion Detection",
+        "Few-Shot Learning",
+        "Self-Supervise Learning",
+        "IoT/IoV"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "network security",
+        "few-shot learning",
+        "self-supervise learning",
+        "internet of things"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "machine learning",
+        "artificial intelligence",
+        "computer networks"
+      ],
+      "areas_after": [
+        "deep learning",
+        "network security",
+        "few-shot learning",
+        "self-supervise learning",
+        "internet of things",
+        "cybersecurity",
+        "machine learning",
+        "artificial intelligence",
+        "computer networks"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~11 titles with matches such as: intrusion detection, attack detection, attack, anomaly detection, threat.",
+        "machine learning": "Supported by ~10 titles with matches such as: deep learning, neural network, anomaly detection.",
+        "artificial intelligence": "Supported by ~9 titles with matches such as: deep learning, neural network.",
+        "computer networks": "Supported by ~9 titles with matches such as: networking."
+      },
+      "titles": 11
+    },
+    "2000015": {
+      "scholar_id": "2000015",
+      "scholar_name": "M Munawwar Iqbal Ch",
+      "raw_areas": [
+        "Data Science",
+        "DIP",
+        "ML",
+        "ANN",
+        "GenAI"
+      ],
+      "normalized_before": [
+        "data science",
+        "image processing",
+        "machine learning",
+        "ann",
+        "generative ai"
+      ],
+      "suggested_areas": [
+        "signal processing",
+        "deep learning",
+        "natural language processing",
+        "medical imaging"
+      ],
+      "areas_after": [
+        "data science",
+        "image processing",
+        "machine learning",
+        "ann",
+        "generative ai",
+        "signal processing",
+        "deep learning",
+        "natural language processing",
+        "medical imaging"
+      ],
+      "justifications": {
+        "signal processing": "Supported by ~5 titles with matches such as: filter, sampling, wavelet.",
+        "deep learning": "Supported by ~4 titles with matches such as: transformer, neural network, neural nets, neural.",
+        "natural language processing": "Supported by ~4 titles with matches such as: transformer, parsing.",
+        "medical imaging": "Supported by ~3 titles with matches such as: medical imaging, medical image, computed tomography, magnetic resonance, tomography."
+      },
+      "titles": 15
+    },
+    "2000016": {
+      "scholar_id": "2000016",
+      "scholar_name": "Dr. Iram Noreen",
+      "raw_areas": [
+        "Deep Learning",
+        "Machine Learning",
+        "Computer Vision",
+        "AI",
+        "Robotics path planning"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "machine learning",
+        "computer vision",
+        "artificial intelligence",
+        "robotics path planning"
+      ],
+      "suggested_areas": [
+        "robotics",
+        "computer science",
+        "medicine",
+        "information security"
+      ],
+      "areas_after": [
+        "deep learning",
+        "machine learning",
+        "computer vision",
+        "artificial intelligence",
+        "robotics path planning",
+        "robotics",
+        "computer science",
+        "medicine",
+        "information security"
+      ],
+      "justifications": {
+        "robotics": "Supported by ~16 titles with matches such as: path planning, robotics, robot, robotic, mobile robot.",
+        "computer science": "Supported by ~5 titles with matches such as: algorithm, algorithmic, computational, computing.",
+        "medicine": "Supported by ~5 titles with matches such as: diagnosis, disease, cancer.",
+        "information security": "Supported by ~2 titles with matches such as: steganography, integrity."
+      },
+      "titles": 29
+    },
+    "2000017": {
+      "scholar_id": "2000017",
+      "scholar_name": "Saad Mustafa",
+      "raw_areas": [
+        "Cloud Computing",
+        "Cybersecurity",
+        "Edge Computing",
+        "Wireless Networks"
+      ],
+      "normalized_before": [
+        "cloud computing",
+        "cybersecurity",
+        "wireless communications"
+      ],
+      "suggested_areas": [
+        "computer science",
+        "computer networks",
+        "internet of things",
+        "power systems"
+      ],
+      "areas_after": [
+        "cloud computing",
+        "cybersecurity",
+        "wireless communications",
+        "computer science",
+        "computer networks",
+        "internet of things",
+        "power systems"
+      ],
+      "justifications": {
+        "computer science": "Supported by ~11 titles with matches such as: computational, computing, algorithm, algorithmic.",
+        "computer networks": "Supported by ~10 titles with matches such as: routing, routing protocol, protocol, networking, vanet.",
+        "internet of things": "Supported by ~8 titles with matches such as: edge computing, internet of things, ubiquitous, sensing.",
+        "power systems": "Supported by ~7 titles with matches such as: energy, power control."
+      },
+      "titles": 32
+    },
+    "2000019": {
+      "scholar_id": "2000019",
+      "scholar_name": "Muhammad Omer Bin Saeed",
+      "raw_areas": [
+        "Internet of Things",
+        "Adaptive Systems",
+        "Signal Processing",
+        "Communications",
+        "Optimization"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "adaptive systems",
+        "signal processing",
+        "wireless communications",
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "computer science",
+        "natural language processing",
+        "power systems"
+      ],
+      "areas_after": [
+        "internet of things",
+        "adaptive systems",
+        "signal processing",
+        "wireless communications",
+        "artificial intelligence",
+        "computer networks",
+        "computer science",
+        "natural language processing",
+        "power systems"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~25 titles with matches such as: networking, ad hoc.",
+        "computer science": "Supported by ~19 titles with matches such as: algorithm, algorithmic, complexity.",
+        "natural language processing": "Supported by ~4 titles with matches such as: parsing.",
+        "power systems": "Supported by ~4 titles with matches such as: distribution network, energy."
+      },
+      "titles": 46
+    },
+    "2000020": {
+      "scholar_id": "2000020",
+      "scholar_name": "Sarah Iqbal",
+      "raw_areas": [
+        "Machine Learning",
+        "Internet of Things",
+        "Fog/Edge Computing",
+        "Digital Twins"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "internet of things",
+        "cloud computing",
+        "digital twins"
+      ],
+      "suggested_areas": [
+        "information security",
+        "management sciences",
+        "computer networks",
+        "data science"
+      ],
+      "areas_after": [
+        "machine learning",
+        "internet of things",
+        "cloud computing",
+        "digital twins",
+        "information security",
+        "management sciences",
+        "computer networks",
+        "data science"
+      ],
+      "justifications": {
+        "information security": "Supported by ~3 titles with matches such as: blockchain.",
+        "management sciences": "Supported by ~3 titles with matches such as: management, decision making.",
+        "computer networks": "Supported by ~2 titles with matches such as: networking.",
+        "data science": "Supported by ~2 titles with matches such as: data mining, statistical."
+      },
+      "titles": 8
+    },
+    "2000022": {
+      "scholar_id": "2000022",
+      "scholar_name": "Asrar U. H. Sheikh",
+      "raw_areas": [
+        "Wireless Communications",
+        "digital communication"
+      ],
+      "normalized_before": [
+        "wireless communications"
+      ],
+      "suggested_areas": [
+        "signal processing",
+        "computer science",
+        "computer networks",
+        "medicine"
+      ],
+      "areas_after": [
+        "wireless communications",
+        "signal processing",
+        "computer science",
+        "computer networks",
+        "medicine"
+      ],
+      "justifications": {
+        "signal processing": "Supported by ~59 titles with matches such as: equalizer, spectrum, filter, adaptive filter, adaptive networks.",
+        "computer science": "Supported by ~33 titles with matches such as: algorithm, algorithmic, simulation, complexity, computational.",
+        "computer networks": "Supported by ~31 titles with matches such as: networking, protocol, packet, routing, hoc networks.",
+        "medicine": "Supported by ~31 titles with matches such as: hospital, diabetes, mortality, cohort, trial."
+      },
+      "titles": 340
+    },
+    "2000024": {
+      "scholar_id": "2000024",
+      "scholar_name": "Ahmad Salman Khan",
+      "raw_areas": [
+        "Software Engineering",
+        "Software Process Engineering",
+        "Software Transition",
+        "Software Maintenance"
+      ],
+      "normalized_before": [
+        "software engineering"
+      ],
+      "suggested_areas": [
+        "management sciences",
+        "education",
+        "computer science",
+        "cybersecurity"
+      ],
+      "areas_after": [
+        "software engineering",
+        "management sciences",
+        "education",
+        "computer science",
+        "cybersecurity"
+      ],
+      "justifications": {
+        "management sciences": "Supported by ~7 titles with matches such as: management, economic.",
+        "education": "Supported by ~5 titles with matches such as: assessment, education, educational.",
+        "computer science": "Supported by ~4 titles with matches such as: algorithm, algorithmic, computational, computing.",
+        "cybersecurity": "Supported by ~3 titles with matches such as: secure, security, encryption."
+      },
+      "titles": 48
+    },
+    "2000025": {
+      "scholar_id": "2000025",
+      "scholar_name": "Dr.Arif Ullah",
+      "raw_areas": [
+        "IoT",
+        "Cloud Computing",
+        "ML",
+        "AI",
+        "NetworkingWSN"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "cloud computing",
+        "machine learning",
+        "artificial intelligence",
+        "networkingwsn"
+      ],
+      "suggested_areas": [
+        "computer science",
+        "computer networks",
+        "deep learning",
+        "power systems"
+      ],
+      "areas_after": [
+        "internet of things",
+        "cloud computing",
+        "machine learning",
+        "artificial intelligence",
+        "networkingwsn",
+        "computer science",
+        "computer networks",
+        "deep learning",
+        "power systems"
+      ],
+      "justifications": {
+        "computer science": "Supported by ~26 titles with matches such as: computational, computing, algorithm, algorithmic.",
+        "computer networks": "Supported by ~14 titles with matches such as: networking, load balancing, routing, protocol, routing protocol.",
+        "deep learning": "Supported by ~10 titles with matches such as: deep learning, neural network, neural nets, neural, deep reinforcement.",
+        "power systems": "Supported by ~7 titles with matches such as: energy."
+      },
+      "titles": 65
+    },
+    "2000026": {
+      "scholar_id": "2000026",
+      "scholar_name": "Tanvir Fatima Naik Bukht, Ph.D",
+      "raw_areas": [
+        "Computer Vision",
+        "Computer Science",
+        "Cyber Security",
+        "Medical Image processing",
+        "Digital twin"
+      ],
+      "normalized_before": [
+        "computer vision",
+        "computer science",
+        "cybersecurity",
+        "medical imaging",
+        "digital twin"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "computer networks"
+      ],
+      "areas_after": [
+        "computer vision",
+        "computer science",
+        "cybersecurity",
+        "medical imaging",
+        "digital twin",
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "computer networks"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~23 titles with matches such as: cognitive, neural network, deep learning.",
+        "machine learning": "Supported by ~15 titles with matches such as: neural network, deep learning, decision tree, pattern recognition, feature extraction.",
+        "deep learning": "Supported by ~11 titles with matches such as: neural network, neural nets, neural, deep learning, convolutional neural.",
+        "computer networks": "Supported by ~7 titles with matches such as: networking."
+      },
+      "titles": 37
+    },
+    "2000027": {
+      "scholar_id": "2000027",
+      "scholar_name": "KHAN FARHAN RAFAT",
+      "raw_areas": [
+        "Cyber Security",
+        "Information Hiding"
+      ],
+      "normalized_before": [
+        "cybersecurity",
+        "information security"
+      ],
+      "suggested_areas": [
+        "medicine",
+        "cryptography",
+        "image processing",
+        "network security"
+      ],
+      "areas_after": [
+        "cybersecurity",
+        "information security",
+        "medicine",
+        "cryptography",
+        "image processing",
+        "network security"
+      ],
+      "justifications": {
+        "medicine": "Supported by ~13 titles with matches such as: stroke, heart failure, clinical, trial, thrombectomy.",
+        "cryptography": "Supported by ~4 titles with matches such as: encryption, key exchange.",
+        "image processing": "Supported by ~4 titles with matches such as: digital image, thresholding.",
+        "network security": "Supported by ~2 titles with matches such as: secure communication, key exchange."
+      },
+      "titles": 58
+    },
+    "2000028": {
+      "scholar_id": "2000028",
+      "scholar_name": "Dr. Muhammad Zubair",
+      "raw_areas": [
+        "Machine Learning",
+        "Artificial Intel",
+        "Wireless Comm.",
+        "Particle Swarm Optimization",
+        "Heuristic Computing"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "artificial intelligence",
+        "wireless comm",
+        "particle swarm optimization",
+        "heuristic computing"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "medicine",
+        "deep learning",
+        "wireless communications"
+      ],
+      "areas_after": [
+        "machine learning",
+        "artificial intelligence",
+        "wireless comm",
+        "particle swarm optimization",
+        "heuristic computing",
+        "computer networks",
+        "medicine",
+        "deep learning",
+        "wireless communications"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~16 titles with matches such as: networking, ad hoc, hoc networks, mesh network, wireless mesh.",
+        "medicine": "Supported by ~11 titles with matches such as: cancer, clinical, pathology, mortality, myocardial.",
+        "deep learning": "Supported by ~10 titles with matches such as: transfer learning, deep learning, convolutional neural, neural network, convolutional.",
+        "wireless communications": "Supported by ~9 titles with matches such as: cognitive radio, radio, beamforming, channel, interference."
+      },
+      "titles": 57
+    },
+    "2000030": {
+      "scholar_id": "2000030",
+      "scholar_name": "Syed Sherjeel Gilani",
+      "raw_areas": [
+        "Computer Networks",
+        "Software defined networks",
+        "Wireless mesh network"
+      ],
+      "normalized_before": [
+        "computer networks",
+        "software defined networks",
+        "wireless mesh network"
+      ],
+      "suggested_areas": [],
+      "areas_after": [
+        "computer networks",
+        "software defined networks",
+        "wireless mesh network"
+      ],
+      "justifications": {},
+      "titles": 9
+    },
+    "2000031": {
+      "scholar_id": "2000031",
+      "scholar_name": "Musharif Ahmed",
+      "raw_areas": [
+        "Machine Learning",
+        "Artificial Intelligence",
+        "Synthetic Data Generation",
+        "Secure Software Development"
+      ],
+      "normalized_before": [
+        "machine learning",
+        "artificial intelligence",
+        "synthetic data generation",
+        "software engineering"
+      ],
+      "suggested_areas": [
+        "deep learning",
+        "medicine",
+        "computer science",
+        "medical imaging"
+      ],
+      "areas_after": [
+        "machine learning",
+        "artificial intelligence",
+        "synthetic data generation",
+        "software engineering",
+        "deep learning",
+        "medicine",
+        "computer science",
+        "medical imaging"
+      ],
+      "justifications": {
+        "deep learning": "Supported by ~6 titles with matches such as: neural, convolutional neural, neural network, convolutional, neural nets.",
+        "medicine": "Supported by ~5 titles with matches such as: diagnosis, diabetes, disease, cardiovascular, mortality.",
+        "computer science": "Supported by ~4 titles with matches such as: computational, computing, simulation.",
+        "medical imaging": "Supported by ~4 titles with matches such as: retinal, fundus, histopathology."
+      },
+      "titles": 20
+    },
+    "2000032": {
+      "scholar_id": "2000032",
+      "scholar_name": "Muhammad Shabbir Hassan",
+      "raw_areas": [
+        "Enterprise Resource Planning Implementation"
+      ],
+      "normalized_before": [
+        "enterprise resource planning implementation"
+      ],
+      "suggested_areas": [
+        "medicine",
+        "agriculture",
+        "biology",
+        "management sciences"
+      ],
+      "areas_after": [
+        "enterprise resource planning implementation",
+        "medicine",
+        "agriculture",
+        "biology",
+        "management sciences"
+      ],
+      "justifications": {
+        "medicine": "Supported by ~134 titles with matches such as: disease, diabetes, clinical, treatment, cancer.",
+        "agriculture": "Supported by ~72 titles with matches such as: fertilizer, farming, plant, wheat, agriculture.",
+        "biology": "Supported by ~70 titles with matches such as: protein, microbial, species, cellular, pathogen.",
+        "management sciences": "Supported by ~58 titles with matches such as: management, economic, governance, organizational, corporate."
+      },
+      "titles": 663
+    },
+    "2000033": {
+      "scholar_id": "2000033",
+      "scholar_name": "Dr. Jawaid Iqbal (Incharge Cybersecurity)",
+      "raw_areas": [
+        "Information Security",
+        "|| Blockchain",
+        "|| Quantum Cryptography",
+        "|| Smart Grid Security"
+      ],
+      "normalized_before": [
+        "information security",
+        "quantum cryptography",
+        "smart grid security"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "internet of things",
+        "machine learning",
+        "computer networks"
+      ],
+      "areas_after": [
+        "information security",
+        "quantum cryptography",
+        "smart grid security",
+        "cybersecurity",
+        "internet of things",
+        "machine learning",
+        "computer networks"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~46 titles with matches such as: secure, security, threat, cybersecurity, threat detection.",
+        "internet of things": "Supported by ~30 titles with matches such as: sensing, sensor, sensors, sensor network, smart grid.",
+        "machine learning": "Supported by ~28 titles with matches such as: deep learning, machine learning, clustering, predictive, predict.",
+        "computer networks": "Supported by ~26 titles with matches such as: networking, protocol, software defined, vanet."
+      },
+      "titles": 164
+    },
+    "2000037": {
+      "scholar_id": "2000037",
+      "scholar_name": "Muhammad Taha Jilani",
+      "raw_areas": [
+        "Internet of Things",
+        "Cyber Security",
+        "AI",
+        "Pervasive Systems",
+        "Sensors"
+      ],
+      "normalized_before": [
+        "internet of things",
+        "cybersecurity",
+        "artificial intelligence",
+        "pervasive systems",
+        "sensors"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "embedded systems",
+        "information security",
+        "materials science"
+      ],
+      "areas_after": [
+        "internet of things",
+        "cybersecurity",
+        "artificial intelligence",
+        "pervasive systems",
+        "sensors",
+        "machine learning",
+        "embedded systems",
+        "information security",
+        "materials science"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~12 titles with matches such as: machine learning, supervised, neural network, feature selection, predictive.",
+        "embedded systems": "Supported by ~10 titles with matches such as: control system, fpga based, embedded, real time, real-time.",
+        "information security": "Supported by ~9 titles with matches such as: secure, integrity.",
+        "materials science": "Supported by ~7 titles with matches such as: dielectric."
+      },
+      "titles": 58
+    },
+    "2000040": {
+      "scholar_id": "2000040",
+      "scholar_name": "Asia Samreen",
+      "raw_areas": [
+        "Text Mining"
+      ],
+      "normalized_before": [
+        "natural language processing"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "machine learning",
+        "management sciences",
+        "robotics"
+      ],
+      "areas_after": [
+        "natural language processing",
+        "computer networks",
+        "machine learning",
+        "management sciences",
+        "robotics"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~4 titles with matches such as: manet, networking.",
+        "machine learning": "Supported by ~4 titles with matches such as: clustering, forecasting, k means.",
+        "management sciences": "Supported by ~4 titles with matches such as: business process, business, management.",
+        "robotics": "Supported by ~4 titles with matches such as: automation, control."
+      },
+      "titles": 22
+    },
+    "2000041": {
+      "scholar_id": "2000041",
+      "scholar_name": "Muhammad Tariq Siddique",
+      "raw_areas": [
+        "Deep Learning",
+        "Computer Vision",
+        "Evolutionary Algorithms"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "computer vision",
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "signal processing",
+        "biology",
+        "computer science",
+        "machine learning"
+      ],
+      "areas_after": [
+        "deep learning",
+        "computer vision",
+        "artificial intelligence",
+        "signal processing",
+        "biology",
+        "computer science",
+        "machine learning"
+      ],
+      "justifications": {
+        "signal processing": "Supported by ~4 titles with matches such as: sampling.",
+        "biology": "Supported by ~3 titles with matches such as: genetic.",
+        "computer science": "Supported by ~3 titles with matches such as: algorithm, algorithmic.",
+        "machine learning": "Supported by ~2 titles with matches such as: topic modeling, deep learning, transfer learning, ensemble."
+      },
+      "titles": 10
+    },
+    "2000042": {
+      "scholar_id": "2000042",
+      "scholar_name": "Hadiqua Fazal",
+      "raw_areas": [
+        "Healthcare",
+        "Network Security"
+      ],
+      "normalized_before": [
+        "medicine",
+        "network security"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "cybersecurity",
+        "information security",
+        "cloud computing"
+      ],
+      "areas_after": [
+        "medicine",
+        "network security",
+        "computer networks",
+        "cybersecurity",
+        "information security",
+        "cloud computing"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~4 titles with matches such as: networking, ad hoc, hoc networks, protocol.",
+        "cybersecurity": "Supported by ~4 titles with matches such as: secure, security, attack.",
+        "information security": "Supported by ~4 titles with matches such as: secure, privacy preserving, privacy.",
+        "cloud computing": "Supported by ~2 titles with matches such as: cloud, cloud computing."
+      },
+      "titles": 9
+    },
+    "2000043": {
+      "scholar_id": "2000043",
+      "scholar_name": "Ghulam Rasool",
+      "raw_areas": [
+        "Reverse Engineering",
+        "Design Patterns",
+        "Antipatterns"
+      ],
+      "normalized_before": [
+        "software engineering"
+      ],
+      "suggested_areas": [
+        "information security",
+        "cybersecurity",
+        "artificial intelligence",
+        "computer science"
+      ],
+      "areas_after": [
+        "software engineering",
+        "information security",
+        "cybersecurity",
+        "artificial intelligence",
+        "computer science"
+      ],
+      "justifications": {
+        "information security": "Supported by ~6 titles with matches such as: secure, integrity.",
+        "cybersecurity": "Supported by ~5 titles with matches such as: secure, security, threat.",
+        "artificial intelligence": "Supported by ~4 titles with matches such as: cognitive, ontology, multi agent.",
+        "computer science": "Supported by ~4 titles with matches such as: computer science, computational, computing science, computing."
+      },
+      "titles": 84
+    },
+    "2000044": {
+      "scholar_id": "2000044",
+      "scholar_name": "Farooq Ahmad",
+      "raw_areas": [
+        "Petri nets",
+        "Formal Modeling and Simulation",
+        "Formal Methods",
+        "Data Science"
+      ],
+      "normalized_before": [
+        "computer science",
+        "data science"
+      ],
+      "suggested_areas": [
+        "medicine",
+        "agriculture",
+        "education",
+        "chemistry"
+      ],
+      "areas_after": [
+        "computer science",
+        "data science",
+        "medicine",
+        "agriculture",
+        "education",
+        "chemistry"
+      ],
+      "justifications": {
+        "medicine": "Supported by ~49 titles with matches such as: hospital, clinical, randomized, disease, treatment.",
+        "agriculture": "Supported by ~34 titles with matches such as: yield, plant, maize, wheat, cultivation.",
+        "education": "Supported by ~30 titles with matches such as: education, educational, teaching, e learning, school.",
+        "chemistry": "Supported by ~29 titles with matches such as: oxidation, chemical, catalytic, photocatalytic, aqueous."
+      },
+      "titles": 391
+    },
+    "2000045": {
+      "scholar_id": "2000045",
+      "scholar_name": "Dr. Hamid Turab Mirza",
+      "raw_areas": [
+        "Data Mining",
+        "Context-Aware Computing"
+      ],
+      "normalized_before": [
+        "data mining",
+        "context-aware computing"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "artificial intelligence",
+        "cybersecurity",
+        "information security"
+      ],
+      "areas_after": [
+        "data mining",
+        "context-aware computing",
+        "machine learning",
+        "artificial intelligence",
+        "cybersecurity",
+        "information security"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~9 titles with matches such as: recommendation system, ensemble, deep learning, predictive, predict.",
+        "artificial intelligence": "Supported by ~6 titles with matches such as: reinforcement learning, multi agent, deep learning, knowledge based, decision support.",
+        "cybersecurity": "Supported by ~6 titles with matches such as: malware, secure, security, encryption.",
+        "information security": "Supported by ~6 titles with matches such as: integrity, privacy, blockchain, secure, encryption."
+      },
+      "titles": 63
+    },
+    "2000046": {
+      "scholar_id": "2000046",
+      "scholar_name": "Dr Syed Asad Hussain",
+      "raw_areas": [
+        "Communication Networks"
+      ],
+      "normalized_before": [
+        "computer networks"
+      ],
+      "suggested_areas": [
+        "wireless communications",
+        "software engineering",
+        "cloud computing",
+        "computer science"
+      ],
+      "areas_after": [
+        "computer networks",
+        "wireless communications",
+        "software engineering",
+        "cloud computing",
+        "computer science"
+      ],
+      "justifications": {
+        "wireless communications": "Supported by ~14 titles with matches such as: channel, radio, cooperative, wireless network, cognitive radio.",
+        "software engineering": "Supported by ~13 titles with matches such as: software, software development, requirements, agile.",
+        "cloud computing": "Supported by ~10 titles with matches such as: cloud, cloud computing, virtual machine, virtualization.",
+        "computer science": "Supported by ~9 titles with matches such as: computational, computing, simulation, petri net, petri nets."
+      },
+      "titles": 84
+    },
+    "2000047": {
+      "scholar_id": "2000047",
+      "scholar_name": "M. Hasan Jamal",
+      "raw_areas": [
+        "Data Science",
+        "Natural Language Processing",
+        "Parallel and Distributed Computing"
+      ],
+      "normalized_before": [
+        "data science",
+        "natural language processing",
+        "computer science"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "cloud computing",
+        "machine learning",
+        "computer networks"
+      ],
+      "areas_after": [
+        "data science",
+        "natural language processing",
+        "computer science",
+        "artificial intelligence",
+        "cloud computing",
+        "machine learning",
+        "computer networks"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~7 titles with matches such as: deep learning, cognitive, neural network.",
+        "cloud computing": "Supported by ~7 titles with matches such as: cloud, edge computing, load balancing, cloud computing, virtual machine.",
+        "machine learning": "Supported by ~7 titles with matches such as: deep learning, neural network, predictive, predict.",
+        "computer networks": "Supported by ~6 titles with matches such as: networking, routing, load balancing, protocol."
+      },
+      "titles": 39
+    },
+    "2000048": {
+      "scholar_id": "2000048",
+      "scholar_name": "Shahbaz Akhtar Abid",
+      "raw_areas": [
+        "Artificial Intelligence (AI)",
+        "Machine Learning",
+        "Deep Learning",
+        "Intelligent Transportation Systems (I"
+      ],
+      "normalized_before": [
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "intelligent transportation systems (i"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "internet of things",
+        "computer science",
+        "cloud computing"
+      ],
+      "areas_after": [
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "intelligent transportation systems (i",
+        "computer networks",
+        "internet of things",
+        "computer science",
+        "cloud computing"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~18 titles with matches such as: routing, networking, manet, ad hoc, protocol.",
+        "internet of things": "Supported by ~6 titles with matches such as: wireless sensor, sensor network, sensor, sensors, sensing.",
+        "computer science": "Supported by ~4 titles with matches such as: computational, computing.",
+        "cloud computing": "Supported by ~3 titles with matches such as: cloud computing, cloud, edge computing, task offloading, resource allocation."
+      },
+      "titles": 24
+    },
+    "2000049": {
+      "scholar_id": "2000049",
+      "scholar_name": "Aamer Nadeem",
+      "raw_areas": [
+        "Software testing",
+        "Software fault tolerance",
+        "Formal Methods"
+      ],
+      "normalized_before": [
+        "software engineering",
+        "computer science"
+      ],
+      "suggested_areas": [
+        "biology",
+        "robotics",
+        "machine learning",
+        "artificial intelligence"
+      ],
+      "areas_after": [
+        "software engineering",
+        "computer science",
+        "biology",
+        "robotics",
+        "machine learning",
+        "artificial intelligence"
+      ],
+      "justifications": {
+        "biology": "Supported by ~24 titles with matches such as: species, mutation, genetic, genome, in vitro.",
+        "robotics": "Supported by ~23 titles with matches such as: automation, control, autonomous.",
+        "machine learning": "Supported by ~21 titles with matches such as: regression, predictive, predict, classifier, neural network.",
+        "artificial intelligence": "Supported by ~11 titles with matches such as: genetic algorithm, fuzzy logic, multi agent, neural network, particle swarm."
+      },
+      "titles": 129
+    },
+    "2000050": {
+      "scholar_id": "2000050",
+      "scholar_name": "Nadeem Anjum",
+      "raw_areas": [
+        "Deep Learning",
+        "Pattern Recongnition",
+        "Statistical analysis"
+      ],
+      "normalized_before": [
+        "deep learning",
+        "computer vision",
+        "statistical analysis"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "artificial intelligence",
+        "computer networks",
+        "internet of things"
+      ],
+      "areas_after": [
+        "deep learning",
+        "computer vision",
+        "statistical analysis",
+        "machine learning",
+        "artificial intelligence",
+        "computer networks",
+        "internet of things"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~15 titles with matches such as: deep learning, forecasting, clustering, predictive, predict.",
+        "artificial intelligence": "Supported by ~14 titles with matches such as: deep learning, cognitive, ai based, genetic algorithm, ai driven.",
+        "computer networks": "Supported by ~11 titles with matches such as: networking, routing, packet.",
+        "internet of things": "Supported by ~6 titles with matches such as: sensing, sensor, sensors, sensor network, wireless sensor."
+      },
+      "titles": 47
+    },
+    "2000052": {
+      "scholar_id": "2000052",
+      "scholar_name": "Farah Haneef, PhD",
+      "raw_areas": [
+        "Algorithm design and analysis",
+        "Automata Learning",
+        "Computer Vision",
+        "Social Network Analysis"
+      ],
+      "normalized_before": [
+        "algorithm design and analysis",
+        "machine learning",
+        "computer vision",
+        "social network analysis"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "robotics",
+        "computer science",
+        "computer networks"
+      ],
+      "areas_after": [
+        "algorithm design and analysis",
+        "machine learning",
+        "computer vision",
+        "social network analysis",
+        "artificial intelligence",
+        "robotics",
+        "computer science",
+        "computer networks"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~6 titles with matches such as: cognitive, deep learning, machine learning, neural network, reinforcement learning.",
+        "robotics": "Supported by ~5 titles with matches such as: automation.",
+        "computer science": "Supported by ~4 titles with matches such as: algorithm, algorithmic, complexity.",
+        "computer networks": "Supported by ~3 titles with matches such as: networking."
+      },
+      "titles": 22
+    },
+    "2000053": {
+      "scholar_id": "2000053",
+      "scholar_name": "Shumaila Iqbal",
+      "raw_areas": [
+        "Model Driven Security",
+        "Aspect-Oriented Modelling",
+        "Software Security",
+        "UML"
+      ],
+      "normalized_before": [
+        "software engineering"
+      ],
+      "suggested_areas": [
+        "cybersecurity",
+        "information security"
+      ],
+      "areas_after": [
+        "software engineering",
+        "cybersecurity",
+        "information security"
+      ],
+      "justifications": {
+        "cybersecurity": "Supported by ~2 titles with matches such as: secure, security, threat.",
+        "information security": "Supported by ~2 titles with matches such as: secure."
+      },
+      "titles": 4
+    },
+    "2000054": {
+      "scholar_id": "2000054",
+      "scholar_name": "Fahad Samad",
+      "raw_areas": [
+        "Information and Network Security",
+        "Security for Big Data",
+        "IoT Security",
+        "Data Science and Computer"
+      ],
+      "normalized_before": [
+        "network security",
+        "cybersecurity",
+        "internet of things",
+        "data science and computer"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "information security",
+        "artificial intelligence",
+        "machine learning"
+      ],
+      "areas_after": [
+        "network security",
+        "cybersecurity",
+        "internet of things",
+        "data science and computer",
+        "computer networks",
+        "information security",
+        "artificial intelligence",
+        "machine learning"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~13 titles with matches such as: networking, mesh network, wireless mesh, routing, ad hoc.",
+        "information security": "Supported by ~9 titles with matches such as: secure, privacy, privacy preserving.",
+        "artificial intelligence": "Supported by ~5 titles with matches such as: machine learning, ai driven, knowledge based, deep learning.",
+        "machine learning": "Supported by ~5 titles with matches such as: machine learning, anomaly detection, clustering, deep learning."
+      },
+      "titles": 25
+    },
+    "2000055": {
+      "scholar_id": "2000055",
+      "scholar_name": "Zulfiqar Ali Memon",
+      "raw_areas": [
+        "Distributed Systems",
+        "Big Data",
+        "Ambient Intelligence",
+        "Internet of Things (IOT)",
+        "Human-aware Computing"
+      ],
+      "normalized_before": [
+        "computer science",
+        "data science",
+        "artificial intelligence",
+        "internet of things",
+        "human-aware computing"
+      ],
+      "suggested_areas": [
+        "agentic ai",
+        "machine learning",
+        "cloud computing",
+        "information security"
+      ],
+      "areas_after": [
+        "computer science",
+        "data science",
+        "artificial intelligence",
+        "internet of things",
+        "human-aware computing",
+        "agentic ai",
+        "machine learning",
+        "cloud computing",
+        "information security"
+      ],
+      "justifications": {
+        "agentic ai": "Supported by ~30 titles with matches such as: agentic, agent modeling, ambient agent, agent based, multi agent.",
+        "machine learning": "Supported by ~11 titles with matches such as: machine learning, forecasting, supervised, feature selection, feature extraction.",
+        "cloud computing": "Supported by ~7 titles with matches such as: virtualization, cloud computing, cloud.",
+        "information security": "Supported by ~7 titles with matches such as: integrity, authentication."
+      },
+      "titles": 88
+    },
+    "2000057": {
+      "scholar_id": "2000057",
+      "scholar_name": "Farrukh Salim Shaikh",
+      "raw_areas": [
+        "Wireless Communication"
+      ],
+      "normalized_before": [
+        "wireless communications"
+      ],
+      "suggested_areas": [
+        "computer networks",
+        "artificial intelligence",
+        "cloud computing",
+        "computer science"
+      ],
+      "areas_after": [
+        "wireless communications",
+        "computer networks",
+        "artificial intelligence",
+        "cloud computing",
+        "computer science"
+      ],
+      "justifications": {
+        "computer networks": "Supported by ~8 titles with matches such as: networking, routing.",
+        "artificial intelligence": "Supported by ~4 titles with matches such as: cognitive.",
+        "cloud computing": "Supported by ~3 titles with matches such as: cloud computing, cloud.",
+        "computer science": "Supported by ~3 titles with matches such as: computational, computing."
+      },
+      "titles": 11
+    },
+    "2000058": {
+      "scholar_id": "2000058",
+      "scholar_name": "Dr. Rabia Tabassum",
+      "raw_areas": [
+        "GIS",
+        "Remote Sensing",
+        "Hydrology"
+      ],
+      "normalized_before": [
+        "agriculture"
+      ],
+      "suggested_areas": [
+        "artificial intelligence",
+        "computer science",
+        "education",
+        "internet of things"
+      ],
+      "areas_after": [
+        "agriculture",
+        "artificial intelligence",
+        "computer science",
+        "education",
+        "internet of things"
+      ],
+      "justifications": {
+        "artificial intelligence": "Supported by ~2 titles with matches such as: machine learning.",
+        "computer science": "Supported by ~2 titles with matches such as: computational, computing, algorithm, algorithmic.",
+        "education": "Supported by ~2 titles with matches such as: assessment.",
+        "internet of things": "Supported by ~2 titles with matches such as: sensing."
+      },
+      "titles": 11
+    },
+    "2000060": {
+      "scholar_id": "2000060",
+      "scholar_name": "Masroor Hussain",
+      "raw_areas": [
+        "HPC",
+        "Artificial Intelligence",
+        "Computational Science",
+        "Modelling & Simulation",
+        "Optimization"
+      ],
+      "normalized_before": [
+        "computer science",
+        "artificial intelligence"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "deep learning",
+        "management sciences",
+        "signal processing"
+      ],
+      "areas_after": [
+        "computer science",
+        "artificial intelligence",
+        "machine learning",
+        "deep learning",
+        "management sciences",
+        "signal processing"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~9 titles with matches such as: deep learning, neural network, feature selection, clustering, support vector.",
+        "deep learning": "Supported by ~7 titles with matches such as: neural, deep learning, transformer, neural network, neural nets.",
+        "management sciences": "Supported by ~5 titles with matches such as: management.",
+        "signal processing": "Supported by ~5 titles with matches such as: filter, wavelet, spectrum."
+      },
+      "titles": 58
+    },
+    "2000061": {
+      "scholar_id": "2000061",
+      "scholar_name": "Ahmar Rashid",
+      "raw_areas": [
+        "Optimization Algorithms",
+        "Electrical Impedance Tomography"
+      ],
+      "normalized_before": [
+        "artificial intelligence",
+        "medical imaging"
+      ],
+      "suggested_areas": [
+        "machine learning",
+        "image processing",
+        "signal processing",
+        "computer networks"
+      ],
+      "areas_after": [
+        "artificial intelligence",
+        "medical imaging",
+        "machine learning",
+        "image processing",
+        "signal processing",
+        "computer networks"
+      ],
+      "justifications": {
+        "machine learning": "Supported by ~6 titles with matches such as: clustering, deep learning, machine learning, ensemble, predictive.",
+        "image processing": "Supported by ~5 titles with matches such as: filtering.",
+        "signal processing": "Supported by ~5 titles with matches such as: filter, kalman.",
+        "computer networks": "Supported by ~3 titles with matches such as: networking."
+      },
+      "titles": 40
+    }
+  }
+}

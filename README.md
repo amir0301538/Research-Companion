@@ -6,7 +6,38 @@ Rule-based bag-of-words classifier that assigns each publication to one of its s
 
 ```bash
 pip install -r requirements.txt
+# Optional (local flan-t5-large area suggestion / bag generation):
+pip install -r requirements-hf.txt
 ```
+
+## Full pipeline (single entry point)
+
+```bash
+python pipeline.py --final-dir "D:\nlp\Final Data"
+```
+
+This orchestrates the existing tools end-to-end:
+
+1. Load Final Data CSVs (scholars, areas, publications)
+2. For scholars with too few areas (default: fewer than 4) or missing bags → suggest 0–4 extra areas (flan-t5-large) and generate bags for new areas
+3. Write `output/pipeline_suggestions.json`, `output/pipeline_bags.json`, `output/pipeline_scholar_areas.csv`
+4. Classify every publication **title-only** against that scholar’s (updated) areas → `output/pipeline_classified.csv`
+5. Write `output/pipeline_report.md`
+
+Useful flags:
+
+```bash
+# Faster suggestions (title evidence only; still can load HF for bags)
+python pipeline.py --final-dir "D:\nlp\Final Data" --evidence-only
+
+# Smoke test on first N scholars
+python pipeline.py --final-dir "D:\nlp\Final Data" --max-scholars 5 --evidence-only --no-hf-bags
+
+# Suggest/bags only (skip classification)
+python pipeline.py --final-dir "D:\nlp\Final Data" --skip-classify
+```
+
+Does **not** overwrite `bags_of_words.json`. Review pipeline outputs before promoting bags/areas.
 
 Input CSVs stay outside the repo (never commit them). Pass paths via CLI flags or environment variables:
 

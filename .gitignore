@@ -12,6 +12,7 @@ venv/
 output/classified.csv
 output/classified_new.csv
 output/classified_improved.csv
+output/classified_smart_norm.csv
 output/prepared_full_data.csv
 output/prepare_summary.json
 
@@ -22,6 +23,7 @@ _audit_keywords.py
 _mine_terms.py
 _zero_hits.py
 _replace_zeros.py
+_make_smart_reports.py
 output/before_metrics.json
 output/_mined_terms.txt
 *.log

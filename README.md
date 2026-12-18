@@ -59,12 +59,23 @@ python run.py --input output/prepared_full_data.csv --output output/classified_i
 
 Target ≥70% title-only coverage — see `output/report_improved.md` (achieved ~71%).
 
+### Smart normalization pass
+
+```bash
+python prepare_new_data.py --final-dir "D:\nlp\Final Data" --output output/prepared_full_data.csv
+python run.py --input output/prepared_full_data.csv --output output/classified_smart_norm.csv
+```
+
+Coverage ~71.2% — see `output/report_smart_norm.md` and `output/accuracy_report_smart.md`.
+
 ## API (FastAPI)
 
 `run.py` writes `kept_areas.json`. The API loads that file with the bags and config **once at startup** (kept areas are never recomputed per request). No database connection.
 
+Classification matches the **title only** against the scholar's **`research_areas`** from the request. Venue is optional and ignored (`venue_weight_factor=0`). `publication_id` is optional tracking only.
+
 ```bash
-uvicorn api:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn api:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ### `GET /health`
@@ -75,14 +86,12 @@ uvicorn api:app --reload --host 0.0.0.0 --port 8000
 
 ### `POST /classify`
 
-Request:
+Required fields: `title`, `research_areas`. Optional: `venue` (ignored), `publication_id`.
 
 ```json
 {
   "title": "Deep learning for intrusion detection in IoT networks",
-  "venue": "IEEE Access",
-  "research_areas": "A.I | Deep Learning | IoT",
-  "publication_id": "optional-id"
+  "research_areas": "artificial intelligence | deep learning | internet of things | cybersecurity"
 }
 ```
 
@@ -92,38 +101,41 @@ Response:
 
 ```json
 {
-  "publication_id": "optional-id",
+  "publication_id": null,
   "area": "deep learning",
-  "score": 6.0,
-  "matched_words": ["deep learn", "iot"],
+  "score": 3.0,
+  "matched_words": ["deep learn"],
   "reason": "MATCH"
 }
 ```
 
 ### `POST /classify/batch`
 
-Request:
+Same per item: required `title` + `research_areas`; optional `venue` / `publication_id`.
 
 ```json
 {
   "items": [
     {
-      "publication_id": "1",
-      "title": "...",
-      "venue": "...",
-      "research_areas": "ML | AI"
+      "title": "Deep learning for intrusion detection in IoT networks",
+      "research_areas": "artificial intelligence | deep learning | internet of things"
+    },
+    {
+      "title": "BERT applications in natural language processing: a review",
+      "research_areas": "machine learning | natural language processing | deep learning",
+      "publication_id": "optional-id"
     }
   ]
 }
 ```
 
-Response: array of classify responses (each includes `publication_id`).
+Response: array of classify responses (`publication_id` is null when omitted).
 
 ## Method
 
-1. Normalize scholar areas (aliases such as `AI`→`artificial intelligence`, `IoT`→`internet of things`, split `machine/deep learning`).
+1. Normalize scholar areas via `area_aliases.json` (e.g. `AI`→`artificial intelligence`, `IoT`→`internet of things`, split `machine/deep learning`), then fuzzy-match typos against kept areas when similarity ≥ `fuzzy_area_threshold` (default 85; rapidfuzz or difflib).
 2. Keep areas listed by ≥2 scholars **or** present in `always_keep_areas`; persist to `kept_areas.json`.
-3. Score `title` + `venue` against that scholar's kept areas using `bags_of_words.json` (25 keywords each). Phrase match weight 3, single-word weight 1, venue matches ×0.5.
+3. Score the **title** against that scholar's kept areas using `bags_of_words.json` (venue weight is 0). Phrase match weight 3, single-word weight 1.
 4. Highest score ≥ `min_score` wins; ties prefer the more specific area.
 
 `classify(title, venue, scholar_areas)` in `classifier.py` is a pure function (no file I/O).

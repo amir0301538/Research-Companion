@@ -35,6 +35,7 @@ class TestNormalize(unittest.TestCase):
     def test_aliases(self):
         self.assertEqual(normalize_area("AI"), ["artificial intelligence"])
         self.assertEqual(normalize_area("a.i"), ["artificial intelligence"])
+        self.assertEqual(normalize_area("A.I."), ["artificial intelligence"])
         self.assertEqual(normalize_area("ML"), ["machine learning"])
         self.assertEqual(normalize_area("IoT"), ["internet of things"])
         self.assertEqual(normalize_area("NLP"), ["natural language processing"])
@@ -59,6 +60,22 @@ class TestNormalize(unittest.TestCase):
         )
         self.assertEqual(normalize_area("Healthcare"), ["medicine"])
         self.assertEqual(normalize_area("Cryptology"), ["cryptography"])
+
+    def test_fuzzy_typos_map_to_canonical(self):
+        self.assertEqual(
+            normalize_area("artifical intelligence"),
+            ["artificial intelligence"],
+        )
+        self.assertEqual(
+            normalize_area("machne learning"),
+            ["machine learning"],
+        )
+        self.assertEqual(
+            normalize_area("natural language processsing"),
+            ["natural language processing"],
+        )
+        # Far-off strings must not fuzzy-map
+        self.assertEqual(normalize_area("quantum baking science"), ["quantum baking science"])
 
     def test_scholar_split(self):
         areas = normalize_scholar_areas("A.I | Deep Learning | IoT")

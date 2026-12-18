@@ -2,6 +2,10 @@
 
 Loads bags, config, and kept_areas.json once at startup (never recomputes kept areas).
 Does not connect to any database.
+
+Classification uses the publication title only, matched against the scholar's
+research areas supplied in the request. Venue is accepted for compatibility but
+ignored when venue_weight_factor is 0 (current config).
 """
 
 from __future__ import annotations
@@ -12,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from classifier import classify, normalize_scholar_areas
 from run import load_json
@@ -42,30 +46,129 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Publication research-area classifier",
-    version="1.0.0",
-    description="Rule-based bag-of-words classifier. No database writes.",
+    version="1.1.0",
+    description=(
+        "Rule-based bag-of-words classifier. "
+        "Matches the publication **title** against the scholar's **research_areas** only. "
+        "Venue is ignored. No database writes."
+    ),
     lifespan=lifespan,
 )
 
 
+_CLASSIFY_EXAMPLE = {
+    "title": "Deep learning for intrusion detection in IoT networks",
+    "research_areas": (
+        "artificial intelligence | deep learning | "
+        "internet of things | cybersecurity"
+    ),
+}
+
+
 class ClassifyRequest(BaseModel):
-    title: str
-    venue: Optional[str] = None
+    """Required: title + research_areas. Venue and publication_id are optional."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [_CLASSIFY_EXAMPLE]},
+    )
+
+    title: str = Field(
+        ...,
+        description="Publication title (only text used for matching).",
+        examples=["Deep learning for intrusion detection in IoT networks"],
+    )
     research_areas: str = Field(
         ...,
-        description='Raw scholar areas string, e.g. "A.I | Deep Learning | IoT"',
+        description=(
+            "Pipe-separated research areas for the scholar who authored "
+            'this publication, e.g. "AI | Machine Learning | IoT". '
+            "Matching is restricted to these areas only."
+        ),
+        examples=[
+            "artificial intelligence | deep learning | "
+            "internet of things | cybersecurity"
+        ],
     )
-    publication_id: Optional[str] = None
+    venue: Optional[str] = Field(
+        default=None,
+        description="Optional. Accepted for compatibility but ignored (venue weight is 0).",
+    )
+    publication_id: Optional[str] = Field(
+        default=None,
+        description="Optional tracking id; echoed in the response when provided.",
+    )
 
 
 class BatchItem(BaseModel):
-    publication_id: str
-    title: str
-    venue: Optional[str] = None
-    research_areas: str
+    """One batch classify item. Required: title + research_areas."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "title": "BERT applications in natural language processing: a review",
+                    "research_areas": (
+                        "machine learning | natural language processing | "
+                        "deep learning"
+                    ),
+                }
+            ]
+        },
+    )
+
+    title: str = Field(
+        ...,
+        description="Publication title (only text used for matching).",
+    )
+    research_areas: str = Field(
+        ...,
+        description=(
+            "Pipe-separated research areas for this publication's scholar."
+        ),
+    )
+    venue: Optional[str] = Field(
+        default=None,
+        description="Optional. Accepted for compatibility but ignored.",
+    )
+    publication_id: Optional[str] = Field(
+        default=None,
+        description="Optional tracking id; echoed in the response when provided.",
+    )
 
 
 class BatchRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "items": [
+                        {
+                            "title": (
+                                "Deep learning for intrusion detection "
+                                "in IoT networks"
+                            ),
+                            "research_areas": (
+                                "artificial intelligence | deep learning | "
+                                "internet of things | cybersecurity"
+                            ),
+                        },
+                        {
+                            "title": (
+                                "BERT applications in natural language "
+                                "processing: a review"
+                            ),
+                            "research_areas": (
+                                "machine learning | "
+                                "natural language processing | deep learning"
+                            ),
+                            "publication_id": "optional-id",
+                        },
+                    ]
+                }
+            ]
+        },
+    )
+
     items: List[BatchItem]
 
 
@@ -110,14 +213,15 @@ def health() -> Dict[str, Any]:
 
 def _classify_one(
     title: str,
-    venue: Optional[str],
     research_areas: str,
     publication_id: Optional[str] = None,
 ) -> ClassifyResponse:
+    """Classify using title only against the scholar's research areas."""
     areas = normalize_scholar_areas(research_areas)
+    # Venue is intentionally None: config venue_weight_factor is 0.
     result = classify(
         title,
-        venue,
+        None,
         areas,
         bags=_bags,
         kept_areas=_kept_areas,
@@ -132,26 +236,35 @@ def _classify_one(
     )
 
 
-@app.post("/classify", response_model=ClassifyResponse)
+@app.post(
+    "/classify",
+    response_model=ClassifyResponse,
+    summary="Classify one publication by title",
+    response_description="Single research area (or Unclassified) for the title",
+)
 def classify_endpoint(body: ClassifyRequest) -> ClassifyResponse:
+    """Match `title` against `research_areas` only. Venue is ignored."""
     if not _kept_areas:
         raise HTTPException(status_code=503, detail="Classifier artifacts not loaded")
     return _classify_one(
         body.title,
-        body.venue,
         body.research_areas,
         publication_id=body.publication_id,
     )
 
 
-@app.post("/classify/batch", response_model=List[ClassifyResponse])
+@app.post(
+    "/classify/batch",
+    response_model=List[ClassifyResponse],
+    summary="Classify many publications by title",
+)
 def classify_batch(body: BatchRequest) -> List[ClassifyResponse]:
+    """Same rules as /classify for each item. Venue is ignored."""
     if not _kept_areas:
         raise HTTPException(status_code=503, detail="Classifier artifacts not loaded")
     return [
         _classify_one(
             item.title,
-            item.venue,
             item.research_areas,
             publication_id=item.publication_id,
         )

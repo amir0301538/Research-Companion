@@ -4,6 +4,7 @@
   "word_weight": 1.0,
   "venue_weight_factor": 0.0,
   "min_score": 0.5,
+  "fuzzy_area_threshold": 85,
   "min_title_chars": 8,
   "min_title_alpha_words": 1,
   "broad_areas": [

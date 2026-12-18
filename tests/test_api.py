@@ -40,7 +40,6 @@ class TestAPI(unittest.TestCase):
             "/classify",
             json={
                 "title": "Deep learning for intrusion detection in IoT networks",
-                "venue": "IEEE Access",
                 "research_areas": "A.I | Deep Learning | IoT | Network Security",
                 "publication_id": "pub-1",
             },
@@ -54,12 +53,43 @@ class TestAPI(unittest.TestCase):
         self.assertIn("reason", body)
         self.assertNotEqual(body["area"], "Unclassified")
 
+    def test_classify_title_and_areas_only(self) -> None:
+        """Swagger-style minimal body: title + research_areas only."""
+        r = self.client.post(
+            "/classify",
+            json={
+                "title": "Deep learning for intrusion detection in IoT networks",
+                "research_areas": (
+                    "artificial intelligence | deep learning | "
+                    "internet of things | cybersecurity"
+                ),
+            },
+        )
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertIsNone(body["publication_id"])
+        self.assertNotEqual(body["area"], "Unclassified")
+        self.assertEqual(body["reason"], "MATCH")
+
+    def test_classify_ignores_venue(self) -> None:
+        payload = {
+            "title": "Deep learning for intrusion detection in IoT networks",
+            "research_areas": "deep learning | internet of things",
+        }
+        without = self.client.post("/classify", json=payload).json()
+        with_venue = self.client.post(
+            "/classify",
+            json={**payload, "venue": "IEEE Access cybersecurity cryptography"},
+        ).json()
+        self.assertEqual(without["area"], with_venue["area"])
+        self.assertEqual(without["score"], with_venue["score"])
+        self.assertEqual(without["matched_words"], with_venue["matched_words"])
+
     def test_classify_raw_areas_string(self) -> None:
         r = self.client.post(
             "/classify",
             json={
                 "title": "Callus induction and regeneration of plants from anthers of rapeseed",
-                "venue": "Plant Cell Reports",
                 "research_areas": "IoT | Wireless Communications",
             },
         )
@@ -74,15 +104,12 @@ class TestAPI(unittest.TestCase):
             json={
                 "items": [
                     {
-                        "publication_id": "a",
                         "title": "Machine learning based activity learning for behavioral contexts in Internet of Things",
-                        "venue": "",
                         "research_areas": "artificial intelligence | machine learning",
+                        "publication_id": "a",
                     },
                     {
-                        "publication_id": "b",
                         "title": "Duration of antibiotics in complicated appendicitis",
-                        "venue": "Surgical Endoscopy",
                         "research_areas": "AI",
                     },
                 ]
@@ -92,7 +119,7 @@ class TestAPI(unittest.TestCase):
         body = r.json()
         self.assertEqual(len(body), 2)
         self.assertEqual(body[0]["publication_id"], "a")
-        self.assertEqual(body[1]["publication_id"], "b")
+        self.assertIsNone(body[1]["publication_id"])
         self.assertEqual(body[1]["area"], "Unclassified")
 
 

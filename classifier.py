@@ -1,20 +1,36 @@
 """Rule-based bag-of-words publication research-area classifier.
 
 Pure functions only — no file I/O inside classify().
+Area aliases load once from area_aliases.json at import (override via args).
 """
 
 from __future__ import annotations
 
+import json
 import re
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple, Union
 
 import snowballstemmer
+
+try:
+    from rapidfuzz import fuzz as _rf_fuzz
+
+    def _similarity(a: str, b: str) -> float:
+        return float(_rf_fuzz.ratio(a, b))
+except ImportError:  # pragma: no cover - fallback when rapidfuzz missing
+    def _similarity(a: str, b: str) -> float:
+        return 100.0 * SequenceMatcher(None, a, b).ratio()
 
 _STEMMER = snowballstemmer.stemmer("english")
 _TOKEN_RE = re.compile(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*")
 _AUTHOR_LIST_RE = re.compile(
     r"^(?:[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+)?(?:,\s*| and )){3,}",
 )
+_ROOT = Path(__file__).resolve().parent
+_DEFAULT_FUZZY_THRESHOLD = 85.0
+AliasValue = Union[str, List[str]]
 
 # Words that alone must not justify broad areas (AI / CS).
 _WEAK_BROAD_TOKENS = {
@@ -74,127 +90,124 @@ _COMPUTATIONAL_TERMS = {
 }
 
 
-def normalize_area(raw: str) -> List[str]:
-    """Normalize one raw research-area string into canonical area name(s)."""
+def _coerce_alias_map(raw: Mapping[str, AliasValue]) -> Dict[str, List[str]]:
+    out: Dict[str, List[str]] = {}
+    for key, value in raw.items():
+        k = (key or "").strip().lower()
+        if not k:
+            continue
+        if isinstance(value, list):
+            targets = [str(v).strip().lower() for v in value if str(v).strip()]
+        else:
+            targets = [str(value).strip().lower()] if str(value).strip() else []
+        if targets:
+            out[k] = targets
+    return out
+
+
+def load_area_aliases(path: Optional[Path] = None) -> Dict[str, List[str]]:
+    """Load alias → canonical area list map from JSON."""
+    alias_path = path or (_ROOT / "area_aliases.json")
+    payload = json.loads(alias_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"area aliases must be an object: {alias_path}")
+    return _coerce_alias_map(payload)
+
+
+def load_canonical_areas(
+    bags_path: Optional[Path] = None,
+    kept_path: Optional[Path] = None,
+) -> List[str]:
+    """Canonical kept areas for fuzzy matching (bags keys, else kept_areas.json)."""
+    bags_file = bags_path or (_ROOT / "bags_of_words.json")
+    if bags_file.exists():
+        bags = json.loads(bags_file.read_text(encoding="utf-8"))
+        if isinstance(bags, dict) and bags:
+            return sorted(str(k).strip().lower() for k in bags.keys())
+    kept_file = kept_path or (_ROOT / "kept_areas.json")
+    if kept_file.exists():
+        payload = json.loads(kept_file.read_text(encoding="utf-8"))
+        areas = payload.get("kept_areas", payload) if isinstance(payload, dict) else payload
+        return sorted(str(a).strip().lower() for a in areas)
+    return []
+
+
+_AREA_ALIASES: Dict[str, List[str]] = load_area_aliases()
+_CANONICAL_AREAS: List[str] = load_canonical_areas()
+_CANONICAL_SET: Set[str] = set(_CANONICAL_AREAS)
+
+
+def _prep_area_key(raw: str) -> str:
     a = (raw or "").strip().lower()
     if not a:
-        return []
+        return ""
     # Strip parenthetical suffixes: "artificial intelligence (ai)" -> "artificial intelligence"
     a = re.sub(r"\s*\([^)]*\)\s*", " ", a).strip()
     a = re.sub(r"\s+", " ", a)
-    replacements = {
-        "ai": "artificial intelligence",
-        "a.i": "artificial intelligence",
-        "applied ai": "artificial intelligence",
-        "artificial": "artificial intelligence",
-        "artificial intel": "artificial intelligence",
-        "ml": "machine learning",
-        "iot": "internet of things",
-        "internet of things (iot)": "internet of things",
-        "nlp": "natural language processing",
-        "cyber security": "cybersecurity",
-        "genai": "generative ai",
-        "bci": "brain-computer interfacing",
-        "fnirs": "brain-computer interfacing",
-        "brain-computer interfacing": "brain-computer interfacing",
-        "digital signal processing": "signal processing",
-        "security": "information security",
-        "information hiding": "information security",
-        "cryptology": "cryptography",
-        "applied cryptography": "cryptography",
-        "wireless communication": "wireless communications",
-        "wireless communications": "wireless communications",
-        "wireless and mobile communications": "wireless communications",
-        "wireless comm.": "wireless communications",
-        "wireless networks": "wireless communications",
-        "communication networks": "computer networks",
-        "ad hoc networks": "computer networks",
-        "vehicular networks": "computer networks",
-        "healthcare": "medicine",
-        "medical image processing": "medical imaging",
-        "text mining": "natural language processing",
-        "big data": "data science",
-        "edge computing": "cloud computing",
-        "fog/edge computing": "cloud computing",
-        "mobile edge/fog computing": "cloud computing",
-        "cloud-based frameworks": "cloud computing",
-        "software testing": "software engineering",
-        "software maintenance": "software engineering",
-        "software process engineering": "software engineering",
-        "software transition": "software engineering",
-        "software security": "software engineering",
-        "secure software development": "software engineering",
-        "wsn": "internet of things",
-        "wireless sensors network": "internet of things",
-        "iot/iov": "internet of things",
-        "iot security": "internet of things",
-        "image recognition": "computer vision",
-        "object detection": "computer vision",
-        "pattern recognition": "computer vision",
-        "pattern recongnition": "computer vision",
-        "dip": "image processing",
-        "large language models": "generative ai",
-        "educational data mining": "education",
-        "moocs": "education",
-        "hei rankings": "education",
-        "information and network security": "network security",
-        "intrusion detection": "network security",
-        "agentic ai": "agentic ai",
-        "data mining": "data mining",
-        "hpc": "computer science",
-        "high performance computing": "computer science",
-        "computational science": "computer science",
-        "destributed computing": "computer science",
-        "distributed systems": "computer science",
-        "parallel and distributed computing": "computer science",
-        "formal methods": "computer science",
-        "formal modeling and simulation": "computer science",
-        "petri nets": "computer science",
-        "modelling & simulation": "computer science",
-        "image recognition": "computer vision",
-        "vehicular networks": "computer networks",
-        "computing": "computer science",
-        "semi-structured data": "data science",
-        "cloud forensic": "digital forensics",
-        "software fault tolerance": "software engineering",
-        "uml": "software engineering",
-        "design patterns": "software engineering",
-        "antipatterns": "software engineering",
-        "reverse engineering": "software engineering",
-        "aspect-oriented modelling": "software engineering",
-        "model driven security": "software engineering",
-        "bioinformatics": "biology",
-        "biomedical engineering": "medicine",
-        "remote sensing": "agriculture",
-        "gis": "agriculture",
-        "hydrology": "agriculture",
-        "optimization algorithms": "artificial intelligence",
-        "optimization": "artificial intelligence",
-        "evolutionary algorithms": "artificial intelligence",
-        "reinforcement learning": "machine learning",
-        "federated learning": "machine learning",
-        "automata learning": "machine learning",
-        "time series forecasting": "machine learning",
-        "electrical impedance tomography": "medical imaging",
-        "digital communication": "wireless communications",
-        "communication systems": "wireless communications",
-        "communications": "wireless communications",
-        "5g": "wireless communications",
-        "blockchain": "information security",
-        "|| blockchain": "information security",
-        "|| quantum cryptography": "cryptography",
-        "|| smart grid security": "cybersecurity",
-        "security for big data": "cybersecurity",
-        "ai driven cyber security": "cybersecurity",
-        "ambient intelligence": "artificial intelligence",
-        "collective intelligence": "artificial intelligence",
-        "artificial intelligence (ai)": "artificial intelligence",
-        "diverse domains with ai": "artificial intelligence",
-    }
-    if a == "machine/deep learning":
-        return ["machine learning", "deep learning"]
-    if a in replacements:
-        return [replacements[a]]
+    a = a.strip(" .|;")
+    # Normalize dotted acronyms: "a.i." -> "a.i"
+    if re.fullmatch(r"[a-z](?:\.[a-z])+\.?", a):
+        a = a.rstrip(".")
+    return a
+
+
+def _fuzzy_best_area(
+    key: str,
+    canonical_areas: Sequence[str],
+    threshold: float,
+) -> Optional[str]:
+    if not key or not canonical_areas:
+        return None
+    best_area: Optional[str] = None
+    best_score = -1.0
+    for area in canonical_areas:
+        score = _similarity(key, area)
+        if score > best_score:
+            best_score = score
+            best_area = area
+    if best_area is not None and best_score >= threshold:
+        return best_area
+    return None
+
+
+def normalize_area(
+    raw: str,
+    *,
+    aliases: Optional[Mapping[str, List[str]]] = None,
+    canonical_areas: Optional[Sequence[str]] = None,
+    fuzzy_threshold: Optional[float] = None,
+) -> List[str]:
+    """Normalize one raw research-area string into canonical area name(s).
+
+    Resolution order:
+    1. Exact key in area_aliases.json (data-driven)
+    2. Exact match against canonical / kept area names
+    3. Fuzzy match against canonical areas if similarity ≥ threshold (default 85)
+    4. Otherwise return the cleaned raw string unchanged
+    """
+    a = _prep_area_key(raw)
+    if not a:
+        return []
+
+    alias_map = aliases if aliases is not None else _AREA_ALIASES
+    canon_list = (
+        list(canonical_areas) if canonical_areas is not None else _CANONICAL_AREAS
+    )
+    canon_set = set(canon_list)
+    threshold = (
+        float(fuzzy_threshold)
+        if fuzzy_threshold is not None
+        else _DEFAULT_FUZZY_THRESHOLD
+    )
+
+    if a in alias_map:
+        return list(alias_map[a])
+    if a in canon_set:
+        return [a]
+
+    fuzzy = _fuzzy_best_area(a, canon_list, threshold)
+    if fuzzy is not None:
+        return [fuzzy]
     return [a]
 
 

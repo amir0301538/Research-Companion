@@ -1,0 +1,262 @@
+{
+  "scholar_name": "Ali Daud",
+  "titles_total": 240,
+  "titles_sampled": 40,
+  "current_areas_raw": [
+    "Agentic AI",
+    "Machine Learning",
+    "Time Series Forecasting"
+  ],
+  "current_areas_normalized": [
+    "agentic ai",
+    "machine learning"
+  ],
+  "candidate_shortlist": [
+    "artificial intelligence",
+    "natural language processing",
+    "information security",
+    "deep learning",
+    "computer networks",
+    "cybersecurity",
+    "data science",
+    "cloud computing"
+  ],
+  "candidate_evidence": {
+    "artificial intelligence": {
+      "hit_titles": 49,
+      "hit_rate": 0.2042,
+      "top_matches": [
+        "deep learning",
+        "machine learning",
+        "reinforcement learning",
+        "neural network",
+        "cognitive",
+        "genetic algorithm",
+        "heuristic",
+        "metaheuristic"
+      ]
+    },
+    "natural language processing": {
+      "hit_titles": 42,
+      "hit_rate": 0.175,
+      "top_matches": [
+        "transformer",
+        "topic modeling",
+        "sentiment",
+        "language model",
+        "named entity",
+        "sentiment analysis",
+        "natural language",
+        "part of speech"
+      ]
+    },
+    "information security": {
+      "hit_titles": 34,
+      "hit_rate": 0.1417,
+      "top_matches": [
+        "authorization",
+        "secure",
+        "integrity",
+        "privacy",
+        "data privacy",
+        "blockchain",
+        "authentication",
+        "access control"
+      ]
+    },
+    "deep learning": {
+      "hit_titles": 33,
+      "hit_rate": 0.1375,
+      "top_matches": [
+        "deep learning",
+        "transformer",
+        "neural network",
+        "word embedding",
+        "neural nets",
+        "neural",
+        "recurrent neural",
+        "convolutional neural"
+      ]
+    },
+    "computer networks": {
+      "hit_titles": 31,
+      "hit_rate": 0.1292,
+      "top_matches": [
+        "networking",
+        "software defined"
+      ]
+    },
+    "cybersecurity": {
+      "hit_titles": 22,
+      "hit_rate": 0.0917,
+      "top_matches": [
+        "secure",
+        "security",
+        "anomaly detection",
+        "threat detection",
+        "threat",
+        "cybersecurity",
+        "phishing",
+        "malware"
+      ]
+    },
+    "data science": {
+      "hit_titles": 20,
+      "hit_rate": 0.0833,
+      "top_matches": [
+        "big data",
+        "analytics",
+        "data mining",
+        "dashboard",
+        "database",
+        "time series",
+        "feature engineering",
+        "workload"
+      ]
+    },
+    "cloud computing": {
+      "hit_titles": 19,
+      "hit_rate": 0.0792,
+      "top_matches": [
+        "cloud",
+        "offloading",
+        "offload",
+        "cloud infrastructure",
+        "cloud storage",
+        "task offloading",
+        "resource allocation",
+        "cloud computing"
+      ]
+    }
+  },
+  "model_raw_suggestion": "Answer: Deep learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine learning, machine",
+  "suggested_areas": [
+    "deep learning",
+    "artificial intelligence",
+    "natural language processing",
+    "information security"
+  ],
+  "justifications": {
+    "deep learning": "Supported by ~33 titles with matches such as: deep learning, transformer, neural network, word embedding, neural nets.",
+    "artificial intelligence": "Supported by ~49 titles with matches such as: deep learning, machine learning, reinforcement learning, neural network, cognitive.",
+    "natural language processing": "Supported by ~42 titles with matches such as: transformer, topic modeling, sentiment, language model, named entity.",
+    "information security": "Supported by ~34 titles with matches such as: authorization, secure, integrity, privacy, data privacy."
+  },
+  "generated_bags": {
+    "deep learning": [
+      "deep learning",
+      "machine learning",
+      "deep",
+      "learning",
+      "deep-learning",
+      "deeplearning",
+      "train",
+      "classif",
+      "predict",
+      "feature",
+      "deep learning based",
+      "deep learning system",
+      "deep learning model",
+      "deep learning algorithm",
+      "deep learning framework",
+      "deep learning technique",
+      "deep learning analysis",
+      "deep learning application",
+      "deep learning method",
+      "deep learning approach",
+      "deep based",
+      "deep system",
+      "deep model",
+      "deep algorithm",
+      "deep network"
+    ],
+    "artificial intelligence": [
+      "artificial intelligence",
+      "machine learning",
+      "deep learning",
+      "natural language processing",
+      "computer science",
+      "artificial",
+      "intelligence",
+      "artificial-intelligence",
+      "artificialintelligence",
+      "artificial intelligence based",
+      "artificial intelligence system",
+      "artificial intelligence model",
+      "artificial intelligence algorithm",
+      "artificial intelligence framework",
+      "artificial intelligence technique",
+      "artificial intelligence analysis",
+      "artificial intelligence application",
+      "artificial intelligence method",
+      "artificial intelligence approach",
+      "artificial based",
+      "artificial system",
+      "artificial model",
+      "artificial algorithm",
+      "artificial network",
+      "artificial data"
+    ],
+    "natural language processing": [
+      "lexical analysis",
+      "lexical semantics",
+      "natural language processing",
+      "natural",
+      "language",
+      "processing",
+      "natural language",
+      "language processing",
+      "natural-language-processing",
+      "naturallanguageprocessing",
+      "natural language processing based",
+      "natural language processing system",
+      "natural language processing model",
+      "natural language processing algorithm",
+      "natural language processing framework",
+      "natural language processing technique",
+      "natural language processing analysis",
+      "natural language processing application",
+      "natural language processing method",
+      "natural language processing approach",
+      "natural based",
+      "natural system",
+      "natural model",
+      "natural algorithm",
+      "natural network"
+    ],
+    "information security": [
+      "information security",
+      "information",
+      "security",
+      "information-security",
+      "informationsecurity",
+      "attack",
+      "threat",
+      "encrypt",
+      "authent",
+      "information security based",
+      "information security system",
+      "information security model",
+      "information security algorithm",
+      "information security framework",
+      "information security technique",
+      "information security analysis",
+      "information security application",
+      "information security method",
+      "information security approach",
+      "information based",
+      "information system",
+      "information model",
+      "information algorithm",
+      "information network",
+      "information data"
+    ]
+  },
+  "bag_raw_snippets": {
+    "deep learning": "deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, deep learning, | Deep learning, dee",
+    "artificial intelligence": "Artificial intelligence, machine learning, deep learning, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural language processing, natural",
+    "natural language processing": "lexical analysis, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics, lexical semantics,  |                                                 | Natural Language Processing",
+    "information security": "Information security, information, security |                                                 | Information security"
+  },
+  "note": "Review-only suggestions. Does not modify bags_of_words.json or the classifier."
+}

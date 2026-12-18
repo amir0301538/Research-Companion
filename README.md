@@ -77,6 +77,24 @@ python generate_bags_hf.py --from-csv --final-dir "D:\nlp\Final Data"
 - Does **not** overwrite `bags_of_words.json` unless you pass `--write-existing` after review.
 - Classifier stays on `bags_of_words.json` by default. Review HF bags before promoting.
 
+### Suggest missing areas for a scholar (review-only)
+
+Use local flan-t5-large + title evidence to propose **0–4** extra areas not already on the scholar’s list, then optionally generate bags for those suggestions:
+
+```bash
+# Demo: Ali Daud scraped profile (scholar_id 32)
+python suggest_scholar_areas.py --demo-ali-daud
+
+# Manual inputs
+python suggest_scholar_areas.py --areas "Agentic AI|Machine Learning" --titles-file titles.txt
+
+# Fast shortlist without HF suggestion step (still can generate bags)
+python suggest_scholar_areas.py --demo-ali-daud --evidence-only
+```
+
+- Output: `output/scholar_area_suggestions.json` + `output/scholar_area_suggestions.md`
+- Does **not** change the classifier or `bags_of_words.json` — review before accepting.
+
 ## Updated research areas (phase 3)
 
 - 12 hand-added areas are listed in `config.json` → `always_keep_areas` and are **never dropped**, even with fewer than 2 scholars.

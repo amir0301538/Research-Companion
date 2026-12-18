@@ -1,82 +1,11 @@
 scholar_id,scholar_name,research_areas
-1,Bilal Jan,computer science | artificial intelligence | deep learning | internet of things | network security
-10,Dr. Muhammad Shahid Khan,artificial intelligence | machine learning
-1001,Prof. Dr. Umar Shahbaz Khan,robotics | embedded systems | image processing | brain-computer interfacing | automation | artificial intelligence | machine learning | deep learning | internet of things
-1002,Dr. Muhammad Sajid Qureshi,education | learning and testing systems
-1003,Takreem Haider,information security | cryptography | cybersecurity | computer science | generative ai | medical imaging
-1004,Dr Mansoor Ahmed Khan,information security | digital forensics | cryptography | cybersecurity | computer networks | image processing | medicine
-11,Dr. Samra Kanwal,deep learning | computer vision | artificial intelligence
-12,Saddam Hussain,internet of things | information security | named data networking | cybersecurity | machine learning | artificial intelligence | computer networks
-13,MUHAMMAD SHAHZAD,internet of things | machine learning | natural language processing | agriculture | education | management sciences | materials science
-14,Dr. Asif Mehmood,deep learning | computer science | computer neural network | computer vision | artificial intelligence | machine learning | data mining
-15,Dr. Maria Zuraiz,network security | cybersecurity | digital forensics | information and technology | information security | internet of things | management sciences
-16,Ammad Noor,deep learning | machine learning | computer vision | artificial intelligence
-2,Muhammad Muneeb Ullah,machine learning | computer vision | artificial intelligence | data science
-2000001,Nasir Ayub,deep learning | machine learning | cybersecurity | artificial intelligence
-2000002,Shahzad Amin Sheikh (PhD),machine learning | signal processing | wireless communications | medicine
-2000003,Khwaja Mansoor,internet of things | information security | cryptography | digital forensics | cloud computing
-2000004,"Dr. Muhammad Khalil Afzal, Tenured Professor",internet of things | cooperative communication | data-driven intelligence | blockchain in wireless networks | computer networks | wireless communications | agriculture | artificial intelligence
-2000005,Muhammad Awais Javed,internet of things | wireless communications | computer networks | information security | computer science
-2000006,Dr. Basit Raza,medical imaging | artificial intelligence | natural language processing | data science | machine learning | deep learning
-2000007,Muhammad Tahir,embedded systems | computer architecture | convex optimization | stochastic modeling | computer networks | robotics | power systems | internet of things
-2000008,Faiza Iqbal,cloud computing | cybersecurity | data driven networks | information security | computer networks | machine learning | internet of things
-2000009,Kashif Javed,deep learning | machine learning | natural language processing | data mining | artificial intelligence | computer science | computer architecture
-2000010,Dr. Adnan Abid,machine learning | education | information systems | computer science | data science | artificial intelligence | natural language processing
-2000011,Yasir Niaz Khan,computer vision | artificial intelligence | robotics | computer science | image processing
-2000012,Saif ur Rehman,internet of things | artificial intelligence | cybersecurity | smart devices | business | computer networks | network security | machine learning | deep learning
-2000013,Hasan Mahmood,cryptography | computer architecture | information theory | game theory | computer networks | wireless communications | internet of things | computer science | power systems
-2000014,Safi Ullah,deep learning | network security | few-shot learning | self-supervise learning | internet of things | cybersecurity | machine learning | artificial intelligence | computer networks
-2000015,M Munawwar Iqbal Ch,data science | image processing | machine learning | ann | generative ai | signal processing | deep learning | natural language processing | medical imaging
-2000016,Dr. Iram Noreen,deep learning | machine learning | computer vision | artificial intelligence | robotics path planning | robotics | computer science | medicine | information security
-2000017,Saad Mustafa,cloud computing | cybersecurity | wireless communications | computer science | computer networks | internet of things | power systems
-2000018,Ali Raza,deep learning | machine learning | natural language processing | biology
-2000019,Muhammad Omer Bin Saeed,internet of things | adaptive systems | signal processing | wireless communications | artificial intelligence | computer networks | computer science | natural language processing | power systems
-2000020,Sarah Iqbal,machine learning | internet of things | cloud computing | digital twins | information security | management sciences | computer networks | data science
-2000021,Ahmad Maaz,machine learning | computer vision | artificial intelligence | natural language processing
-2000022,Asrar U. H. Sheikh,wireless communications | signal processing | computer science | computer networks | medicine
-2000023,Faizan Younas,deep learning | machine learning | natural language processing | data science | data mining
-2000024,Ahmad Salman Khan,software engineering | management sciences | education | computer science | cybersecurity
-2000025,Dr.Arif Ullah,internet of things | cloud computing | machine learning | artificial intelligence | networkingwsn | computer science | computer networks | deep learning | power systems
-2000026,"Tanvir Fatima Naik Bukht, Ph.D",computer vision | computer science | cybersecurity | medical imaging | digital twin | artificial intelligence | machine learning | deep learning | computer networks
-2000027,KHAN FARHAN RAFAT,cybersecurity | information security | medicine | cryptography | image processing | network security
-2000028,Dr. Muhammad Zubair,machine learning | artificial intelligence | wireless comm | particle swarm optimization | heuristic computing | computer networks | medicine | deep learning | wireless communications
-2000029,Zeeshan Ali,deep learning | machine learning | computer vision | medical imaging | artificial intelligence
-2000030,Syed Sherjeel Gilani,computer networks | software defined networks | wireless mesh network
-2000031,Musharif Ahmed,machine learning | artificial intelligence | synthetic data generation | software engineering | deep learning | medicine | computer science | medical imaging
-2000032,Muhammad Shabbir Hassan,enterprise resource planning implementation | medicine | agriculture | biology | management sciences
-2000033,Dr. Jawaid Iqbal (Incharge Cybersecurity),information security | quantum cryptography | smart grid security | cybersecurity | internet of things | machine learning | computer networks
-2000034,Muhammad Mansoor Alam (SMIEEE),artificial intelligence | machine learning | deep learning | generative ai
-2000035,Muhammad Usman Sharif,data science | cloud computing | machine learning | artificial intelligence
-2000036,Dr. Raja Muhammad Waqas Ahmed,data mining | machine learning | data science | natural language processing | generative ai
-2000037,Muhammad Taha Jilani,internet of things | cybersecurity | artificial intelligence | pervasive systems | sensors | machine learning | embedded systems | information security | materials science
-2000038,Dr. Asif Aziz,machine learning | internet of things | wireless communications | artificial intelligence
-2000039,Dr Raheel Siddiqi,data science | deep learning | computer vision | medical imaging
-2000040,Asia Samreen,natural language processing | computer networks | machine learning | management sciences | robotics
-2000041,Muhammad Tariq Siddique,deep learning | computer vision | artificial intelligence | signal processing | biology | computer science | machine learning
-2000042,Hadiqua Fazal,medicine | network security | computer networks | cybersecurity | information security | cloud computing
-2000043,Ghulam Rasool,software engineering | information security | cybersecurity | artificial intelligence | computer science
-2000044,Farooq Ahmad,computer science | data science | medicine | agriculture | education | chemistry
-2000045,Dr. Hamid Turab Mirza,data mining | context-aware computing | machine learning | artificial intelligence | cybersecurity | information security
-2000046,Dr Syed Asad Hussain,computer networks | wireless communications | software engineering | cloud computing | computer science
-2000047,M. Hasan Jamal,data science | natural language processing | computer science | artificial intelligence | cloud computing | machine learning | computer networks
-2000048,Shahbaz Akhtar Abid,artificial intelligence | machine learning | deep learning | intelligent transportation systems (i | computer networks | internet of things | computer science | cloud computing
-2000049,Aamer Nadeem,software engineering | computer science | biology | robotics | machine learning | artificial intelligence
-2000050,Nadeem Anjum,deep learning | computer vision | statistical analysis | machine learning | artificial intelligence | computer networks | internet of things
-2000051,"Sabeen Masood, PhD",software engineering | embedded systems | machine learning | information security | data science
-2000052,"Farah Haneef, PhD",algorithm design and analysis | machine learning | computer vision | social network analysis | artificial intelligence | robotics | computer science | computer networks
-2000053,Shumaila Iqbal,software engineering | cybersecurity | information security
-2000054,Fahad Samad,network security | cybersecurity | internet of things | data science and computer | computer networks | information security | artificial intelligence | machine learning
-2000055,Zulfiqar Ali Memon,computer science | data science | artificial intelligence | internet of things | human-aware computing | agentic ai | machine learning | cloud computing | information security
-2000056,Nouman M Durrani,machine learning | data science | computer science | internet of things
-2000057,Farrukh Salim Shaikh,wireless communications | computer networks | artificial intelligence | cloud computing | computer science
-2000058,Dr. Rabia Tabassum,agriculture | artificial intelligence | computer science | education | internet of things
-2000059,Ghulam Abbas,computer networks | wireless communications | internet of things | cloud computing | cybersecurity
-2000060,Masroor Hussain,computer science | artificial intelligence | machine learning | deep learning | management sciences | signal processing
-2000061,Ahmar Rashid,artificial intelligence | medical imaging | machine learning | image processing | signal processing | computer networks
-3,Zia Ul-Qayyum,machine learning | artificial intelligence | semantic information retrieval | cloud computing | education | internet of things | computer networks
-4,Ahmad Din,artificial swarms | artificial intelligence | agentic ai | generative ai | machine learning | robotics | computer science | medical imaging | computer vision
-5,MUHAMMAD SUFYAN KHAN,deep learning | medical imaging | cost estimation | computer vision | medicine | biology | agriculture | machine learning
-6,Saif Ullah Awan,artificial intelligence | agriculture | medicine | chemistry | biology
-7,Ali Daud,machine learning | agentic ai | artificial intelligence | natural language processing | information security | deep learning
-8,Noman Naseer,machine learning | artificial intelligence | robotics | brain-computer interfacing
-9,Anum Naseem,deep learning | machine learning | artificial intelligence | internet of things | computer networks
+10001,Dr. Ayesha Khan,artificial intelligence | machine learning | deep learning | cybersecurity | computer networks | network security
+10002,Prof. Bilal Ahmed,artificial intelligence | cybersecurity | machine learning | network security
+10003,Dr. Sara Malik,computer vision | natural language processing | medical imaging | computer science | machine learning | artificial intelligence | cybersecurity
+10004,Ali Raza,internet of things | cybersecurity | information security | machine learning | network security | artificial intelligence
+10005,Dr. Fatima Noor,machine learning | deep learning | natural language processing | data science
+10006,Hassan Ali,robotics | cybersecurity | artificial intelligence | machine learning | information security
+10007,Dr. Zainab Qureshi,cloud computing | software engineering | cybersecurity | data science
+10008,Usman Farooq,wireless communications | internet of things | cybersecurity | machine learning | information security | network security
+10009,Dr. Nadia Shah,agriculture | medicine | cybersecurity | internet of things | machine learning | artificial intelligence
+10010,Omar Siddiqui,artificial intelligence | machine learning | deep learning | computer vision | natural language processing

@@ -84,7 +84,10 @@ export default function PublicationInformationSection() {
               </div>
               <div className="md:col-span-2 font-body-md text-body-md flex items-center gap-2">
                 <span className="text-secondary font-medium">
-                  {page.entityText("Research area not assigned")}
+                  {page.entity.areaName ||
+                    (page.entity.areaId
+                      ? "Research area assigned"
+                      : "Unclassified")}
                 </span>
                 <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-label-sm uppercase bg-surface-container-high text-on-surface-variant">
                   {page.entity.areaId ? "Assigned" : "Unclassified"}

@@ -1,0 +1,194 @@
+/* More readable menu labels and icons, including dropdown/account links. */
+html body .rc-unified-header .rc-grouped-nav > a,
+html body .rc-unified-header .rc-nav-group > button {
+  font-size: clamp(13px, 1.02vw, 15px) !important;
+  font-weight: 650;
+  gap: 5px;
+  padding-inline: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+html body .rc-unified-header .rc-grouped-nav > a .material-symbols-outlined,
+html body .rc-unified-header .rc-nav-group > button .material-symbols-outlined {
+  font-size: 22px !important;
+  flex: none;
+}
+html body .rc-unified-header .rc-nav-group > button .rc-nav-chevron {
+  font-size: 16px !important;
+}
+html body .rc-unified-header .rc-nav-dropdown a,
+html body .rc-unified-header .rc-member-menu a,
+html body .rc-unified-header .rc-member-menu button {
+  font-size: 14px !important;
+}
+html body .rc-unified-header .rc-nav-dropdown a .material-symbols-outlined {
+  font-size: 22px !important;
+}
+html body .rc-unified-header .rc-nav-dropdown { min-width: 230px; }
+html body .rc-unified-header .rc-nav-dropdown a { white-space: normal; }
+
+/* Full labels on roomy screens; concise labels on smaller desktop widths.
+   These are the same menus and routes, with their full accessible names intact. */
+html body .rc-unified-header .rc-nav-label-compact { display: none; }
+html body .rc-unified-header .rc-nav-label-full { display: inline; }
+
+/* Preserve a single desktop row. Use balanced spacing around each navigation item
+   rather than squeezing the text against the icons and adjacent menu items. */
+@media (min-width: 1121px) {
+  html body .rc-public-header.rc-unified-header .rc-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: clamp(8px, .75vw, 14px);
+    padding-inline: clamp(12px, 1.15vw, 24px);
+    min-height: 72px;
+    max-width: 1860px;
+  }
+  html body .rc-public-header.rc-unified-header .rc-brand {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  html body .rc-public-header.rc-unified-header .rc-brand img.rc-original-logo {
+    width: clamp(142px, 13vw, 230px);
+    max-height: 64px;
+  }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav {
+    display: flex;
+    flex: 1 1 auto;
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    gap: clamp(5px, .55vw, 11px);
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav > a,
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(12px, 1vw, 15px) !important;
+    padding: 9px clamp(5px, .46vw, 8px);
+    gap: 5px;
+    min-height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  html body .rc-public-header.rc-unified-header .rc-nav-group { flex: 0 0 auto; }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav > a .material-symbols-outlined,
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button .material-symbols-outlined {
+    flex: none;
+    font-size: clamp(19px, 1.5vw, 22px) !important;
+  }
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button .rc-nav-chevron {
+    font-size: 14px !important;
+    margin-left: 1px;
+  }
+  html body .rc-public-header.rc-unified-header .rc-account {
+    flex: 0 0 auto;
+    gap: 7px;
+    flex-wrap: nowrap;
+    margin-left: 0;
+  }
+  html body .rc-public-header.rc-unified-header .rc-mobile-nav-toggle { display: none; }
+  /* Keep the glass indicator, with a quieter edge and a compact keyboard ring. */
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav::before {
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--rc-edge) 72%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, white 30%, transparent), 0 3px 10px color-mix(in srgb, var(--rc-ink) 9%, transparent) !important;
+  }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav > a:focus-visible,
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button:focus-visible {
+    outline: 2px solid var(--rc-accent);
+    outline-offset: 1px;
+  }
+}
+@media (min-width: 1121px) and (max-width: 1679px) {
+  html body .rc-unified-header .rc-nav-label-full { display: none; }
+  html body .rc-unified-header .rc-nav-label-compact { display: inline; }
+}
+@media (min-width: 1121px) and (max-width: 1230px) {
+  html body .rc-public-header.rc-unified-header .rc-header-row { gap: 6px; padding-inline: 11px; }
+  html body .rc-public-header.rc-unified-header .rc-brand img.rc-original-logo { width: 132px; }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav { gap: 4px; }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav > a,
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button {
+    font-size: 12px !important;
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  html body .rc-public-header.rc-unified-header .rc-account { gap: 5px; font-size: 12px; }
+  html body .rc-public-header.rc-unified-header .rc-account .rc-cta { padding-inline: 8px; font-size: 12px; }
+}
+@media (min-width: 1231px) and (max-width: 1450px) {
+  html body .rc-public-header.rc-unified-header .rc-brand img.rc-original-logo {
+    width: clamp(150px, 12.1vw, 180px);
+  }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav { gap: 6px; }
+  html body .rc-public-header.rc-unified-header .rc-grouped-nav > a,
+  html body .rc-public-header.rc-unified-header .rc-nav-group > button {
+    font-size: clamp(12.5px, .95vw, 14px) !important;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  html body .rc-public-header.rc-unified-header .rc-account .rc-cta { padding-inline: 9px; }
+}
+@media (max-width: 1120px) {
+  /* Retain original small screen behaviour, full labels in the menu. */
+  html body .rc-unified-header .rc-grouped-nav > a,
+  html body .rc-unified-header .rc-nav-group > button { font-size: 14px !important; }
+}
+
+/* Research Highlights: centered, more prominent feature icons. */
+html body .rc-discovery-highlights .rc-highlight-copy {
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+html body .rc-discovery-highlights .rc-highlight-copy .rc-highlight-icon {
+  align-self: center;
+  display: grid; place-items: center;
+  width: 68px; height: 68px;
+  flex: none;
+  border-radius: 17px;
+  margin: 2px auto 3px;
+}
+html body .rc-discovery-highlights .rc-highlight-icon .material-symbols-outlined {
+  font-size: 35px !important;
+  color: inherit !important;
+}
+html body .rc-discovery-highlights .rc-highlight-copy > h3 {
+  margin: 3px 0 0;
+  text-align: center;
+  width: 100%;
+  line-height: 1.3;
+}
+html body .rc-discovery-highlights .rc-highlight-copy > p {
+  text-align: center;
+  margin: 0;
+  max-width: 45ch;
+}
+html body .rc-discovery-highlights .rc-highlight-copy .rc-live-preview {
+  text-align: left;
+  align-self: stretch;
+  margin-top: 3px;
+}
+html body .rc-discovery-highlights .rc-highlight-copy > .rc-highlight-link {
+  align-self: center;
+}
+@media (min-width: 901px) {
+  html body .rc-discovery-highlights .rc-highlight-copy > h3 {
+    min-height: 2.6em; display: grid; place-items: center;
+  }
+}
+@media (min-width: 901px) {
+  html body .rc-discovery-highlights .rc-highlight-copy > p { min-height: 3.2em; }
+}

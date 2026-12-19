@@ -1,0 +1,14 @@
+import "./ranking.css";
+import { formatNumber } from "../../../utils/format";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import EntitySelector from "../../../components/forms/EntitySelector";
+import ScholarAvatar from "../../../components/common/ScholarAvatar";
+import { api } from "../../../services/api";
+export default function MetricRanking({type}) {
+ const [area,setArea]=useState("");
+ const [metric,setMetric]=useState(type==="researchers"?"citations":"publications");
+ const [page,setPage]=useState(1); const [state,setState]=useState({loading:true}); const [attempt,setAttempt]=useState(0);
+ useEffect(()=>{const c=new AbortController();api.get(`/rankings/${type}`,{params:{metric,page,limit:5,...(area?{researchAreaId:area}:{})},signal:c.signal}).then(r=>setState({data:r.data})).catch(()=>{if(!c.signal.aborted)setState({error:true});});return ()=>c.abort();},[type,metric,page,area,attempt]);
+ return <section className="rc-ranking-panel rc-metric-ranking"><h2 className="text-headline-sm text-primary">Recorded metric ranking</h2><p className="text-body-sm text-outline">{state.data?.source === "mock" ? "Sample dataset. " : ""}Positions are calculated from the selected recorded metric.</p><div className="rc-ranking-filters"><label>Rank by <select value={metric} onChange={e=>{setState({loading:true});setPage(1);setMetric(e.target.value);}}>{(type==="researchers"?[['citations','Recorded citations'],['hIndex','Recorded h-index'],['publications','Recorded publications']]:[['publications','Collected publications'],['researchers','Collected researchers'],['citations','Known publication citations']]).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>{type==="researchers"&&<EntitySelector type="research-areas" value={area} label="Research area membership" onChange={value=>{setState({loading:true});setPage(1);setArea(value);}} />}</div>{state.loading?<p role="status">Loading ranking…</p>:state.error?<p role="alert">Ranking unavailable. <button type="button" onClick={()=>{setState({loading:true});setAttempt(x=>x+1);}}>Retry</button></p>:<><ol className="rc-ranking-list">{state.data.data.map(row=><li key={row.entity.id}><span className="rc-rank-number">{row.rank??'—'}</span> <Link className="inline-flex items-center gap-2 text-secondary" to={`/${type}/${row.entity.id}`}>{type === 'researchers' && <ScholarAvatar record={row.entity} size="sm" />}{row.entity.name}</Link><strong className="rc-rank-value">{row.value == null ? "Not available" : formatNumber(row.value)}</strong></li>)}</ol><div className="rc-pagination"><button type="button" disabled={page<=1} onClick={()=>{setState({loading:true});setPage(x=>x-1);}}>Previous</button> <span>Page {page}</span> <button type="button" disabled={page>=state.data.pagination.totalPages} onClick={()=>{setState({loading:true});setPage(x=>x+1);}}>Next</button></div></>}</section>;
+}

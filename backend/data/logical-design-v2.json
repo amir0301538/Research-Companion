@@ -1,0 +1,506 @@
+{
+  "source": "Research Companion-Logical Design V2.docx",
+  "tables": [
+    {
+      "name": "HEIS",
+      "columns": [
+        {
+          "name": "HEI_ID",
+          "type": "NUMBER",
+          "constraints": "PK; Identity; Not Null",
+          "description": "Unique university identifier."
+        },
+        {
+          "name": "HEI_NAME",
+          "type": "VARCHAR2(300)",
+          "constraints": "Not Null; Unique",
+          "description": "Official name of the university."
+        },
+        {
+          "name": "SHORT_NAME",
+          "type": "VARCHAR2(100)",
+          "constraints": "Nullable",
+          "description": "Short form or abbreviation, e.g., NUST."
+        },
+        {
+          "name": "CITY",
+          "type": "VARCHAR2(100)",
+          "constraints": "Nullable",
+          "description": "City of the institution."
+        },
+        {
+          "name": "LOCATION",
+          "type": "VARCHAR2(250)",
+          "constraints": "Nullable",
+          "description": "Campus location or detailed geographic location."
+        }
+      ]
+    },
+    {
+      "name": "SCHOLARS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK; Identity",
+          "description": "Unique scholar/account identifier."
+        },
+        {
+          "name": "SCHOLAR_NAME",
+          "type": "VARCHAR2(200)",
+          "constraints": "Not Null",
+          "description": "Scholar display name."
+        },
+        {
+          "name": "EMAIL",
+          "type": "VARCHAR2(255)",
+          "constraints": "Unique; Nullable",
+          "description": "Email for scholar/account, if available."
+        },
+        {
+          "name": "PASSWORD_HASH",
+          "type": "VARCHAR2(255)",
+          "constraints": "Nullable",
+          "description": "Password hash; NULL for scraped-only profiles."
+        },
+        {
+          "name": "HEI_ID",
+          "type": "NUMBER",
+          "constraints": "FK -> HEIS; Nullable",
+          "description": "Institution to which the scholar is affiliated."
+        },
+        {
+          "name": "SCHOLAR_PROFILE_URL",
+          "type": "VARCHAR2(500)",
+          "constraints": "Unique; Nullable",
+          "description": "Google Scholar profile URL."
+        },
+        {
+          "name": "H_INDEX",
+          "type": "NUMBER",
+          "constraints": "Nullable; >= 0",
+          "description": "Overall H-index."
+        },
+        {
+          "name": "PUBLICATION_COUNT",
+          "type": "NUMBER",
+          "constraints": "Nullable; >= 0",
+          "description": "Formerly TOTAL_PUBLICATIONS; total scholarly publications."
+        },
+        {
+          "name": "CITATION_COUNT",
+          "type": "NUMBER",
+          "constraints": "Nullable; >= 0",
+          "description": "Formerly TOTAL_CITATIONS; overall citations."
+        },
+        {
+          "name": "FIRST_PUBLICATION_YEAR",
+          "type": "NUMBER(4)",
+          "constraints": "Nullable",
+          "description": "Earliest known publication year for this scholar."
+        },
+        {
+          "name": "LATEST_PUBLICATION_YEAR",
+          "type": "NUMBER(4)",
+          "constraints": "Nullable",
+          "description": "Most recent known publication year for this scholar."
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR2(20)",
+          "constraints": "Virtual / Generated",
+          "description": "BEGINNER for 0-9; SENIOR for 10-49; EXPERT for 50+ publications; NULL if unknown."
+        }
+      ]
+    },
+    {
+      "name": "PUBLICATIONS",
+      "columns": [
+        {
+          "name": "PUBLICATION_ID",
+          "type": "NUMBER",
+          "constraints": "PK; Identity",
+          "description": "Unique publication identifier."
+        },
+        {
+          "name": "TITLE",
+          "type": "VARCHAR2(1000)",
+          "constraints": "Not Null",
+          "description": "Publication title."
+        },
+        {
+          "name": "PUBLICATION_YEAR",
+          "type": "NUMBER(4)",
+          "constraints": "Nullable",
+          "description": "Year of individual publication; basis for historical research trends."
+        },
+        {
+          "name": "CITATION_COUNT",
+          "type": "NUMBER",
+          "constraints": "Nullable; >= 0",
+          "description": "Paper citation count."
+        },
+        {
+          "name": "VENUE",
+          "type": "VARCHAR2(500)",
+          "constraints": "Nullable",
+          "description": "Journal, conference or publication venue."
+        },
+        {
+          "name": "IMPACT_FACTOR",
+          "type": "NUMBER(10,4)",
+          "constraints": "Nullable; >= 0",
+          "description": "Verified impact factor, when available."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "FK -> RESEARCH_AREAS; Nullable currently",
+          "description": "Eventually exactly one assigned research area per publication."
+        }
+      ]
+    },
+    {
+      "name": "SCHOLAR_PUBLICATIONS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Scholar author identifier."
+        },
+        {
+          "name": "PUBLICATION_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> PUBLICATIONS",
+          "description": "Publication identifier."
+        }
+      ]
+    },
+    {
+      "name": "ADMIN",
+      "columns": [
+        {
+          "name": "ADMIN_ID",
+          "type": "NUMBER",
+          "constraints": "PK; Identity",
+          "description": "Administrator ID."
+        },
+        {
+          "name": "ADMIN_NAME",
+          "type": "VARCHAR2(200)",
+          "constraints": "Not Null",
+          "description": "Administrator name."
+        },
+        {
+          "name": "EMAIL",
+          "type": "VARCHAR2(255)",
+          "constraints": "Not Null; Unique",
+          "description": "Admin login email."
+        },
+        {
+          "name": "PASSWORD_HASH",
+          "type": "VARCHAR2(255)",
+          "constraints": "Not Null",
+          "description": "Securely hashed password."
+        },
+        {
+          "name": "CREATED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "Not Null; Default current",
+          "description": "Admin account creation timestamp."
+        }
+      ]
+    },
+    {
+      "name": "RESEARCH_AREAS",
+      "columns": [
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK; Identity",
+          "description": "Unique research-area ID."
+        },
+        {
+          "name": "AREA_NAME",
+          "type": "VARCHAR2(300)",
+          "constraints": "Not Null; Unique",
+          "description": "Specific research area or subarea name."
+        },
+        {
+          "name": "AREA_CATEGORY",
+          "type": "VARCHAR2(200)",
+          "constraints": "Nullable",
+          "description": "Main parent category (e.g., Artificial Intelligence for Deep Learning)."
+        },
+        {
+          "name": "TOTAL_SCHOLARS",
+          "type": "NUMBER",
+          "constraints": "Derived/Refreshed; Nullable",
+          "description": "Distinct scholars mapped to this research area."
+        },
+        {
+          "name": "TOTAL_PUBLICATIONS",
+          "type": "NUMBER",
+          "constraints": "Derived/Refreshed; Nullable",
+          "description": "Count of publications actually classified into this area."
+        },
+        {
+          "name": "TOTAL_HEIS",
+          "type": "NUMBER",
+          "constraints": "Derived/Refreshed; Nullable",
+          "description": "Distinct HEIs with mapped scholars in this area."
+        }
+      ]
+    },
+    {
+      "name": "SCHOLAR_RESEARCH_AREAS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Related scholar."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Related research area."
+        },
+        {
+          "name": "AREA_NAME",
+          "type": "VARCHAR2(300)",
+          "constraints": "Derived copy; Nullable",
+          "description": "Must match RESEARCH_AREAS.AREA_NAME; keep synchronized."
+        }
+      ]
+    },
+    {
+      "name": "RESEARCH_TREND",
+      "columns": [
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Research area measured."
+        },
+        {
+          "name": "TREND_YEAR_MONTH",
+          "type": "VARCHAR2(7)",
+          "constraints": "PK; Not Null; YYYY or YYYY-MM",
+          "description": "Year (e.g., 2015), or year-month (e.g., 2015-06), in which this research area had the measured publication activity. Yearly trends group publications by PUBLICATION_YEAR."
+        },
+        {
+          "name": "PUBLICATION_COUNT",
+          "type": "NUMBER",
+          "constraints": "Nullable; >= 0",
+          "description": "Computed publication count for the defined analysis window."
+        },
+        {
+          "name": "GROWTH_RATE",
+          "type": "NUMBER(10,4)",
+          "constraints": "Nullable",
+          "description": "Calculated rate of change; analysis window must be documented."
+        },
+        {
+          "name": "LAST_CALCULATED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "Not Null; Default CURRENT_TIMESTAMP",
+          "description": "Date and time these trend statistics were last calculated or refreshed; not the historical publication year."
+        }
+      ]
+    },
+    {
+      "name": "AREA_HEIS_RANKING",
+      "columns": [
+        {
+          "name": "HEI_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> HEIS",
+          "description": "Ranked higher-education institution."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Research area in which the HEI is ranked."
+        },
+        {
+          "name": "RANK_YEAR_MONTH",
+          "type": "VARCHAR2(7)",
+          "constraints": "PK; Not Null; YYYY or YYYY-MM",
+          "description": "Reporting year or year-month for this research-area-specific HEI ranking; e.g., 2026 or 2026-11."
+        },
+        {
+          "name": "RANK_POSITION",
+          "type": "NUMBER",
+          "constraints": "Nullable; > 0",
+          "description": "Area-specific rank assigned by ranking algorithm."
+        },
+        {
+          "name": "INFLUENCE_SCORE",
+          "type": "NUMBER(10,4)",
+          "constraints": "Nullable; >= 0",
+          "description": "Area-specific institution influence score."
+        },
+        {
+          "name": "LAST_CALCULATED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "Not Null; Default CURRENT_TIMESTAMP",
+          "description": "Actual date and time this ranking was last recalculated or refreshed."
+        }
+      ]
+    },
+    {
+      "name": "RECOMMENDED_SCHOLARS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Recipient/current user of the recommendation."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Relevant research area."
+        },
+        {
+          "name": "RECOMMENDED_SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Scholar recommended to the recipient; replaces score field concept."
+        },
+        {
+          "name": "RECOMMENDED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "PK; Not Null; Default CURRENT_TIMESTAMP",
+          "description": "Exact date and time this recommended scholar was recommended to the user; year, month, day and time can be extracted from this single value."
+        }
+      ]
+    },
+    {
+      "name": "RECOMMENDED_PUBLICATIONS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "User/scholar receiving the recommendation."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Research area for the recommendation."
+        },
+        {
+          "name": "RECOMMENDED_PUBLICATION_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> PUBLICATIONS",
+          "description": "Recommended paper identifier (renamed from PUBLICATION_ID)."
+        },
+        {
+          "name": "RECOMMENDED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "PK; Not Null; Default CURRENT_TIMESTAMP",
+          "description": "Exact date and time this recommended publication was recommended to the user; year, month, day and time can be extracted from this single value."
+        }
+      ]
+    },
+    {
+      "name": "RECOMMENDED_HEIS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Scholar/user receiving the university recommendation."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Research area used in the recommendation."
+        },
+        {
+          "name": "HEI_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> HEIS",
+          "description": "Recommended university."
+        },
+        {
+          "name": "RECOMMENDED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "PK; Not Null; Default CURRENT_TIMESTAMP",
+          "description": "Exact date and time this recommended HEI was recommended to the user; year, month, day and time can be extracted from this single value."
+        }
+      ]
+    },
+    {
+      "name": "RESEARCH_INTERESTS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Scholar who selected the research interest."
+        },
+        {
+          "name": "RESEARCH_AREA_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> RESEARCH_AREAS",
+          "description": "Selected area of interest."
+        }
+      ]
+    },
+    {
+      "name": "FAVOURITE_SCHOLARS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Owner of favourite."
+        },
+        {
+          "name": "FAVOURITE_SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Scholar saved as a favourite."
+        },
+        {
+          "name": "FAVOURITED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "Not Null; Default current",
+          "description": "Date and time favourite was saved."
+        }
+      ]
+    },
+    {
+      "name": "FAVOURITE_PUBLICATIONS",
+      "columns": [
+        {
+          "name": "SCHOLAR_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> SCHOLARS",
+          "description": "Owner of the favourite."
+        },
+        {
+          "name": "PUBLICATION_ID",
+          "type": "NUMBER",
+          "constraints": "PK + FK -> PUBLICATIONS",
+          "description": "Publication saved as a favourite."
+        },
+        {
+          "name": "FAVOURITED_AT",
+          "type": "TIMESTAMP(6)",
+          "constraints": "Not Null; Default current",
+          "description": "Date and time favourite was saved."
+        }
+      ]
+    }
+  ]
+}

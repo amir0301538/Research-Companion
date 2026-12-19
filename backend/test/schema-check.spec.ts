@@ -1,0 +1,2 @@
+import { execFileSync } from 'child_process';
+it('schema comparison reports all missing design tables',()=>{const script="const x=require('./scripts/check-logical-schema.cjs');process.stdout.write(JSON.stringify(x.compare({columns:[],constraints:[],foreignKeys:[]})))";const result=JSON.parse(execFileSync(process.execPath,['-e',script],{encoding:'utf8'}));expect(result.checkedTables).toBe(15);expect(result.compatible).toBe(false);expect(result.issues).toHaveLength(15);});

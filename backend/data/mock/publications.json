@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pub-1042",
+    "title": "Academic Publication Record #1042: Autonomous Navigation and Kinematics Synthesis in Quadruped Robotic Systems",
+    "name": "Academic Publication Record #1042: Autonomous Navigation and Kinematics Synthesis in Quadruped Robotic Systems",
+    "year": 2023,
+    "citations": 14,
+    "venue": "IEEE Transactions on Robotics",
+    "researcherId": "umar-khan",
+    "researcherName": "Prof. Dr. Umar Shahbaz Khan",
+    "universityId": "hamdard",
+    "universityName": "Hamdard University",
+    "areaId": null,
+    "abstract": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "pub-0894",
+    "title": "Multi-Agent Optimization Schemes for Decentralized Energy Microgrids in Sub-Urban Deployments",
+    "name": "Multi-Agent Optimization Schemes for Decentralized Energy Microgrids in Sub-Urban Deployments",
+    "year": 2021,
+    "citations": null,
+    "venue": "Renewable & Sustainable Energy Reviews",
+    "researcherId": "umar-khan",
+    "researcherName": "Prof. Dr. Umar Shahbaz Khan",
+    "universityId": "hamdard",
+    "universityName": "Hamdard University",
+    "areaId": null,
+    "abstract": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "pub-0315",
+    "title": "Deep Architectural Patterns for Anomaly Detection in Low-Power IoT Edge Compute Devices",
+    "name": "Deep Architectural Patterns for Anomaly Detection in Low-Power IoT Edge Compute Devices",
+    "year": null,
+    "citations": 28,
+    "venue": null,
+    "researcherId": "takreem-haider",
+    "researcherName": "Takreem Haider",
+    "universityId": "nust",
+    "universityName": "National University of Sciences and Technology (NUST)",
+    "areaId": null,
+    "abstract": null,
+    "sourceUrl": null
+  },
+  {
+    "id": "pub-0118",
+    "title": "Secure Protocol Stacks for High-Throughput Vehicular Ad-Hoc Networks (VANETs) in Dense Metropolitan Areas",
+    "name": "Secure Protocol Stacks for High-Throughput Vehicular Ad-Hoc Networks (VANETs) in Dense Metropolitan Areas",
+    "year": 2022,
+    "citations": 5,
+    "venue": null,
+    "researcherId": "mansoor-khan",
+    "researcherName": "Dr Mansoor Ahmed Khan",
+    "universityId": "air",
+    "universityName": "Air University",
+    "areaId": null,
+    "abstract": null,
+    "sourceUrl": null
+  }
+]

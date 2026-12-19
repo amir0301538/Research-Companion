@@ -1,0 +1,49 @@
+/* Eight accessible digit slots, styled with the current Crystal theme. */
+.rc-reset-dialog:has(.rc-otp-field) { width:min(510px,calc(100vw - 28px)); }
+.rc-otp-field { position:relative; min-width:0; isolation:isolate; margin:4px 0 10px; }
+.rc-otp-cells { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:clamp(3px,1.15vw,7px); align-items:center; padding:3px 0; }
+.rc-otp-tile {
+  --otp-tile-error:#b83f4b;
+  --otp-tile-error-bg:color-mix(in srgb,var(--otp-tile-error) 17%,var(--rc-panel));
+  min-width:0; height:clamp(43px,9.8vw,58px); display:grid; place-items:center; position:relative;
+  border:1px solid var(--rc-edge); border-radius:10px; background:var(--rc-soft);
+  color:var(--rc-ink); box-shadow:0 3px 0 color-mix(in srgb,var(--rc-edge) 65%,transparent);
+  transform-origin:50% 95%; transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+  font-size:clamp(18px,4.8vw,26px); font-weight:750; font-variant-numeric:tabular-nums;
+  line-height:1; text-align:center;
+}
+.rc-otp-tile:nth-child(4) { margin-inline-end:4px; }
+.rc-otp-tile[data-filled="true"] { border-color:color-mix(in srgb,var(--rc-accent) 65%,var(--rc-edge)); background:color-mix(in srgb,var(--rc-accent) 9%,var(--rc-panel)); }
+.rc-otp-tile[data-active="true"] { border-color:var(--rc-accent-strong); box-shadow:0 0 0 2px var(--rc-accent),0 6px 16px color-mix(in srgb,var(--rc-accent) 22%,transparent); transform:translateY(-3px); }
+.rc-otp-digit { display:block; pointer-events:none; }
+.rc-otp-tile[data-filled="true"] .rc-otp-digit { animation:rc-otp-digit-in .2s cubic-bezier(.25,.8,.3,1.3) both; }
+.rc-otp-caret { position:absolute; height:43%; width:2px; background:var(--rc-accent-strong); border-radius:2px; animation:rc-otp-caret 1.1s steps(2,start) infinite; }
+@keyframes rc-otp-caret { 50% { opacity:0; } }
+@keyframes rc-otp-digit-in { from{opacity:0;transform:translateY(-9px) scale(.8)} to{opacity:1;transform:translateY(0) scale(1)} }
+/* One native input for typing, arrows, paste, autofill and screen readers. */
+html body .rc-auth .rc-reset-dialog .rc-otp-native { position:absolute; inset:0; width:100%; height:100%; min-height:0; opacity:0; z-index:2; cursor:text; padding:0; margin:0; }
+.rc-otp-field[data-disabled="true"] { opacity:.8; }
+.rc-otp-field[data-falling="true"] { pointer-events:none; }
+.rc-otp-field[data-falling="true"] .rc-otp-tile {
+  animation:rc-otp-domino .67s cubic-bezier(.2,.65,.32,1) var(--otp-delay) both;
+  z-index:calc(10 - var(--otp-index));
+}
+.rc-otp-field[data-falling="true"] .rc-otp-digit {
+  animation:rc-otp-digit-fall .65s ease-in var(--otp-delay) both;
+  color:var(--otp-tile-error);
+}
+@keyframes rc-otp-domino {
+  0% { transform:rotate(0deg) translate(0,0); border-color:var(--otp-tile-error); background:var(--otp-tile-error-bg); box-shadow:0 0 13px #b83f4b50; }
+  32% { transform:rotate(32deg) translate(3px,1px); }
+  63% { transform:rotate(42deg) translate(5px,4px); }
+  100% { transform:rotate(0deg) translate(0,0); border-color:var(--otp-tile-error); background:var(--otp-tile-error-bg); box-shadow:none; }
+}
+@keyframes rc-otp-digit-fall {
+  0%,20% { transform:translate(0,0) rotate(0deg); opacity:1; }
+  45% { transform:translate(2px,-10px) rotate(15deg); opacity:1; }
+  100% { transform:translate(14px,46px) rotate(80deg); opacity:0; }
+}
+.rc-reset-icon[data-reset-complete="true"] { color:#18784e; background:color-mix(in srgb,#31c87b 18%,var(--rc-panel)); animation:rc-otp-success .6s cubic-bezier(.15,.8,.3,1.2) both; }
+@keyframes rc-otp-success {0%{transform:scale(.5);opacity:0}70%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
+@media(max-width:420px){ .rc-reset-dialog:has(.rc-otp-field){padding:22px 18px;} .rc-otp-tile{border-radius:7px;} .rc-otp-tile:nth-child(4){margin-inline-end:0;} }
+@media(prefers-reduced-motion:reduce) { .rc-otp-tile,.rc-otp-digit,.rc-otp-caret,.rc-reset-icon[data-reset-complete="true"]{animation:none!important;transition:none!important;} .rc-otp-field[data-falling="true"] .rc-otp-tile{border-color:var(--otp-tile-error);background:var(--otp-tile-error-bg);} }

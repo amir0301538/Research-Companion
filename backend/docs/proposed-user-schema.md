@@ -1,0 +1,3 @@
+# User persistence requirements — proposal only
+
+No live user schema or write permission is verified. Before designing or applying DDL, obtain the actual account, identity, role, preference and saved-item structures and requirements from the collaborator. A reviewed design may need stable user identifiers, normalized unique email, bcrypt-compatible password hash storage, account status, authorized role assignment and ownership constraints. Type choices, tables, foreign keys, uniqueness, migration and retention policies must be approved against the actual Oracle schema. This document is a requirements proposal, not executable SQL; no schema changes were applied.

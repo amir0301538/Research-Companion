@@ -1,0 +1,30 @@
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+dist/
+build/
+
+# Not part of the RC Website push
+nlp/
+scholar_scraper/
+
+# Large model artifacts
+models/
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.gguf
+*.h5

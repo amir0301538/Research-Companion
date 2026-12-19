@@ -1,0 +1,10 @@
+.rc-google-auth{margin:20px 0 0;display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;}
+.rc-google-or{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:550;color:var(--rc-muted);}
+.rc-google-or span{height:1px;background:var(--rc-edge);flex:1;}
+.rc-google-button-wrap{position:relative;display:grid;place-items:center;min-height:42px;width:100%;overflow:hidden;}
+.rc-google-button-host{width:100%;display:flex;justify-content:center;align-items:center;min-width:0;}
+.rc-google-button-wrap[data-blocked="true"]{opacity:.55;pointer-events:none;}
+.rc-google-placeholder{display:flex;justify-content:center;align-items:center;min-height:42px;width:min(400px,100%);font-size:14px;font-weight:600;border:1px solid var(--rc-edge);border-radius:7px;color:var(--rc-ink);background:var(--rc-panel);}
+.rc-google-placeholder:disabled{opacity:.7;cursor:not-allowed;}
+.rc-google-note,.rc-google-error{margin:0!important;font-size:12px;color:var(--rc-muted)!important;line-height:1.5;text-align:center;}
+.rc-google-error{color:var(--error,#b83f4b)!important;}

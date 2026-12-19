@@ -1,0 +1,150 @@
+[
+  {
+    "slug": "fast-nuces",
+    "aliases": [
+      "fast national",
+      "national university of computer",
+      "fast nuces"
+    ],
+    "year": "2000",
+    "founder": "Foundation for Advancement of Science and Technology (FAST)",
+    "description": "A multi-campus university specializing in computing, engineering and management. Its university charter dates to July 2000."
+  },
+  {
+    "slug": "nust",
+    "aliases": [
+      "national university of sciences",
+      "nust"
+    ],
+    "year": "1991",
+    "founder": "Government of Pakistan",
+    "description": "Established to advance science and technology education and applied research, NUST has its main campus in Islamabad."
+  },
+  {
+    "slug": "air-university",
+    "aliases": [
+      "air university"
+    ],
+    "year": "2002",
+    "founder": "Pakistan Air Force",
+    "description": "A federally chartered public university offering education and research in engineering, computing, aviation and other disciplines."
+  },
+  {
+    "slug": "cust",
+    "aliases": [
+      "capital university",
+      "cust"
+    ],
+    "year": "2015",
+    "founder": "Established under an Act of Parliament",
+    "description": "Its predecessor began in 1998 as the Islamabad campus of Mohammad Ali Jinnah University. CUST became a separate university in 2015."
+  },
+  {
+    "slug": "riphah",
+    "aliases": [
+      "riphah"
+    ],
+    "year": "2002",
+    "founder": "Islamic International Medical College Trust",
+    "description": "A private university with roots in medical education, now offering programs across healthcare, applied sciences and other disciplines."
+  },
+  {
+    "slug": "szabist",
+    "aliases": [
+      "szabist",
+      "shaheed zulfikar ali bhutto institute"
+    ],
+    "year": "1995",
+    "founder": "Mohtarma Benazir Bhutto (founding chancellor)",
+    "description": "An institution named in memory of Zulfikar Ali Bhutto, offering higher education in science, technology, business and social sciences."
+  },
+  {
+    "slug": "hamdard",
+    "aliases": [
+      "hamdard"
+    ],
+    "year": "1991",
+    "founder": "Hakim Mohammed Said",
+    "description": "Established to promote education and scholarship, Hamdard University has its main campus in Karachi and an academic campus in Islamabad."
+  },
+  {
+    "slug": "comsats",
+    "aliases": [
+      "comsats"
+    ],
+    "year": "1998 (university status in 2018)",
+    "founder": "COMSATS intergovernmental organization",
+    "description": "Originally established as COMSATS Institute of Information Technology, it developed into a multi-campus university with a strong science and technology focus."
+  },
+  {
+    "slug": "uet-lahore",
+    "aliases": [
+      "university of engineering and technology",
+      "university of engineering & technology",
+      "uet lahore"
+    ],
+    "year": "1921 (university status in 1961)",
+    "founder": "Established as a technical college in Lahore",
+    "description": "The institution grew from a technical college into a major engineering university, with a long history of technical education and research."
+  },
+  {
+    "slug": "punjab-university",
+    "aliases": [
+      "university of the punjab",
+      "punjab university"
+    ],
+    "year": "1882",
+    "founder": "Established under the Punjab University Act",
+    "description": "One of Pakistan’s oldest universities, the University of the Punjab began in Lahore and offers education across a broad range of disciplines."
+  },
+  {
+    "slug": "lums",
+    "aliases": [
+      "lahore university of management",
+      "lums"
+    ],
+    "year": "1985",
+    "founder": "National Management Foundation; led by Syed Babar Ali",
+    "description": "A private university in Lahore that grew from management education into science, engineering, law, humanities and social sciences."
+  },
+  {
+    "slug": "quaid-i-azam",
+    "aliases": [
+      "quaid-i-azam",
+      "quaid e azam",
+      "quaid-i-azam",
+      "quaid azam"
+    ],
+    "year": "1967",
+    "founder": "Established under an Act of the National Assembly",
+    "description": "Originally known as Islamabad University, it began with postgraduate teaching and research and later expanded its academic programs."
+  },
+  {
+    "slug": "bahria",
+    "aliases": [
+      "bahria"
+    ],
+    "year": "2000",
+    "founder": "Pakistan Navy",
+    "description": "A federally chartered public university with campuses in several Pakistani cities and programs in computing, engineering, management and health sciences."
+  },
+  {
+    "slug": "giki",
+    "aliases": [
+      "ghulam ishaq khan",
+      "giki"
+    ],
+    "year": "1993 (inauguration)",
+    "founder": "Ghulam Ishaq Khan; Society for the Promotion of Engineering Sciences and Technology in Pakistan",
+    "description": "Located in Topi, Swabi, the institute was created to advance engineering, science and technology education."
+  },
+  {
+    "slug": "university-of-lahore",
+    "aliases": [
+      "university of lahore"
+    ],
+    "year": "1999",
+    "founder": "Muhammad Abdul Raoof",
+    "description": "A private university in Lahore offering multidisciplinary education and research, including health sciences, engineering and management."
+  }
+]

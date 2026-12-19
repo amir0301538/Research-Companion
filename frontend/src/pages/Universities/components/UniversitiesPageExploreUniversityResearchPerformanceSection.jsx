@@ -1,0 +1,5 @@
+import { Link } from 'react-router-dom';
+import Icon from '../../../components/common/Icon';
+export default function ExploreUniversityResearchPerformanceSection(){
+ return <section className="rounded-xl bg-white p-6 sm:p-8 shadow-sm"><h2 className="text-2xl font-semibold text-primary">Explore University Research Performance</h2><p className="text-slate-500 mt-2 mb-6">Compare the indexed academic output of universities and explore their declared research-area associations.</p><div className="grid sm:grid-cols-2 gap-4">{[['/rankings/universities','leaderboard','University rankings','Compare available publication, citation and scholar counts.'],['/analytics','query_stats','Research analytics','Explore recorded academic activity and publication years.']].map(([to,icon,label,text])=><Link key={to} to={to} className="rounded-xl bg-slate-50 p-5 hover:bg-blue-50 transition-colors"><Icon name={icon} className="text-secondary text-3xl"/><h3 className="font-semibold text-primary mt-3">{label}</h3><p className="text-sm text-slate-500 mt-2">{text}</p></Link>)}</div></section>;
+}

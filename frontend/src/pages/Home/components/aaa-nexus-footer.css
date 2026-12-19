@@ -1,0 +1,62 @@
+/* Scoped company credit: uses the shared footer palette in all six themes. */
+.rc-footer .rc-footer-bottom { align-items: center; }
+.rc-footer .rc-footer-bottom .rc-nexus-credit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  flex-wrap: wrap; max-width: 100%; padding: 8px 14px;
+  border: 1px solid rgba(255,255,255,.27); border-radius: 999px;
+  background: rgba(255,255,255,.075); color: #fff !important;
+  text-decoration: none; line-height: 1.4;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.rc-footer .rc-nexus-credit .rc-nexus-caption { color: #fff !important; font-size: 11px; font-weight: 500; }
+.rc-footer .rc-nexus-credit .rc-nexus-name { color: #fff !important; font-size: 14px; font-weight: 750; letter-spacing: .015em; }
+.rc-footer .rc-nexus-credit .rc-nexus-name span { font-weight: 550; }
+.rc-footer .rc-nexus-credit svg { flex: none; color: #fff; transition: transform .2s ease; }
+.rc-footer a.rc-nexus-credit:hover { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.55); text-decoration: none; transform: translateY(-2px); }
+.rc-footer a.rc-nexus-credit:hover svg { transform: translate(2px,-2px); }
+.rc-footer a.rc-nexus-credit:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media(max-width: 640px) { .rc-footer .rc-footer-bottom { justify-content: center; text-align: center; } .rc-footer .rc-footer-bottom .rc-nexus-credit { order: 1; } }
+@media(prefers-reduced-motion: reduce) { .rc-footer .rc-nexus-credit, .rc-footer .rc-nexus-credit svg { transition: none; transform: none !important; } }
+
+/* Use the supplied logo's transparent alpha artwork on the theme footer.
+   Only the footer is affected; header and login logo keep their current design. */
+html body .rc-footer .rc-footer-brand-transparent {
+  position: relative;
+  display: block;
+  width: min(100%, 250px);
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body .rc-footer .rc-footer-brand-transparent > img.rc-original-logo {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: brightness(0) invert(1) !important;
+}
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  html body .rc-footer .rc-footer-brand-transparent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--rc-glow, #fff) 85%, #fff);
+    -webkit-mask: var(--rc-footer-logo-image) center / contain no-repeat;
+    mask: var(--rc-footer-logo-image) center / contain no-repeat;
+    mask-mode: alpha;
+    pointer-events: none;
+  }
+  html body .rc-footer .rc-footer-brand-transparent > img.rc-original-logo { opacity: 0; }
+}
+/* Midnight already has a readable pale-blue transparent logo; preserve it. */
+html[data-crystal="midnight"] body .rc-footer .rc-footer-brand-transparent::before { display: none; }
+html[data-crystal="midnight"] body .rc-footer .rc-footer-brand-transparent > img.rc-original-logo {
+  opacity: 1;
+  filter: none !important;
+}

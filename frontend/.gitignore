@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.log
+coverage/
+.vite/
+.vscode/
+.idea/
+__pycache__/
+test-results/
+playwright-report/

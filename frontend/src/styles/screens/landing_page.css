@@ -1,0 +1,7 @@
+.screen-landing_page {
+  @media (min-width: 1280px) and (max-width: 1350px) {
+    .landing-portal {
+      display: none !important;
+    }
+  }
+}

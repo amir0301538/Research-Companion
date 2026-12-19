@@ -1,0 +1,5 @@
+# Frontend integration status
+
+The recommendation screen now requests paged research-area choices and provisional recommendations from the gateway, shows evidence and navigates to academic details. Login and registration call the development user APIs, hold the access token only in memory, and the admin layout asks the backend for authorization. On reload the session is lost. The profile/settings screen still uses frontend demonstration actions and is not connected to persistent user APIs. The admin role cannot currently be provisioned. Full protected-route, session-expiry and browser-journey coverage is incomplete.
+
+Phase 2.1's global catalog provider and 100-record ceiling remain. Many detail screens and charts still contain hardcoded design-derived metrics and unverifiable pipeline claims. The prior candidate list `phase-2.1-static-review-candidates.txt` remains a starting point, not a completed audit. No redesign was requested; the recommendation widget replaces unavailable prototype recommendation panels. Authentication and recommendation UI behavior has not been verified in a browser during this phase.

@@ -1,0 +1,6 @@
+/* Keep the profile cover directly below the shared navbar. */
+html body .rc-guest-content main.profile-page.profile-page-compact {
+  padding-top: 10px !important;
+}
+.profile-page.profile-page-compact > .profile-hero { margin-top: 0; }
+.profile-page.profile-page-compact .profile-compact-success { margin: 12px 0 0; }

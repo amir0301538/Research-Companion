@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      try { const saved=localStorage.getItem('rc-crystal-theme'); document.documentElement.dataset.crystal = ['glacier','solar','aurora','midnight','amethyst','emerald'].includes(saved) ? saved : 'glacier'; }
+      catch { document.documentElement.dataset.crystal = 'glacier'; }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14213d" />
+    <meta name="description" content="Research Companion — academic discovery, researcher profiles, publications and research interests. Frontend demonstration." />
+    <title>Research Companion</title>
+    <link rel="icon" href="/landing/crystal-icon.svg" type="image/svg+xml" />
+    <script>document.querySelector('link[rel="icon"]').href='/landing/crystal-icon'+(document.documentElement.dataset.crystal==='glacier'?'':'-'+document.documentElement.dataset.crystal)+'.svg';</script>
+  </head>
+  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+</html>

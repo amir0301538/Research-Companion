@@ -403,3 +403,5 @@
   .rc-landing .rc-carousel,
   .rc-landing .rc-headlines { --rc-left-inset: 14px; --rc-right-inset: 40px; --rc-share-size: 26px; }
 }
+
+.rc-live-metric-label{margin-left:auto;text-align:right;white-space:nowrap;font-size:11px}.rc-live-row-top strong{white-space:nowrap;text-align:right;margin-left:auto}.rc-live-name{min-width:0;overflow-wrap:anywhere}

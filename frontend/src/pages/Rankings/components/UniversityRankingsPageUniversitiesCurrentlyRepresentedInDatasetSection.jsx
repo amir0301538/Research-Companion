@@ -31,10 +31,10 @@ export default function UniversitiesCurrentlyRepresentedInDatasetSection() {
             type="button"
             className="px-3.5 py-2 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container transition-colors shadow-sm"
             onClick={() =>
-              page.act("demo", { label: "View Universities Directory" })
+              page.act("demo", { label: "View HEIs Directory" })
             }
           >
-            {" View Universities Directory "}
+            {" View HEIs Directory "}
           </button>
         </div>
       </div>

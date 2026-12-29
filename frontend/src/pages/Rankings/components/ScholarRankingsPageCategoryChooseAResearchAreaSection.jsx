@@ -88,7 +88,7 @@ export default function CategoryChooseAResearchAreaSection() {
               aria-label="University"
               name="university"
             >
-              <option value="">{"All Universities"}</option>
+              <option value="">{"All HEIs"}</option>
               <option value="hamdard">{"Hamdard University"}</option>
               <option value="riphah">
                 {"Riphah International University"}

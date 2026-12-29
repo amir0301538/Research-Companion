@@ -4,7 +4,7 @@ import { usePage } from "../../hooks/PageContext";
 import ResearchAreaIcon from "../../components/common/ResearchAreaIcon";
 import AcademicMetrics from "../../components/common/AcademicMetrics";
 import RelatedRecords from "../../components/cards/RelatedRecords";
-import RecordedAreaSeries from "../../components/ui/RecordedAreaSeries";
+import LiveAreaActivity from "../../components/ui/LiveAreaActivity";
 export default function ResearchAreaDetailsPage() {
   const page = usePage(),
     entity = page.entity,
@@ -77,7 +77,7 @@ export default function ResearchAreaDetailsPage() {
       />
       <p className="text-sm text-slate-500 mb-6">
         Scholar interests and publication classifications are separate
-        relationships. Stored growth rates are shown only when an existing trend record is available.
+        relationships. Research trends are calculated from classified publications within the selected date range.
       </p>
       <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7">
         <nav
@@ -88,7 +88,7 @@ export default function ResearchAreaDetailsPage() {
             ["overview", "Overview"],
             ["scholars", "Scholars"],
             ["publications", "Publications"],
-            ["universities", "Universities"],
+            ["universities", "HEIs"],
             ["trends", "Research Trends"],
           ].map(([id, label]) => (
             <button
@@ -103,7 +103,7 @@ export default function ResearchAreaDetailsPage() {
           ))}
         </nav>
         {tab === "trends" ? (
-          <RecordedAreaSeries initialResearchAreaId={entity.id} />
+          <LiveAreaActivity initialResearchAreaId={entity.id} />
         ) : tab === "overview" ? (
           <>
             <h2 className="text-xl font-semibold mb-4 text-primary">

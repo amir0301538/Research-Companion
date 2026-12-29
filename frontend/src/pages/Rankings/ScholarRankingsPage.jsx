@@ -21,7 +21,7 @@ export default function ScholarRankingsPage() {
             </h1>
             <p className="font-body-lg text-body-lg text-on-surface-variant mt-1">
               {
-                " Browse researchers by recorded citations, h-index, or publication count. Filter by recorded area membership. "
+                " Browse overall metrics or choose a research area to rank scholars by citations and publications of classified papers. "
               }
             </p>
           </div>

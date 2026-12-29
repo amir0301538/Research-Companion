@@ -164,7 +164,7 @@ export default function CoreProcessingModulesCalculationPipelinesSection() {
               </span>
             </div>
             <h4 className="font-title-md text-title-md text-primary leading-snug">
-              {"Influential Universities"}
+              {"Influential HEIs"}
             </h4>
             <span className="font-label-sm text-[11px] font-mono text-secondary mt-0.5 block">
               {"HEIS_RANKING"}

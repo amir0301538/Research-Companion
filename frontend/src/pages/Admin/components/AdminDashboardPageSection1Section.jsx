@@ -90,7 +90,7 @@ export default function Section1Section() {
         <div>
           <div className="flex items-center justify-between mb-space-sm">
             <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-              {"Universities"}
+              {"HEIs"}
             </span>
             <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
               <Icon

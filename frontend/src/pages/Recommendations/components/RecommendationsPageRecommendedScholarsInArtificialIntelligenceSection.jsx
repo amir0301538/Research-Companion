@@ -115,8 +115,8 @@ export default function RecommendedScholarsInArtificialIntelligenceSection() {
               </option>
             </select>
             <div className="flex items-center bg-surface-container-low rounded-lg p-0.5 opacity-60">
-              <button
-                className="p-1 rounded bg-surface-container-lowest text-primary shadow-xs"
+              <button aria-pressed={page.view === "grid"}
+                className="rc-view-mode p-1 rounded bg-surface-container-lowest text-primary shadow-xs"
                 type="button"
                 onClick={() => page.setView("grid")}
                 aria-label="grid view"
@@ -126,8 +126,8 @@ export default function RecommendedScholarsInArtificialIntelligenceSection() {
                   className="material-symbols-outlined text-[18px]"
                 />
               </button>
-              <button
-                className="p-1 rounded text-outline"
+              <button aria-pressed={page.view === "list"}
+                className="rc-view-mode p-1 rounded text-outline"
                 type="button"
                 onClick={() => page.setView("list")}
                 aria-label="view list"
@@ -423,10 +423,10 @@ export default function RecommendedScholarsInArtificialIntelligenceSection() {
               type="button"
               className="px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-title-md text-title-md shadow-sm transition-all"
               onClick={() =>
-                page.act("demo", { label: "View All Universities" })
+                page.act("demo", { label: "View All HEIs" })
               }
             >
-              {" View All Universities "}
+              {" View All HEIs "}
             </button>
           </div>
         </div>

@@ -1,0 +1,68 @@
+RESEARCH COMPANION — GOOGLE SIGN-IN AND SIGN-UP
+
+1. Back up the existing project. Stop backend/frontend. Extract this ZIP into
+   the project root and merge the frontend/backend folders. This is an incremental
+   update for the previous password reset/OTP version. Do not overwrite your
+   existing .env files, SMTP credentials, Oracle configuration, or data.
+
+2. In Oracle SQL Developer, use the same schema as your backend. Run each
+   statement in backend/sql/google-sign-in.sql once (F5 or individually).
+   This adds GOOGLE_AUTH_SUB (NOT GOOGLE_SCHOLAR_ID) and two unique indexes.
+   No data is deleted. If an index cannot be created due to duplicate existing
+   account emails, stop and review this before enabling Google sign-in.
+   Do not delete duplicate scholar records automatically. Do not rerun
+   statements that already succeeded.
+   Existing Oracle writes must remain authorized/enabled as for registration.
+
+3. In a backend terminal:
+      npm install google-auth-library
+
+4. In Google Cloud Console create/select a project for Research Companion.
+   https://console.cloud.google.com/auth/clients
+   Configure the Google Auth Platform branding/consent screen and audience
+   (External if intended for public Google accounts; add test users if required).
+   Create an OAuth client of type Web application.
+   Authorized JavaScript origins:
+      http://localhost:5173
+      http://127.0.0.1:5173 (add if Google Console accepts it)
+   Use http://localhost:5173 in the browser for local testing if the IP origin
+   is not accepted. The app's default CORS allows both.
+   No redirect URI is used by this popup-based flow.
+   Copy the OAuth Client ID (ending .apps.googleusercontent.com).
+   Never put the OAuth client secret into frontend code. No client secret is
+   required by this implementation.
+
+5. Add the SAME client ID in the two existing environment configurations:
+      backend/.env:
+        GOOGLE_CLIENT_ID=your-real-client-id.apps.googleusercontent.com
+      frontend/.env (create if absent; or existing .env.local):
+        VITE_GOOGLE_CLIENT_ID=your-real-client-id.apps.googleusercontent.com
+   Replace the placeholder with the exact value Google issued. Keep all
+   existing variables, especially your SMTP configuration.
+
+6. Restart backend: npm run start:dev
+   Restart frontend: npm run dev
+   Open http://localhost:5173/login
+   The official Google button loads after setup; click it and select your account.
+   A new account proceeds to onboarding. Returning linked users sign in to
+   their original account. For an existing password-based account with the same
+   email, first enter its current Research Companion password when asked, then
+   click Google again. This links the verified stable Google subject only after
+   proof of the existing account. Google sign-up supports Gmail and verified
+   Google Workspace identities. Admin sign-in is unchanged.
+
+Security: server verifies Google's cryptographic ID token, audience, issuer,
+expiry and verified email, and consumes the one-use login nonce. Google subject
+is persisted separately from Google Scholar identity. Existing passwords remain
+unchanged when linking; new Google accounts receive an unguessable internal
+password hash and can set a local password via the existing email recovery flow.
+In production configure HTTPS and the actual site origin; keep environments
+and database credentials private. Nonces are kept in the single user-service
+process; multiple instances require a shared challenge store.
+
+Local checks: JSX/TS syntax checks and mocked verifier/service flow passed for
+new signup, repeat login, existing account linking, nonce replay rejection,
+wrong password, wrong subject, unverified email and invalid signature rejection.
+Real Google sign-in, full build, and Oracle migration have not been tested here
+because the configured Google project, running Oracle database and dependencies
+are on your computer.

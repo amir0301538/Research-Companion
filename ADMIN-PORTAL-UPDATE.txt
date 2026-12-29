@@ -1,0 +1,15 @@
+RESEARCH COMPANION — ADMIN PORTAL REDESIGN
+Apply to the RC Website root (the folder containing frontend, backend and scraper).
+1. Stop the running frontend.
+2. Back up the nine frontend files listed in this archive.
+3. Extract this archive directly into RC Website and replace existing frontend files.
+4. Start the existing backend and frontend as usual. Sign in as admin, then open /admin.
+5. Select Refresh to reload the database-backed dashboard.
+No database migration, dependency change or environment variable change is required.
+The existing authenticated admin API and restricted scraper operations are preserved.
+Oracle writes must be enabled in the existing backend configuration to use database load/delete.
+Local CSV preview validates files in the browser; it does not import uploaded files into Oracle.
+Publication source search is a search fallback, not a verified original publication link.
+This patch was checked for JSX/CSS syntax and local imports against the existing API contract.
+The packaged Windows node_modules prevented a Linux Vite production build; live Oracle/browser
+verification must be completed on the user's running installation.

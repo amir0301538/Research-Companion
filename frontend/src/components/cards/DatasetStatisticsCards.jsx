@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import {Link} from "react-router-dom";
 import Icon from "../common/Icon";
 import "./dataset-statistics-cards.css";
 
 const statistics = [
-  { key: "universities", icon: "account_balance", label: "Universities", description: "Institutions actively benchmarked across core engineering and computing departments." },
+  { key: "universities", icon: "account_balance", label: "HEIs", description: "Institutions actively benchmarked across core engineering and computing departments." },
   { key: "researchers", icon: "group", label: "Scholar Profiles", description: "Comprehensive faculty citations, co-author webs, and persistent topic records." },
   { key: "publications", icon: "article", label: "Publications", description: "Peer-reviewed manuscripts, book chapters, and indexed conference contributions." },
   { key: "researchAreas", icon: "hub", label: "Research Areas", description: "Structured taxonomies from Robotics, Artificial Intelligence to Biomedical Systems." },
@@ -66,17 +67,17 @@ function RollingStatistic({ value, index }) {
   );
 }
 
-export default function DatasetStatisticsCards({ data }) {
+export default function DatasetStatisticsCards({ data, items = statistics, compact = false, ariaLabel = "Research dataset statistics" }) {
   return (
-    <div className="rc-dataset-stat-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter" aria-label="Research dataset statistics">
-      {statistics.map(({ key, icon, label, description }, index) => (
+    <div className={`rc-dataset-stat-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter ${compact?"rc-dataset-stat-compact":""}`} aria-label={ariaLabel} data-stat-count={items.length}>
+      {items.map(({ key, icon, label, description, href, action }, index) => (
         <article key={key} className="rc-dataset-stat-card bg-surface-container-lowest rounded-2xl shadow-sm flex flex-col items-center text-center">
           <div className="rc-dataset-stat-icon">
             <Icon name={icon} />
           </div>
           <RollingStatistic value={data?.[key]} index={index} />
           <h3 className="rc-dataset-stat-label">{label}</h3>
-          <p className="rc-dataset-stat-description">{description}</p>
+          {description && <p className="rc-dataset-stat-description">{description}</p>}{href && <Link className="rc-button secondary mt-3" to={href}>{action??label} <Icon name="arrow_forward"/></Link>}
         </article>
       ))}
     </div>

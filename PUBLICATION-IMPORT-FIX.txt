@@ -1,0 +1,20 @@
+RESEARCH COMPANION — Publication Import Fix V8
+
+1. Stop the backend (including its managed scraper worker).
+2. Back up scraper/oracle_schema.py and the existing Oracle database.
+3. Extract this ZIP into the RC Website root, replacing scraper/oracle_schema.py.
+4. Keep the original scraper/output CSV files. Restart the backend normally.
+5. In the admin panel, open Data Scraper or Dataset Import and select Load to Database.
+6. Inspect the import activity/report, then reload Muhammad Shahzad's profile.
+
+No frontend, database schema or credentials changes. No row deletion or forced count.
+The importer inserts distinct nonempty venues within a single title/year source group
+when the venue is unambiguous, and reuses exact existing title/year/venue matches.
+Ambiguous matches still go to review. It retains the current schema, so it cannot
+guarantee persistent source-ID identity for indistinguishable bibliographic records.
+
+Tests: all 10 scraper tests passed. Using the 184 publication entries from the
+provided extraction report against a transactional SQL test double, recovery imported
+2 publications and 2 scholar links (182 to 184), with zero review items. Re-import
+added zero records. No access to the user's live Oracle database; actual results
+depend on its current data, database constraints, and the retained admin CSV exports.

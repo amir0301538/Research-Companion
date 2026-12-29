@@ -2,7 +2,7 @@
 
 Rules preserved:
 - title only (venue ignored)
-- candidate areas come only from the publication's linked scholar(s)
+- candidate areas come from original scholar areas plus model-suggested areas
 - exactly one area per publication, or Unclassified
 """
 
@@ -28,6 +28,13 @@ def numeric_id(value: str) -> int:
     return int(value)
 
 
+def add_area(bucket: list[dict[str, str]], seen: set[str], area_id: str | None, name: str | None) -> None:
+    if not area_id or not name or area_id in seen:
+        return
+    seen.add(area_id)
+    bucket.append({"id": area_id, "name": name})
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("Usage: classify_live_publications.py <input.json> <output.json>", file=sys.stderr)
@@ -40,9 +47,13 @@ def main() -> int:
     kept_areas = list(bags.keys())
 
     areas_by_scholar: dict[str, list[dict[str, str]]] = defaultdict(list)
+    seen_by_scholar: dict[str, set[str]] = defaultdict(set)
     for row in payload["scholarAreas"]:
-        areas_by_scholar[row["SCHOLAR_ID"]].append(
-            {"id": row["RESEARCH_AREA_ID"], "name": row["AREA_NAME"]}
+        add_area(
+            areas_by_scholar[row["SCHOLAR_ID"]],
+            seen_by_scholar[row["SCHOLAR_ID"]],
+            row["RESEARCH_AREA_ID"],
+            row["AREA_NAME"],
         )
 
     scholars_by_publication: dict[str, list[str]] = defaultdict(list)
@@ -53,20 +64,20 @@ def main() -> int:
     classified = 0
     unclassified = 0
     mapping_misses = 0
+    changed = 0
     reasons: dict[str, int] = defaultdict(int)
 
     for publication in payload["publications"]:
         pub_id = publication["PUBLICATION_ID"]
         title = publication.get("TITLE") or ""
+        previous_id = publication.get("RESEARCH_AREA_ID")
         scholar_ids = scholars_by_publication.get(pub_id, [])
 
         scholar_area_rows = []
         seen_area_ids = set()
         for scholar_id in scholar_ids:
             for area in areas_by_scholar.get(scholar_id, []):
-                if area["id"] not in seen_area_ids:
-                    seen_area_ids.add(area["id"])
-                    scholar_area_rows.append(area)
+                add_area(scholar_area_rows, seen_area_ids, area["id"], area["name"])
 
         raw_names = [row["name"] for row in scholar_area_rows]
         normalized = normalize_scholar_areas(" | ".join(raw_names))
@@ -99,10 +110,14 @@ def main() -> int:
         else:
             unclassified += 1
 
+        if (assigned_id or None) != (previous_id or None):
+            changed += 1
+
         assignments.append(
             {
                 "publicationId": pub_id,
                 "title": title,
+                "previousResearchAreaId": previous_id,
                 "classifiedArea": result["area"],
                 "researchAreaId": assigned_id,
                 "researchAreaName": assigned_name,
@@ -116,6 +131,7 @@ def main() -> int:
         "total": len(assignments),
         "classified": classified,
         "unclassified": unclassified,
+        "changed": changed,
         "mappingMisses": mapping_misses,
         "reasons": dict(reasons),
         "assignments": assignments,
@@ -127,6 +143,7 @@ def main() -> int:
                 "total": output["total"],
                 "classified": classified,
                 "unclassified": unclassified,
+                "changed": changed,
                 "mappingMisses": mapping_misses,
                 "reasons": dict(reasons),
             }

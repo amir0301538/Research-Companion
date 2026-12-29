@@ -96,7 +96,7 @@ export const screenManifest = [
   {
     source: "research_companion_universities_directory/code.html",
     name: "universities_directory",
-    feature: "Universities",
+    feature: "HEIs",
     component: "UniversitiesPage",
     route: "/universities",
     layout: "Dashboard",
@@ -105,7 +105,7 @@ export const screenManifest = [
   {
     source: "research_companion_university_profile_details/code.html",
     name: "university_profile_details",
-    feature: "Universities",
+    feature: "HEIs",
     component: "UniversityDetailsPage",
     route: "/universities/:universityId",
     layout: "Dashboard",

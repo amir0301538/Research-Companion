@@ -102,7 +102,7 @@ export default function Section3Section() {
               aria-label="University"
               name="university"
             >
-              <option value="">{"All Universities (4)"}</option>
+              <option value="">{"All HEIs (4)"}</option>
               <option value="eth-zurich">{"ETH Zurich"}</option>
               <option value="imperial-college-london">
                 {"Imperial College London"}

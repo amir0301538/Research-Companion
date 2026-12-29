@@ -1,0 +1,26 @@
+RESEARCH COMPANION — PUBLIC UI V5
+Apply on top of Public UI Final Polish V4.
+
+INSTALL
+1. Stop the frontend development server with Ctrl+C.
+2. Extract this archive in the existing Research Companion project root (containing frontend and backend).
+3. Replace the matching files, keeping the folder structure. Do not create a nested frontend folder.
+4. In the frontend terminal, run npm run dev.
+5. Refresh the browser with Ctrl+F5.
+
+CHANGES
+- Home highlight rows: circular HEI initials and area-specific icons beside the names; scholar photos preserved.
+- Trending banner has the same responsive minimum height as Discover Scholars.
+- Trending statistics use the home-style animated cards: total publications (all classifications for the selected publication years), classified publications (selected area or all areas), and research areas.
+- Trending area breakdown cards have consistent two-column widths, area icons, and compact yearly charts; years and exact counts remain visible. A single final result fills the row.
+- The yearly activity graph has a separate card with better spacing, adaptive axis scale and visible values.
+- Research Area catalogue: removed taxonomy message and redesigned compact, consistent two-column cards.
+- Research area and publication pagination centred.
+- Publications statistics: added actual classified publication count from the catalogue API.
+- Both scholar/publication filters now have one label per selection, consistent fields, checkbox alignment, scrollable searchable full university list, input validation, corrected API-compatible year limits and no overlapping venue icon. Publication classification filter supports classified and unclassified records. Removed old hard-coded scholar distribution.
+- Selected comparison cards use a consistent equal-height layout, with avatars and accessible remove actions.
+- Mobile layouts fall back to one column.
+
+DATA AND VERIFICATION
+No backend, Oracle, database records, credentials, dependencies or unrelated features were changed. Total and classified publication counts use the existing API, not screenshot values. A missing API result displays a dash.
+20 JS/JSX files successfully transpiled; three CSS files parsed. Mocked tests checked query parameters, invalid ranges, availability flags, university initials, research area icons, React filter/pagination/chart markup and publication-count API pagination totals. Vite production build could not run because the restored node_modules contains Windows-native bindings and this environment is Linux; live website visual verification and live Oracle testing remain unperformed.

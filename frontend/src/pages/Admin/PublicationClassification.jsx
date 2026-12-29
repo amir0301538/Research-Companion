@@ -1,3 +1,4 @@
+import {AdminTitle} from "./AdminUI";
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 
@@ -130,13 +131,13 @@ export default function PublicationClassification() {
     } finally { setPending(false); }
   }
 
-  return <main className="pt-24 px-space-lg pb-space-xl space-y-4">
-    <h1 className="text-headline-lg font-semibold text-primary">Publication Classification</h1>
+  return <main className="rc-admin-page rc-admin-classification">
+    <AdminTitle title="Publication Classification" icon="category" description="Monitor classification coverage, review results and apply authorized assignments."/>
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(""); setRefresh(value => value + 1); }}>Refresh</button></p>}
     {notice && <p role="status">{notice}</p>}
     {!status && !error && <p role="status">Loading Oracle classification status…</p>}
     {status && <>
-      <dl className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <dl className="rc-admin-classification-metrics">
         {[["Publications", status.total], ["Classified", status.classified], ["Unclassified", status.unclassified],
           ["Computing candidates", status.candidates], ["Computing saved", status.classifiedComputing ?? 0],
           ["Overall coverage", status.total ? `${(status.classified * 100 / status.total).toFixed(1)}%` : "-"],

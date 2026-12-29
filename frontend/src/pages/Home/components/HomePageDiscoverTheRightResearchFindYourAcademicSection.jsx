@@ -126,7 +126,7 @@ export default function DiscoverTheRightResearchFindYourAcademicSection({ overvi
                       {overview?.universities?.toLocaleString() ?? "—"}
                     </div>
                     <div className="font-label-sm text-label-sm text-on-surface-variant">
-                      {"Universities"}
+                      {"HEIs"}
                     </div>
                   </div>
                   <div className="bg-surface-container p-2.5 rounded-lg text-center">

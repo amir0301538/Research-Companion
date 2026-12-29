@@ -7,7 +7,7 @@ describe('academic regression fixes (controlled driver)', () => {
   const query=jest.fn().mockResolvedValueOnce([{TOTAL:1}]).mockResolvedValueOnce([{ID:'9',NAME:'University',SCHOLARS:3,PUBLICATIONS:4,CITATIONS:null,AVERAGE_SCHOLAR_H_INDEX:6.5,RESEARCHER_ID:'12',RESEARCHER_NAME:'Scholar'}]).mockResolvedValueOnce([{UNIVERSITY_ID:'9',AREA_ID:'7',AREA_NAME:'Networks'}]);
   const result=await new OracleCatalogRepository({query} as unknown as OracleService).detail({type:'universities',id:'9'});
   expect(result).toMatchObject({scholars:3,publications:4,citations:null,averageScholarHIndex:6.5,researcherName:'Scholar',areaIds:['7']});
-  expect(query.mock.calls[1][0]).toContain('FROM PUBLICATIONS up WHERE EXISTS');
+  expect(query.mock.calls[1][0]).toContain('SELECT DISTINCT s.HEI_ID, sp.PUBLICATION_ID');
   expect(query.mock.calls[1][0]).toContain('AVG(us.H_INDEX)');
   expect(query.mock.calls[1][1]).toMatchObject({entityId:'9',offset:0,limit:1});
  });
@@ -33,25 +33,28 @@ describe('academic regression fixes (controlled driver)', () => {
   expect(query.mock.calls[3][0]).toContain('ORDER BY TREND_YEAR_MONTH DESC');
   expect(query.mock.calls[3][1]).toEqual({a0:'4'});
  });
- it('discovers extension scholar IDs and preserves binding and caching', async () => {
+ it('falls back when SCHOLARS has no Google Scholar ID column and preserves binding and caching', async () => {
   const query=jest.fn().mockRejectedValueOnce(new Error('ORA-00904: "S"."GOOGLE_SCHOLAR_ID": invalid identifier'))
-   .mockResolvedValueOnce([{COLUMN_NAME:'SCHOLAR_ID'},{COLUMN_NAME:'GOOGLE_SCHOLAR_ID'}]).mockResolvedValue([{GOOGLE_SCHOLAR_ID:'ePtc8qbpdVQC'}]);
+   .mockResolvedValue([{GOOGLE_SCHOLAR_ID:null}]);
   const oracle={query} as unknown as OracleService;
   const sql=(has:boolean)=>`SELECT ${scholarIdProjection(has,'s')} FROM SCHOLARS s WHERE s.SCHOLAR_ID=:id`;
   await queryWithScholarIdentity(oracle,sql,{id:'6'});await queryWithScholarIdentity(oracle,sql,{id:'7'});
-  expect(query).toHaveBeenCalledTimes(4);
-  expect(query.mock.calls[2][0]).toContain('sx.SCHOLAR_ID=s.SCHOLAR_ID');
-  expect(query.mock.calls[2][0]).toContain('COUNT(DISTINCT sx.GOOGLE_SCHOLAR_ID)=1');
-  expect(query.mock.calls[3][1]).toEqual({id:'7'});
+  expect(query).toHaveBeenCalledTimes(3);
+  expect(query.mock.calls[1][0]).toContain('CAST(NULL AS VARCHAR2(255)) AS GOOGLE_SCHOLAR_ID');
+  expect(query.mock.calls[2][1]).toEqual({id:'7'});
  });
- it('reads publication sources from verified physical extension columns', async () => {
+ it('reads publication sources from verified PUBLICATIONS columns', async () => {
   const query=jest.fn().mockResolvedValueOnce([{TOTAL:1}]).mockResolvedValueOnce([{ID:'2',TITLE:'Paper'}])
-   .mockResolvedValueOnce([{TABLE_NAME:'PUBLICATIONS_EXT',COLUMN_NAME:'PUBLICATION_ID'},{TABLE_NAME:'PUBLICATIONS_EXT',COLUMN_NAME:'SOURCE_URL'},{TABLE_NAME:'PUBLICATIONS_EXT',COLUMN_NAME:'PASSWORD_HASH'}])
-   .mockResolvedValueOnce([{ID:'2',SOURCE_0:'https://publisher.example/paper/2'}]);
+   .mockResolvedValueOnce([{TABLE_NAME:'PUBLICATIONS',COLUMN_NAME:'PUBLICATION_ID'},{TABLE_NAME:'PUBLICATIONS',COLUMN_NAME:'SOURCE_URL'},{TABLE_NAME:'PUBLICATIONS',COLUMN_NAME:'PASSWORD_HASH'}])
+   .mockResolvedValueOnce([{ID:'2',SOURCE_0:'https://publisher.example/paper/2'}])
+   .mockResolvedValueOnce([]);
   const result=await new OracleCatalogRepository({query} as unknown as OracleService).detail({type:'publications',id:'2'});
   expect(result.sourceUrl).toBe('https://publisher.example/paper/2');
-  expect(query.mock.calls[3][0]).toContain('pe.PUBLICATION_ID=p.PUBLICATION_ID');
+  expect(query.mock.calls[2][0]).toContain("TABLE_NAME = 'PUBLICATIONS'");
+  expect(query.mock.calls[3][0]).toContain('p.SOURCE_URL');
   expect(query.mock.calls[3][0]).not.toContain('PASSWORD_HASH');
+  expect(query.mock.calls[3][0]).not.toContain('PUBLICATIONS_EXT');
+  expect(query.mock.calls[4][0]).toContain('SCHOLAR_PUBLICATIONS');
  });
  it('constructs only verified Google Scholar identities and preserves stored profile URLs', () => {
   expect(scholarSourceUrl(null,'ePtc8qbpdVQC')).toBe('https://scholar.google.com/citations?user=ePtc8qbpdVQC');

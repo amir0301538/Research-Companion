@@ -6,8 +6,8 @@ export default function Section2Section() {
   const page = usePage();
   return (
     <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-lg">
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
-        <div className="relative flex-1 min-w-0">
+      <div className="rc-hei-filters">
+        <div className="relative rc-hei-search min-w-0">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
             <Icon
               name="search"
@@ -21,31 +21,25 @@ export default function Section2Section() {
             className="w-full h-11 pl-11 pr-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-bright transition-all"
             value={page.values["q"] ?? ""}
             onChange={(event) => page.setField("q", event.target.value)}
-            name="q"
+            name="q" aria-label="Search university name"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="relative min-w-[220px]">
+        <div className="rc-hei-filter-controls">
+          <div className="rc-hei-area-filter">
             <EntitySelector
               type="research-areas"
               value={page.values.area || ""}
               onChange={(value) => page.setField("area", value)}
-              label="Research area"
+              label="Research area" hideLabel
             />
-            <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-on-surface-variant">
-              <Icon
-                name="unfold_more"
-                className="material-symbols-outlined text-[20px]"
-              />
-            </div>
           </div>
-          <div className="relative min-w-[230px]">
+          <div className="relative rc-hei-sort">
             <select
               id="sort-selector"
               className="w-full h-11 pl-3.5 pr-8 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none cursor-pointer appearance-none"
               value={page.values["sort"] ?? "name"}
               onChange={(event) => page.setField("sort", event.target.value)}
-              name="sort"
+              name="sort" aria-label="Sort universities"
             >
               <option value="name">{"University Name A–Z"}</option>
               <option value="name-desc">{"University Name Z–A"}</option>
@@ -57,16 +51,16 @@ export default function Section2Section() {
             </select>
             <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-on-surface-variant">
               <Icon
-                name="sort"
+                name="sort" aria-label="Sort universities"
                 className="material-symbols-outlined text-[20px]"
               />
             </div>
           </div>
-          <div className="flex items-center p-1 rounded-lg bg-surface-container-low">
+          <div className="rc-hei-view-toggle flex items-center p-1 rounded-lg bg-surface-container-low">
             <button
-              aria-label="Grid view"
+              aria-label="Grid view" aria-pressed={page.view !== "list"}
               id="view-grid-btn"
-              className="p-1.5 rounded-md bg-surface-container-lowest text-primary shadow-sm transition-all"
+              className="rc-view-mode p-1.5 rounded-md transition-all"
               type="button"
               onClick={() => page.setView("grid")}
             >
@@ -76,9 +70,9 @@ export default function Section2Section() {
               />
             </button>
             <button
-              aria-label="List view"
+              aria-label="List view" aria-pressed={page.view === "list"}
               id="view-list-btn"
-              className="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface transition-all"
+              className="rc-view-mode p-1.5 rounded-md transition-all"
               type="button"
               onClick={() => page.setView("list")}
             >
@@ -88,7 +82,7 @@ export default function Section2Section() {
               />
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="rc-hei-actions flex items-center gap-2">
             <button
               className="px-4 h-11 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md hover:bg-primary transition-all flex items-center gap-1.5 shadow-sm"
               type="button"

@@ -1,0 +1,19 @@
+RESEARCH COMPANION — DYNAMIC ANALYTICS UPDATE (23 December 2026)
+INSTALL: Stop frontend and backend. Backup your existing RC Website folder.
+Extract this ZIP directly into RC Website (the directory containing frontend and backend).
+Choose Replace files if prompted. Do NOT delete the existing frontend/backend folders.
+This is an overlay patch for the uploaded frontend(2).zip and backend(2).zip.
+It does not contain or alter .env, database tables, scraper output, dependencies, classification history, video, or auth configuration.
+No extra npm dependency or database migration required. Restart backend with npm run start:dev, frontend with npm run dev. Ctrl+F5 browser.
+
+BEHAVIOR:
+- Homepage top three classified research areas, ranked by paper count over current year minus five through current year. Future publication years excluded by default.
+- Trending page: type start/end years (difference <= 5; inclusive 2015-2020 is valid), optionally select an area, Apply filters. Top 10 bars; paged area-by-year table with totals.
+- On scholar/HEI profiles, research-focus year history and latest classified year + leading area(s), ties shown. Undated/unclassified/future-year papers are excluded from focus.
+- Influential scholar/HEI rankings: ten records per page; selected area uses classified papers, distinct per entity; citations summed for known cited papers; HEI coauthorship does not duplicate counts within same HEI; overall h-index remains overall, not offered for selected area. Current recorded HEI attribution, not historical affiliations.
+- Database results are read live on request/refresh. No hardcoded rankings or sample data in Oracle mode.
+- Labels: HEIs, HEIs Performance; underlying paths unchanged. Home preview metrics right aligned; trending breadcrumb removed.
+- Photos: existing backend scraper folder is tried first, fallback to bundled frontend/public/uploads/scholars. UI tries the matching local JPG if API fails. Only provided photos can be shown; missing images use a placeholder. The supplied scraper folder setting was an absolute Windows path; update SCHOLAR_PROFILE_IMAGES_DIR locally if full scraper image collection is elsewhere.
+
+VALIDATION
+Backend TypeScript passes. Targeted live-analytics, existing Oracle analytics and scholar media tests 14 pass, 1 skipped. Phase2 and scholar identity regression suites pass. Existing academic-regression publication-source test fails with an exhausted mock (unchanged source/test). Frontend syntax and relative imports verified (279 files). Frontend real build could not run here because uploaded node_modules contain Windows-only native bindings; live Oracle connection and visual browser validation need user's PC.

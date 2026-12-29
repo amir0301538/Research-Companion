@@ -1,0 +1,15 @@
+RESEARCH COMPANION — BACKEND ROUTE REPAIR
+Your screenshot shows 404 Cannot GET /api/v1/analytics/area-activity.
+The frontend is updated, but the running gateway has not registered that route.
+1. Close your old backend server using Ctrl+C. Stop all consoles running the old backend.
+2. Extract this ZIP directly into RC Website (same folder containing backend and frontend).
+   Replace existing files. Do not replace/delete your entire backend folder.
+3. Run START-UPDATED-BACKEND.cmd from RC Website. It checks the source route and starts the correct backend.
+4. When all services are started, double-click CHECK-ANALYTICS-ROUTE.cmd.
+   HTTP 200 indicates the route is running. In Oracle mode the JSON includes source: oracle and data.
+5. Refresh frontend using Ctrl+F5.
+If 404 persists, check you're running the same folder and that port 3000 is not occupied by an old server.
+If 503 or 500, send the error response and analytics/gateway console error (do not send passwords).
+No migration, database writes, or .env changes. Do not run npm install unless dependencies are missing.
+This repair also changes the area-ranking SQL from a WITH statement to a SELECT with an inline derived table, compatible with the existing Oracle query guard.
+Verified: TypeScript compile; 8 analytics tests including real local HTTP gateway plus TCP analytics microservice with controlled Oracle responses. No live Oracle DB access in this environment.

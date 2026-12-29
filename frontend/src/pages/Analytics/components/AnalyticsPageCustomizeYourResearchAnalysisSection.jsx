@@ -27,7 +27,7 @@ export default function CustomizeYourResearchAnalysisSection() {
         {areas.map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
       </select></label>
       <label className="rc-field">University<select value={filters.university || ""} onChange={event => change("university",event.target.value)}>
-        <option value="">All universities</option>
+        <option value="">All HEIs</option>
         {universities.map(university => <option key={university.id} value={university.id}>{university.name}</option>)}
       </select></label>
       <label className="rc-field">Start year<input value={filters.yearMin || ""} type="number" min="1000" max="2100" onChange={event => change("yearMin",event.target.value)} /></label>

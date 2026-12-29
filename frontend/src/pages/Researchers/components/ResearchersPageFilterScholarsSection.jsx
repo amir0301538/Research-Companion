@@ -1,3 +1,4 @@
+import {FilterGroup,FilterRange,FilterCheckbox} from "../../../components/forms/CatalogFilterFields";
 import UniversityFilters from "../../../components/forms/UniversityFilters";
 import EntitySelector from "../../../components/forms/EntitySelector";
 import Icon from "../../../components/common/Icon";
@@ -11,315 +12,26 @@ export default function FilterScholarsSection() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
       <aside className="lg:col-span-4 xl:col-span-3 space-y-space-md">
-        <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
-          <div className="flex items-center justify-between pb-space-sm">
-            <div className="flex items-center gap-2">
-              <Icon
-                name="tune"
-                className="material-symbols-outlined text-[20px] text-primary"
-              />
-              <h2 className="font-title-md text-title-md text-primary">
-                {"Filter Scholars"}
-              </h2>
+        <div className="rc-catalog-filter-panel">
+          <div className="rc-filter-heading"><Icon name="tune"/><h2>Filter Scholars</h2></div>
+          <form className="rc-filter-form" onSubmit={event=>{event.preventDefault();page.act("search")}}>
+            <div className="rc-filter-group">
+              <EntitySelector type="research-areas" value={page.values.area||""} onChange={value=>page.setField("area",value)} label="Research Area"/>
             </div>
-            <button
-              id="reset-filters"
-              className="font-label-sm text-label-sm text-secondary hover:underline cursor-pointer"
-              type="button"
-              onClick={() => page.reset()}
-            >
-              {" Reset "}
-            </button>
-          </div>
-          <div className="space-y-space-xs">
-            <label className="block font-label-md text-label-md text-on-surface font-semibold">
-              {"Research Area"}
-            </label>
-            <div className="relative">
-              <EntitySelector type="research-areas" value={page.values.area || ""} onChange={value=>page.setField("area",value)} label="Research area" />
-              <div className="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-on-surface-variant">
-                <Icon
-                  name="unfold_more"
-                  className="material-symbols-outlined text-[18px]"
-                />
+            <FilterGroup title="University"><UniversityFilters/></FilterGroup>
+            <FilterGroup title="Scholar Status">
+              <div className="rc-filter-statuses">
+                {[["Novice","0–9 pubs"],["Senior","10–49 pubs"],["Expert","50+ pubs"]].map(([status,threshold])=>
+                  <label className="rc-filter-status" key={status}><input type="checkbox" checked={isCheckedFilter(page.values["status:"+status])} onChange={e=>page.setField("status:"+status,e.target.checked)} name={"status:"+status}/><span>{status}</span><small>{threshold}</small></label>)}
               </div>
-            </div>
-          </div>
-          <div className="space-y-space-xs">
-            <div className="flex items-center justify-between">
-              <label className="font-label-md text-label-md text-on-surface font-semibold">
-                {"University"}
-              </label>
-            </div>
-            <UniversityFilters />
-          </div>
-          <div className="space-y-space-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface font-semibold">
-                  {"Scholar Status"}
-                </label>
-                <div className="relative group cursor-pointer">
-                  <Icon
-                    name="help"
-                    className="material-symbols-outlined text-[16px] text-outline hover:text-on-surface"
-                  />
-                  <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1 hidden group-hover:flex flex-col w-48 p-2 rounded-lg bg-inverse-surface text-inverse-on-surface font-body-sm text-body-sm shadow-xl z-30 pointer-events-none">
-                    {
-                      " Classification is strictly benchmarked against cumulative indexed publications. "
-                    }
-                  </div>
-                </div>
-              </div>
-              <span className="font-label-sm text-label-sm text-outline">
-                {"Tiered"}
-              </span>
-            </div>
-            <div className="space-y-2 pt-1">
-              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded text-secondary accent-secondary cursor-pointer"
-                    checked={isCheckedFilter(page.values["status:Novice"])}
-                    onChange={(event) =>
-                      page.setField("status:Novice", event.target.checked)
-                    }
-                    aria-label="Status:Novice"
-                    name="status:Novice"
-                  />
-                  <span className="font-body-md text-body-md text-on-surface">
-                    {"Novice"}
-                  </span>
-                </div>
-                <span className="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface-variant font-medium">
-                  {"0–9 pubs"}
-                </span>
-              </label>
-              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded text-secondary accent-secondary cursor-pointer"
-                    checked={isCheckedFilter(page.values["status:Senior"])}
-                    onChange={(event) =>
-                      page.setField("status:Senior", event.target.checked)
-                    }
-                    aria-label="Status:Senior"
-                    name="status:Senior"
-                  />
-                  <span className="font-body-md text-body-md text-on-surface">
-                    {"Senior"}
-                  </span>
-                </div>
-                <span className="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface-variant font-medium">
-                  {"10–49 pubs"}
-                </span>
-              </label>
-              <label className="flex items-center justify-between p-2 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded text-secondary accent-secondary cursor-pointer"
-                    checked={isCheckedFilter(page.values["status:Expert"])}
-                    onChange={(event) =>
-                      page.setField("status:Expert", event.target.checked)
-                    }
-                    aria-label="Status:Expert"
-                    name="status:Expert"
-                  />
-                  <span className="font-body-md text-body-md text-on-surface">
-                    {"Expert"}
-                  </span>
-                </div>
-                <span className="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface-variant font-medium">
-                  {"50+ pubs"}
-                </span>
-              </label>
-            </div>
-          </div>
-          <div className="space-y-space-xs">
-            <label className="block font-label-md text-label-md text-on-surface font-semibold">
-              {"H-index Range"}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="relative">
-                <input
-                  placeholder="Any"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["hIndexMin"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("hIndexMin", event.target.value)
-                  }
-                  aria-label="Minimum H-index"
-                  name="hIndexMin"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MIN"}
-                </span>
-              </div>
-              <div className="relative">
-                <input
-                  placeholder="Any"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["hIndexMax"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("hIndexMax", event.target.value)
-                  }
-                  aria-label="Maximum H-index"
-                  name="hIndexMax"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MAX"}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-space-xs">
-            <label className="block font-label-md text-label-md text-on-surface font-semibold">
-              {"Overall Citations"}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="relative">
-                <input
-                  placeholder="Min"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["citationsMin"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("citationsMin", event.target.value)
-                  }
-                  aria-label="Min"
-                  name="citationsMin"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MIN"}
-                </span>
-              </div>
-              <div className="relative">
-                <input
-                  placeholder="Max"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["citationsMax"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("citationsMax", event.target.value)
-                  }
-                  aria-label="Max"
-                  name="citationsMax"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MAX"}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-space-xs">
-            <label className="block font-label-md text-label-md text-on-surface font-semibold">
-              {"Publication Count"}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="relative">
-                <input
-                  placeholder="Min"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["publicationsMin"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("publicationsMin", event.target.value)
-                  }
-                  aria-label="Min"
-                  name="publicationsMin"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MIN"}
-                </span>
-              </div>
-              <div className="relative">
-                <input
-                  placeholder="Max"
-                  type="number"
-                  className="w-full px-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["publicationsMax"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("publicationsMax", event.target.value)
-                  }
-                  aria-label="Max"
-                  name="publicationsMax"
-                />
-                <span className="absolute right-2.5 top-2.5 font-label-sm text-label-sm text-outline">
-                  {"MAX"}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="pt-space-xs space-y-2">
-            <button
-              className="w-full py-2.5 rounded-lg bg-secondary text-on-secondary font-title-md text-title-md hover:brightness-105 active:scale-[0.99] transition-all shadow-sm"
-              type="button"
-              onClick={() => page.act("search")}
-            >
-              {" Apply Filters "}
-            </button>
-            <button
-              className="w-full py-2 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors"
-              type="button"
-              onClick={() => page.reset()}
-            >
-              {" Clear All Filters "}
-            </button>
-          </div>
-        </div>
-        <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">
-              {"Scholar Distribution"}
-            </span>
-            <Icon
-              name="monitoring"
-              className="material-symbols-outlined text-[16px] text-outline"
-            />
-          </div>
-          <div className="space-y-2">
-            <div>
-              <div className="flex justify-between font-label-sm text-label-sm text-on-surface mb-1">
-                <span>{"Novice (0–9)"}</span>
-                <span className="font-semibold">{"25% (1)"}</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                <div
-                  className="h-full bg-on-tertiary-container rounded-full"
-                  style={{ width: "25%" }}
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between font-label-sm text-label-sm text-on-surface mb-1">
-                <span>{"Senior (10–49)"}</span>
-                <span className="font-semibold">{"50% (2)"}</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                <div
-                  className="h-full bg-secondary rounded-full"
-                  style={{ width: "50%" }}
-                ></div>
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between font-label-sm text-label-sm text-on-surface mb-1">
-                <span>{"Expert (50+)"}</span>
-                <span className="font-semibold">{"25% (1)"}</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                <div
-                  className="h-full bg-primary-container rounded-full"
-                  style={{ width: "25%" }}
-                ></div>
-              </div>
-            </div>
-          </div>
+            </FilterGroup>
+            <FilterRange title="H-index Range" field="hIndex"/>
+            <FilterRange title="Overall Citations" field="citations">
+              <FilterCheckbox field="includeUnknownCitations">Include scholars with unavailable citation counts</FilterCheckbox>
+            </FilterRange>
+            <FilterRange title="Publication Count" field="publications"/>
+            <div className="rc-filter-actions"><button type="submit" className="rc-button primary">Apply Filters</button><button type="button" className="rc-button secondary" onClick={()=>page.reset()}>Clear All Filters</button></div>
+          </form>
         </div>
       </aside>
       <section className="lg:col-span-8 xl:col-span-9 space-y-space-md">
@@ -359,9 +71,9 @@ export default function FilterScholarsSection() {
                 </select>
               </div>
               <div className="inline-flex rounded-lg bg-surface-container-low p-1 gap-1">
-                <button
+                <button aria-pressed={page.view === "grid"}
                   aria-label="Grid view"
-                  className="p-1.5 rounded bg-surface-container-lowest text-secondary shadow-sm"
+                  className="rc-view-mode p-1.5 rounded bg-surface-container-lowest text-secondary shadow-sm"
                   type="button"
                   onClick={() => page.setView("grid")}
                 >
@@ -370,9 +82,9 @@ export default function FilterScholarsSection() {
                     className="material-symbols-outlined text-[18px]"
                   />
                 </button>
-                <button
+                <button aria-pressed={page.view === "list"}
                   aria-label="List view"
-                  className="p-1.5 rounded text-on-surface-variant hover:text-on-surface transition-colors"
+                  className="rc-view-mode p-1.5 rounded text-on-surface-variant hover:text-on-surface transition-colors"
                   type="button"
                   onClick={() => page.setView("list")}
                 >

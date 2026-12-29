@@ -46,8 +46,8 @@ async function oracleScholars(connection) {
   assert.equal(session.OK, 1);
   assert.equal(session.SCHEMA_NAME, settings.ORACLE_USER.toUpperCase());
   const columns = await select(`SELECT TABLE_NAME FROM USER_TAB_COLUMNS
-    WHERE TABLE_NAME IN ('SCHOLARS', 'SCHOLARS_EXT') AND COLUMN_NAME = 'GOOGLE_SCHOLAR_ID' ORDER BY TABLE_NAME`);
-  const idColumn = columns.some(row => row.TABLE_NAME === 'SCHOLARS') ? 's.GOOGLE_SCHOLAR_ID' : 'NULL AS GOOGLE_SCHOLAR_ID';
+    WHERE TABLE_NAME = 'SCHOLARS' AND COLUMN_NAME = 'GOOGLE_SCHOLAR_ID'`);
+  const idColumn = columns.length ? 's.GOOGLE_SCHOLAR_ID' : 'NULL AS GOOGLE_SCHOLAR_ID';
   const [count] = await select('SELECT COUNT(*) AS TOTAL FROM SCHOLARS');
   const sql = `SELECT TO_CHAR(s.SCHOLAR_ID) AS ID, s.SCHOLAR_NAME AS NAME, TO_CHAR(s.HEI_ID) AS UNIVERSITY_ID,
       h.HEI_NAME AS UNIVERSITY_NAME, s.PUBLICATION_COUNT AS PUBLICATIONS, s.CITATION_COUNT AS CITATIONS,

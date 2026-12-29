@@ -15,9 +15,15 @@ temp/
 dist/
 build/
 
-# Not part of the RC Website push
-nlp/
-scholar_scraper/
+# Scraper runtime data and browser profile
+scraper/.chrome_profile/
+scraper/output/
+scraper/output_user_exports/
+
+# Local NLP datasets and generated run output
+nlp/**/*.csv
+nlp/Research-Companion/output/
+nlp/Research-Companion/models/
 
 # Large model artifacts
 models/
@@ -28,3 +34,5 @@ models/
 *.ckpt
 *.gguf
 *.h5
+*.msgpack
+*.bin

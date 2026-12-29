@@ -100,7 +100,7 @@ export default function AreaSpecificUniversityRankingsSection() {
                         className="px-4 py-2.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container transition-colors shadow-sm inline-flex items-center gap-2"
                         onClick={() =>
                           page.act("demo", {
-                            label: "school Browse Universities Directory",
+                            label: "school Browse HEIs Directory",
                           })
                         }
                       >
@@ -108,7 +108,7 @@ export default function AreaSpecificUniversityRankingsSection() {
                           name="school"
                           className="material-symbols-outlined text-[18px]"
                         />
-                        {" Browse Universities Directory "}
+                        {" Browse HEIs Directory "}
                       </button>
                       <Link
                         to="/research-areas"

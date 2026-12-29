@@ -13,6 +13,14 @@ async function fetchAll(conn, sql) {
   return result.rows ?? [];
 }
 
+async function columnExists(conn, table, column) {
+  const rows = await fetchAll(
+    conn,
+    `SELECT COUNT(*) AS N FROM USER_TAB_COLUMNS WHERE TABLE_NAME = '${table}' AND COLUMN_NAME = '${column}'`,
+  );
+  return Number(rows[0]?.N || 0) > 0;
+}
+
 async function main() {
   const outDir = process.argv[2];
   if (!outDir) throw new Error('Output directory is required');
@@ -26,6 +34,7 @@ async function main() {
 
   try {
     await conn.execute('SET TRANSACTION READ ONLY');
+    const hasSource = await columnExists(conn, 'RESEARCH_AREAS', 'SOURCE');
     const scholars = await fetchAll(
       conn,
       'SELECT TO_CHAR(SCHOLAR_ID) AS SCHOLAR_ID, SCHOLAR_NAME FROM SCHOLARS ORDER BY SCHOLAR_ID',
@@ -34,7 +43,8 @@ async function main() {
       conn,
       `SELECT TO_CHAR(sra.SCHOLAR_ID) AS SCHOLAR_ID,
               TO_CHAR(a.RESEARCH_AREA_ID) AS RESEARCH_AREA_ID,
-              a.AREA_NAME
+              a.AREA_NAME,
+              ${hasSource ? 'a.SOURCE' : "'GOOGLE_SCHOLAR'"} AS SOURCE
          FROM SCHOLAR_RESEARCH_AREAS sra
          JOIN RESEARCH_AREAS a ON a.RESEARCH_AREA_ID = sra.RESEARCH_AREA_ID
         ORDER BY sra.SCHOLAR_ID, a.RESEARCH_AREA_ID`,
@@ -56,7 +66,10 @@ async function main() {
     );
     const areas = await fetchAll(
       conn,
-      'SELECT TO_CHAR(RESEARCH_AREA_ID) AS RESEARCH_AREA_ID, AREA_NAME FROM RESEARCH_AREAS ORDER BY RESEARCH_AREA_ID',
+      `SELECT TO_CHAR(RESEARCH_AREA_ID) AS RESEARCH_AREA_ID, AREA_NAME,
+              ${hasSource ? 'SOURCE' : "'GOOGLE_SCHOLAR'"} AS SOURCE
+         FROM RESEARCH_AREAS
+        ORDER BY RESEARCH_AREA_ID`,
     );
     const fingerprint = await fetchAll(
       conn,
@@ -84,6 +97,7 @@ async function main() {
       outFile,
       scholars: scholars.length,
       scholarAreas: scholarAreas.length,
+      modelAreas: areas.filter((row) => row.SOURCE === 'MODEL').length,
       publications: publications.length,
       links: links.length,
       areas: areas.length,

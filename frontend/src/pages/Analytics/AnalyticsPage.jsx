@@ -4,13 +4,9 @@ import Section2Section from "./components/AnalyticsPageSection2Section";
 import PublicationResearchAreaCoverageSection from "./components/AnalyticsPagePublicationResearchAreaCoverageSection";
 import UniversityResearchActivitySection from "./components/AnalyticsPageUniversityResearchActivitySection";
 import PublicationTrendsOverTimeSection from "./components/AnalyticsPagePublicationTrendsOverTimeSection";
-import ScholarCitationComparisonSection from "./components/AnalyticsPageScholarCitationComparisonSection";
-import ExploreResearchDataSection from "./components/AnalyticsPageExploreResearchDataSection";
 import Icon from "../../components/common/Icon";
 import SourceDialog from "../../components/ui/SourceDialog";
 import { usePage } from "../../hooks/PageContext";
-import EntitySelector from "../../components/forms/EntitySelector";
-import { Link } from "react-router-dom";
 
 export default function AnalyticsPage() {
   const page = usePage();
@@ -46,66 +42,6 @@ export default function AnalyticsPage() {
         <PublicationResearchAreaCoverageSection />
         <UniversityResearchActivitySection />
         <PublicationTrendsOverTimeSection />
-        <ScholarCitationComparisonSection />
-        <section className="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm mb-space-xl">
-          <h2 className="font-headline-sm text-primary">Explore a scholar's recorded research areas</h2>
-          <EntitySelector type="researchers" label="scholar" value={page.values.researcher} onChange={value => page.setField("researcher",value)} />
-          {page.values.researcher && <Link className="rc-button secondary mt-3" to={"/researchers/" + encodeURIComponent(page.values.researcher)}>View scholar profile</Link>}
-        </section>
-        <ExploreResearchDataSection />
-        <footer className="bg-surface-container-low rounded-2xl p-space-lg mb-space-md">
-          <div className="flex items-center gap-space-sm mb-space-md">
-            <Icon
-              name="school"
-              className="material-symbols-outlined text-secondary text-[24px]"
-            />
-            <h3 className="font-headline-sm text-headline-sm text-primary">
-              {"Understanding Research Companion Analytics"}
-            </h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
-            <div className="space-y-1">
-              <h4 className="font-title-md text-title-md text-primary font-semibold">
-                {"Publication Deduplication"}
-              </h4>
-              <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                {
-                  " Publication counts reflect deduplicated unique bibliographic records linked directly to verified scholar profiles, avoiding double counting in multi-authored papers. "
-                }
-              </p>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-title-md text-title-md text-primary font-semibold">
-                {"Citation Integrity"}
-              </h4>
-              <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                {
-                  " Missing citation records remain marked as unavailable instead of imputed to zero, ensuring mathematical integrity across institutional percentile metrics. "
-                }
-              </p>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-title-md text-title-md text-primary font-semibold">
-                {"Area Taxonomy Dependencies"}
-              </h4>
-              <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                {
-                  " Research-area distributions require granular publication tagging. Once taxonomy inference routines execute, multi-disciplinary distributions activate automatically. "
-                }
-              </p>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-title-md text-title-md text-primary font-semibold">
-                {"Google Scholar Telemetry"}
-              </h4>
-              <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                {
-                  " Author profiles and citation trajectories are refreshed via Google Scholar data crawlers, maintaining alignment with external global indexing standards. "
-                }
-              </p>
-            </div>
-          </div>
-        </footer>
         <SourceDialog id="analyticsInfoModal" title="Analytical Methodology">
           <div
             id="analyticsInfoModal"

@@ -23,7 +23,7 @@ export default function WhatWouldYouLikeToExploreSection() {
               <option value="Research Areas">{"Research Areas"}</option>
               <option value="Scholars">{"Scholars"}</option>
               <option value="Publications">{"Publications"}</option>
-              <option value="Universities">{"Universities"}</option>
+              <option value="HEIs">{"HEIs"}</option>
             </select>
             <Icon
               name="expand_more"

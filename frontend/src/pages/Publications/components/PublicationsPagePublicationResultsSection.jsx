@@ -1,3 +1,4 @@
+import {FilterGroup,FilterRange,FilterCheckbox} from "../../../components/forms/CatalogFilterFields";
 import UniversityFilters from "../../../components/forms/UniversityFilters";
 import EntitySelector from "../../../components/forms/EntitySelector";
 import Icon from "../../../components/common/Icon";
@@ -9,223 +10,26 @@ export default function PublicationResultsSection() {
   return (
     <div className="flex flex-col lg:flex-row gap-space-lg items-start">
       <aside className="w-full lg:w-[260px] flex-shrink-0 space-y-space-md">
-        <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm">
-          <div className="flex items-center justify-between pb-3 mb-3">
-            <div className="flex items-center gap-2">
-              <Icon
-                name="filter_list"
-                className="material-symbols-outlined text-[18px] text-primary"
-              />
-              <span className="font-title-md text-title-md text-primary font-bold">
-                {"Filters"}
-              </span>
+        <div className="rc-catalog-filter-panel">
+          <div className="rc-filter-heading"><Icon name="filter_list"/><h2>Filters</h2></div>
+          <form id="filter-form" className="rc-filter-form" onSubmit={event=>{event.preventDefault();page.act("search")}}>
+            <div className="rc-filter-group">
+              <EntitySelector type="research-areas" value={page.values.area || ""} onChange={value=>page.setField("area",value)} label="Research Area" unassigned />
             </div>
-            <button
-              id="clear-filters-btn"
-              className="font-label-sm text-label-sm text-secondary hover:underline cursor-pointer"
-              type="button"
-              onClick={() => page.reset()}
-            >
-              {" Clear all "}
-            </button>
-          </div>
-          <form
-            id="filter-form"
-            className="space-y-space-md"
-            onSubmit={(event) => {
-              event.preventDefault();
-              page.submit();
-            }}
-          >
-            <div className="space-y-1.5">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"Research Area"}
-              </label>
-              <EntitySelector type="research-areas" value={page.values.area || ""} onChange={value => page.setField("area", value)} label="Area" unassigned />
-              <p className="font-body-sm text-body-sm text-outline text-[11px] leading-tight">
-                {
-                  " Classification process scheduled for subsequent metadata ingest. "
-                }
-              </p>
+            <div className="rc-filter-group">
+              <EntitySelector type="researchers" value={page.values.researcher || ""} onChange={value=>page.setField("researcher",value)} label="Associated Scholar"/>
             </div>
-            <div className="h-px bg-surface-container-high"></div>
-            <div className="space-y-1.5">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"Associated Scholar"}
-              </label>
-              <div className="relative">
-                <EntitySelector type="researchers" value={page.values.researcher || ""} onChange={value => page.setField("researcher", value)} label="Researcher" />
-                <Icon
-                  name="expand_more"
-                  className="material-symbols-outlined absolute right-2.5 top-2.5 pointer-events-none text-outline text-[18px]"
-                />
-              </div>
+            <FilterGroup title="University Affiliation"><UniversityFilters/></FilterGroup>
+            <FilterRange title="Publication Year" field="year" min={1000} max={2100} year>
+              <FilterCheckbox field="includeUnknownYear">Include records with unknown publication year</FilterCheckbox>
+            </FilterRange>
+            <FilterRange title="Citation Count" field="citations">
+              <FilterCheckbox field="includeUnknownCitations">Include publications with unavailable citation counts</FilterCheckbox>
+            </FilterRange>
+            <div className="rc-filter-group"><label htmlFor="publication-venue">Publication Venue</label>
+              <div className="rc-filter-venue"><Icon name="menu_book"/><input id="publication-venue" type="text" placeholder="IEEE, Springer, ACM…" value={page.values.venue??""} maxLength={120} name="venue" onChange={e=>page.setField("venue",e.target.value)}/></div>
             </div>
-            <div className="h-px bg-surface-container-high"></div>
-            <div className="space-y-1.5">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"University Affiliation"}
-              </label>
-              <UniversityFilters />
-            </div>
-            <div className="h-px bg-surface-container-high"></div>
-            <div className="space-y-2">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"Publication Year"}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <span className="font-label-sm text-label-sm text-outline block mb-1">
-                    {"Start Year"}
-                  </span>
-                  <input
-                    max="2025"
-                    min="1990"
-                    placeholder="2010"
-                    type="number"
-                    className="w-full px-2.5 py-1.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                    value={page.values["yearMin"] ?? ""}
-                    onChange={(event) =>
-                      page.setField("yearMin", event.target.value)
-                    }
-                    aria-label="2010"
-                    name="yearMin"
-                  />
-                </div>
-                <div>
-                  <span className="font-label-sm text-label-sm text-outline block mb-1">
-                    {"End Year"}
-                  </span>
-                  <input
-                    max="2025"
-                    min="1990"
-                    placeholder="2024"
-                    type="number"
-                    className="w-full px-2.5 py-1.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                    value={page.values["yearMax"] ?? ""}
-                    onChange={(event) =>
-                      page.setField("yearMax", event.target.value)
-                    }
-                    aria-label="2024"
-                    name="yearMax"
-                  />
-                </div>
-              </div>
-              <label className="flex items-start gap-2 pt-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer mt-0.5 accent-secondary"
-                  checked={Boolean(page.values["includeUnknownYear"])}
-                  onChange={(event) =>
-                    page.setField("includeUnknownYear", event.target.checked)
-                  }
-                  aria-label="Field 3"
-                  name="includeUnknownYear"
-                />
-                <span className="font-body-sm text-body-sm text-on-surface-variant leading-tight">
-                  {"Include records with unknown publication year"}
-                </span>
-              </label>
-            </div>
-            <div className="h-px bg-surface-container-high"></div>
-            <div className="space-y-2">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"Citation Count"}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <span className="font-label-sm text-label-sm text-outline block mb-1">
-                    {"Min"}
-                  </span>
-                  <input
-                    min="0"
-                    placeholder="0"
-                    type="number"
-                    className="w-full px-2.5 py-1.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                    value={page.values["citationsMin"] ?? ""}
-                    onChange={(event) =>
-                      page.setField("citationsMin", event.target.value)
-                    }
-                    aria-label="0"
-                    name="citationsMin"
-                  />
-                </div>
-                <div>
-                  <span className="font-label-sm text-label-sm text-outline block mb-1">
-                    {"Max"}
-                  </span>
-                  <input
-                    min="0"
-                    placeholder="500+"
-                    type="number"
-                    className="w-full px-2.5 py-1.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                    value={page.values["citationsMax"] ?? ""}
-                    onChange={(event) =>
-                      page.setField("citationsMax", event.target.value)
-                    }
-                    aria-label="500+"
-                    name="citationsMax"
-                  />
-                </div>
-              </div>
-              <label className="flex items-start gap-2 pt-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer mt-0.5 accent-secondary"
-                  checked={Boolean(page.values["includeUnknownCitations"])}
-                  onChange={(event) =>
-                    page.setField(
-                      "includeUnknownCitations",
-                      event.target.checked,
-                    )
-                  }
-                  aria-label="Field 6"
-                  name="includeUnknownCitations"
-                />
-                <span className="font-body-sm text-body-sm text-on-surface-variant leading-tight">
-                  {"Include publications with unavailable citation counts"}
-                </span>
-              </label>
-            </div>
-            <div className="h-px bg-surface-container-high"></div>
-            <div className="space-y-1.5">
-              <label className="font-label-md text-label-md font-semibold text-primary block">
-                {"Publication Venue"}
-              </label>
-              <div className="relative">
-                <input
-                  placeholder="e.g. IEEE, Springer, ACM..."
-                  type="text"
-                  className="w-full pl-8 pr-3 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none"
-                  value={page.values["venue"] ?? ""}
-                  onChange={(event) =>
-                    page.setField("venue", event.target.value)
-                  }
-                  aria-label="e.g. IEEE, Springer, ACM..."
-                  name="venue"
-                />
-                <Icon
-                  name="menu_book"
-                  className="material-symbols-outlined absolute left-2.5 top-2.5 pointer-events-none text-outline text-[16px]"
-                />
-              </div>
-            </div>
-            <div className="pt-2 space-y-2">
-              <button
-                className="w-full py-2.5 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-md text-label-md font-semibold transition-colors shadow-sm"
-                type="button"
-                onClick={() => page.act("search")}
-              >
-                {" Apply Filters "}
-              </button>
-              <button
-                className="w-full py-2 px-4 bg-surface-container-high hover:bg-surface-container text-primary rounded-xl font-label-md text-label-md font-medium transition-colors"
-                type="button"
-                onClick={() => page.reset()}
-              >
-                {" Clear All Filters "}
-              </button>
-            </div>
+            <div className="rc-filter-actions"><button type="submit" className="rc-button primary">Apply Filters</button><button type="button" className="rc-button secondary" onClick={()=>page.reset()}>Clear All Filters</button></div>
           </form>
         </div>
         <div className="bg-surface-container-low rounded-2xl p-4 shadow-sm">
@@ -243,7 +47,7 @@ export default function PublicationResultsSection() {
           </p>
         </div>
       </aside>
-      <div className="flex-1 w-full flex flex-col space-y-space-md">
+      <div className="flex-1 w-full min-w-0 flex flex-col space-y-space-md">
         <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
           <div>
             <h2 className="font-headline-sm text-headline-sm text-primary font-bold">
@@ -275,9 +79,9 @@ export default function PublicationResultsSection() {
               </select>
             </div>
             <div className="flex items-center p-1 bg-surface-container-low rounded-lg">
-              <button
+              <button aria-pressed={page.view === "list"}
                 title="List View"
-                className="p-1.5 rounded-md bg-surface-container-lowest text-primary shadow-sm"
+                className="rc-view-mode p-1.5 rounded-md bg-surface-container-lowest text-primary shadow-sm"
                 type="button"
                 onClick={() => page.setView("list")}
                 aria-label="List View"
@@ -287,9 +91,9 @@ export default function PublicationResultsSection() {
                   className="material-symbols-outlined text-[18px]"
                 />
               </button>
-              <button
+              <button aria-pressed={page.view === "grid"}
                 title="Grid View"
-                className="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface transition-colors"
+                className="rc-view-mode p-1.5 rounded-md text-on-surface-variant hover:text-on-surface transition-colors"
                 type="button"
                 onClick={() => page.setView("grid")}
                 aria-label="Grid View"
@@ -302,7 +106,7 @@ export default function PublicationResultsSection() {
             </div>
           </div>
         </div>
-        <CatalogCollection type="publications" className="space-y-3" />
+        <CatalogCollection type="publications" className="rc-publication-results-grid" />
 
         <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm">
           <div className="flex items-start gap-3">

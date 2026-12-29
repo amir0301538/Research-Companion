@@ -8,7 +8,7 @@ export default function Section1Section() {
       <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
-            {"Universities"}
+            {"HEIs"}
           </span>
           <div className="w-8 h-8 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center">
             <Icon

@@ -7,7 +7,7 @@ export default function ResearchersPage() {
   return (
     <main className="flex-1 pt-[72px] bg-background w-full px-margin-desktop py-space-xl">
       <div className="flex flex-col w-full">
-        <div className="rc-page-banner relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-container to-surface-container-highest p-space-lg text-on-primary shadow-md mb-space-lg">
+        <div className="rc-page-banner rc-scholars-banner relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-container to-surface-container-highest p-space-lg text-on-primary shadow-md mb-space-lg">
           <div className="absolute -right-12 -top-12 h-64 w-64 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
           <div className="absolute right-32 -bottom-16 h-48 w-48 rounded-full bg-tertiary-fixed/10 blur-2xl pointer-events-none"></div>
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-space-md">

@@ -6,6 +6,8 @@ import {
   toggleComparison,
   clearComparison,
 } from "../../../redux/slices/comparisonSlice";
+import Icon from "../../../components/common/Icon";
+import UniversityInitials from "../../../components/common/UniversityInitials";
 import ScholarAvatar from "../../../components/common/ScholarAvatar";
 import Button from "../../../components/ui/Button";
 import { formatNumber } from "../../../utils/format";
@@ -14,31 +16,32 @@ export default function ComparisonPanel({ type = "researchers" }) {
   const dispatch = useDispatch();
   const key = ids.join(",");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [open, setOpen] = useState(true);
   const [choices, setChoices] = useState({});
+  const [choiceAttempt, setChoiceAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      const records = [];
+      let page = 1, totalPages = 1;
+      do {
+        const {data} = await api.get(`/catalog/${type}`, {
+          params: {page, limit: 100, sortBy: "name", sortOrder: "asc"},
+          signal: controller.signal
+        });
+        records.push(...data.data);
+        totalPages = data.pagination.totalPages;
+        page++;
+      } while (page <= totalPages && !controller.signal.aborted);
+      if (!controller.signal.aborted) setChoices({type, records: [...new Map(records.map(r => [String(r.id), r])).values()].sort((a,b)=>a.name.localeCompare(b.name))});
+    }
+    load().catch(() => {if (!controller.signal.aborted) setChoices({type,error:true});});
+    return () => controller.abort();
+  }, [type, choiceAttempt]);
+  const results = choices.type === type ? choices.records?.filter(r => r.name.toLowerCase().includes(search.trim().toLowerCase())) : undefined;
   const [selected, setSelected] = useState({});
   const [state, setState] = useState({});
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const c = new AbortController();
-    const timer = setTimeout(
-      () =>
-        api
-          .get(`/catalog/${type}`, {
-            params: { q: search, page, limit: 10 },
-            signal: c.signal,
-          })
-          .then((r) => setChoices({ data: r.data }))
-          .catch(() => {
-            if (!c.signal.aborted) setChoices({ error: true });
-          }),
-      200,
-    );
-    return () => {
-      clearTimeout(timer);
-      c.abort();
-    };
-  }, [type, search, page, attempt]);
   useEffect(() => {
     if (!key) return;
     const c = new AbortController();
@@ -69,88 +72,46 @@ export default function ComparisonPanel({ type = "researchers" }) {
     return () => c.abort();
   }, [type, key, attempt, ids.length]);
   function toggle(id) {
+    if (!id) return;
     if (ids.length >= 3 && !ids.includes(id)) return;
     dispatch(toggleComparison({ type, id }));
   }
   return (
     <section className="rc-ranking-panel rc-comparison">
       <h2 className="text-headline-md font-semibold text-primary">
-        Compare {type === "researchers" ? "scholars" : "universities"}
+        Compare {type === "researchers" ? "scholars" : "HEIs"}
       </h2>
       <p>Select any two or three records from the entire dataset. Compare publication and citation metrics side by side.</p>
-      <label className="rc-search">
-        Search {type === "researchers" ? "scholars" : "universities"} by name
-        <input
-          type="search"
-          placeholder={type === "researchers" ? "Search any scholar by name…" : "Search any university by name…"}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-            setChoices({});
-          }}
-        />
-      </label>
-      <p className="rc-selection-count">{ids.length} of 3 selected · Selections stay when you search or change pages.</p>
-      {choices.error ? (
-        <p role="alert">
-          Selection list unavailable.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setChoices({});
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Retry
+      <div className="rc-comparison-choices">
+        <div className="rc-comparison-choice-heading">
+          <label htmlFor={`rc-compare-search-${type}`}>Select {type === "researchers" ? "scholars" : "HEIs"}</label>
+          <span className="rc-selection-count" role="status">{ids.length} of 3 selected</span>
+        </div>
+        <div className="rc-comparison-search">
+          <Icon name="search" />
+          <input id={`rc-compare-search-${type}`} type="search"
+            placeholder={type === "researchers" ? "Search or browse scholars…" : "Search or browse HEIs…"}
+            value={search} onFocus={()=>setOpen(true)} onChange={e=>{setSearch(e.target.value);setOpen(true)}} />
+          <button type="button" aria-label={open?"Collapse choices":"Browse choices"} aria-expanded={open}
+            aria-controls={`rc-compare-choices-${type}`} onClick={()=>setOpen(v=>!v)}>
+            <Icon name={open?"expand_less":"expand_more"} />
           </button>
-        </p>
-      ) : !choices.data ? (
-        <p role="status">Loading choices…</p>
-      ) : (
-        <>
-          <div className="rc-choice-grid">
-            {choices.data.data.length === 0 && <p>No matching records. Try another name.</p>}
-            {choices.data.data.map((record) => (
-              <label key={record.id} className={`rc-choice ${ids.includes(record.id) ? "is-selected" : ""}`}>
-                <input
-                  type="checkbox"
-                  checked={ids.includes(record.id)}
-                  disabled={ids.length >= 3 && !ids.includes(record.id)}
-                  onChange={() => toggle(record.id)}
-                />
-                {type === "researchers" && (
-                  <ScholarAvatar record={record} size="sm" />
-                )}
-                {record.name}
-              </label>
-            ))}
-          </div>
-          <nav aria-label="Comparison selection pagination">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => {
-                setChoices({});
-                setPage((n) => n - 1);
-              }}
-            >
-              Previous
-            </button>{" "}
-            Page {page}{" "}
-            <button
-              type="button"
-              disabled={page >= choices.data.pagination.totalPages}
-              onClick={() => {
-                setChoices({});
-                setPage((n) => n + 1);
-              }}
-            >
-              Next
-            </button>
-          </nav>
-        </>
-      )}
+        </div>
+        {open && <div id={`rc-compare-choices-${type}`} className="rc-comparison-choice-list">
+          {choices.type===type && choices.error ? <p role="alert">Selection list unavailable. <button type="button" onClick={()=>{setChoices({});setChoiceAttempt(n=>n+1)}}>Retry</button></p> :
+            !results ? <p role="status">Loading choices…</p> : !results.length ? <p>No matching records. Try another name.</p> :
+            <div className="rc-choice-grid">
+              {results.map(record=>{
+                const checked=ids.includes(record.id);
+                return <label key={record.id} className={`rc-choice ${checked?"is-selected":""}`}>
+                  <input type="checkbox" checked={checked} disabled={ids.length>=3&&!checked} onChange={()=>toggle(record.id)} />
+                  {type==="researchers"?<ScholarAvatar record={record} size="sm"/>:<span className="rc-choice-hei-icon"><Icon name="account_balance"/></span>}
+                  <span>{record.name}</span>
+                </label>
+              })}
+            </div>}
+        </div>}
+      </div>
       {key && (
         <div className="rc-selected">
           <h3>Selected records</h3>
@@ -159,19 +120,18 @@ export default function ComparisonPanel({ type = "researchers" }) {
           ) : selected.error ? (
             <p role="alert">Selected records are unavailable.</p>
           ) : (
-            selected.data.map((record) => (
+            <div className="rc-selected-records">{selected.data.map((record) => (
               <button
                 type="button"
                 key={record.id}
-                className="inline-flex items-center gap-2"
+                className="rc-selected-record"
                 onClick={() => toggle(record.id)}
+                aria-label={`Remove ${record.name}`}
               >
-                {type === "researchers" && (
-                  <ScholarAvatar record={record} size="sm" />
-                )}
-                Remove {record.name}
+                {type === "researchers" ? <ScholarAvatar record={record} size="sm" /> : <UniversityInitials name={record.name}/>}
+                <span>{record.name}</span><Icon name="close"/>
               </button>
-            ))
+            ))}</div>
           )}
         </div>
       )}

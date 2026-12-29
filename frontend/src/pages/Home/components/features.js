@@ -33,7 +33,7 @@ export const features = [
     to: "/analytics",
   },
   {
-    title: "University Research Performance",
+    title: "HEIs Performance",
     description:
       "Discover universities and compare their research performance within selected academic fields.",
     icon: "corporate_fare",

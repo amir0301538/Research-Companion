@@ -58,6 +58,16 @@ export function catalogParams(type, values) {
     throw new Error(
       "Interest-based area filtering is not yet available through the API.",
     );
+  const ranges = type === "publications" ? [["year", "Publication year", 1000, 2100], ["citations", "Citation count", 0, Infinity]]
+    : type === "researchers" ? [["hIndex","H-index",0,Infinity],["publications","Publication count",0,Infinity],["citations","Citation count",0,Infinity]] : [];
+  for (const [field, title, floor, ceiling] of ranges) {
+    const [low, high] = [values[field+"Min"], values[field+"Max"]];
+    const present = v => v !== undefined && v !== null && v !== "";
+    if ([low, high].some(v => present(v) && (!Number.isInteger(Number(v)) || Number(v) < floor || Number(v) > ceiling)))
+      throw new Error(`${title}: enter a valid whole number.`);
+    if (present(low) && present(high) && Number(low) > Number(high))
+      throw new Error(`${title}: minimum must not exceed maximum.`);
+  }
   const params = {
     page: Math.max(1, parseInt(values.page, 10) || 1),
     limit: Math.min(100, Math.max(1, parseInt(values.pageSize, 10) || 10)),
@@ -98,11 +108,11 @@ export function catalogParams(type, values) {
     for (const [from, to] of [
       ["yearMin", "yearFrom"],
       ["yearMax", "yearTo"],
-      ["includeUnknownYear", "includeUnknownYear"],
       ["venue", "venue"],
     ])
       if (values[from] !== undefined && values[from] !== "")
         params[to] = values[from];
   }
+  if (type === "publications" && isCheckedFilter(values.includeUnknownYear)) params.includeUnknownYear = "true";
   return params;
 }

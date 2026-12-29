@@ -1,4 +1,4 @@
-import { academicSource } from "../../utils/academicSource";
+import { academicSourceDestination } from "../../utils/academicSource";
 import Icon from "./Icon";
 
 export default function AcademicSourceLink({
@@ -6,8 +6,11 @@ export default function AcademicSourceLink({
   scholar = false,
   className = "",
   children,
+  hideUnavailable = false,
 }) {
-  const url = academicSource(record, scholar);
+  const destination = academicSourceDestination(record, scholar);
+  const url = destination?.url;
+  if (!url && hideUnavailable) return null;
   if (!url)
     return (
       <span
@@ -23,12 +26,10 @@ export default function AcademicSourceLink({
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center gap-2 text-secondary hover:underline ${className}`}
+      title={destination.kind === "search" ? "Search the exact publication title on Google Scholar; a direct link is not stored." : undefined}
     >
-      <Icon name="open_in_new" className="text-lg" />
-      {children ||
-        (scholar
-          ? "View Google Scholar"
-          : record.sourceLabel || "Original Source")}
+      <Icon name={destination.kind === "search" ? "search" : "open_in_new"} className="text-lg" />
+      {destination.kind === "search" ? destination.label : children || destination.label}
     </a>
   );
 }

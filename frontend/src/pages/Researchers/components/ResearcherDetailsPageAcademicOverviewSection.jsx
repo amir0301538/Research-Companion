@@ -1,18 +1,20 @@
+import ResearchFocus from "../../../components/ui/ResearchFocus";
+import {RelatedScholars,CitationPublicationChart} from "../../../components/ui/ScholarProfileInsights";
 import AcademicSourceLink from '../../../components/common/AcademicSourceLink';
 import Icon from "../../../components/common/Icon";
 import { Link } from "react-router-dom";
 import RelatedRecords from "../../../components/cards/RelatedRecords";
 import { usePage } from "../../../hooks/PageContext";
 
-export default function AcademicOverviewSection({counts}) {
+export default function AcademicOverviewSection({counts,focus}) {
   const page = usePage();
   function openTab(tab) {
     page.setTab(tab);
     document.getElementById("scholar-profile-tabs")?.scrollIntoView({block:"start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
-      <div className="lg:col-span-8 flex flex-col gap-space-lg">
+    <div className="rc-profile-overview">
+      <div className="rc-profile-overview-pair">
         <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
           <div className="flex items-center justify-between pb-space-sm mb-space-md">
             <div className="flex items-center gap-2">
@@ -79,9 +81,7 @@ export default function AcademicOverviewSection({counts}) {
                       {page.entityText("Overall Citations")}
                     </td>
                     <td className="py-3 px-4 text-on-surface font-semibold">
-                      {page.entityText(
-                        "2,375 confirmed citations across sources",
-                      )}
+                      {page.entity?.citations == null ? "Not recorded" : Number(page.entity.citations).toLocaleString()}
                     </td>
                   </tr>
                   <tr>
@@ -89,7 +89,7 @@ export default function AcademicOverviewSection({counts}) {
                       {page.entityText("H-index Metric")}
                     </td>
                     <td className="py-3 px-4 text-on-surface font-semibold">
-                      {page.entityText("28 (Cumulative)")}
+                      {page.entity?.hIndex ?? "Not recorded"}
                     </td>
                   </tr>
                   <tr className="bg-surface-container-low/50">
@@ -119,85 +119,7 @@ export default function AcademicOverviewSection({counts}) {
             </div>
           </div>
         </section>
-        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-          <div className="flex items-center justify-between mb-space-md">
-            <div className="flex items-center gap-2">
-              <Icon
-                name="category"
-                className="material-symbols-outlined text-[20px] text-secondary"
-              />
-              <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                {`${counts.areas} Associated Research Areas`}
-              </h2>
-            </div>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:text-primary transition-colors font-medium"
-              onClick={() => openTab("areas")}
-            >
-              <span>{page.entityText("View All Research Areas")}</span>
-              <Icon
-                name="chevron_right"
-                className="material-symbols-outlined text-[16px]"
-              />
-            </button>
-          </div>
-          <div className="bg-surface-container-low p-space-md rounded-xl mb-space-md">
-            <div className="flex items-start gap-3">
-              <Icon
-                name="info"
-                className="material-symbols-outlined text-secondary text-[20px] flex-shrink-0 mt-0.5"
-              />
-              <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                {`${counts.areas} research areas are linked to this scholar.`}
-              </p>
-            </div>
-          </div>
-          <RelatedRecords type="researchAreas" />
-        </section>
-        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-          <div className="flex items-center gap-2 mb-space-md">
-            <Icon
-              name="explore"
-              className="material-symbols-outlined text-[20px] text-secondary"
-            />
-            <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-              {page.entityText("Current Research Focus")}
-            </h2>
-          </div>
-          <div className="p-space-lg rounded-xl bg-surface-container-low flex flex-col sm:flex-row items-center sm:items-start gap-space-md text-center sm:text-left">
-            <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline flex-shrink-0 shadow-sm">
-              <Icon
-                name="explore_off"
-                className="material-symbols-outlined text-[28px] text-secondary"
-              />
-            </div>
-            <div className="flex flex-col">
-              <h3 className="font-title-md text-title-md text-on-surface font-semibold">
-                {page.entityText(
-                  " Current research focus has not yet been calculated. ",
-                )}
-              </h3>
-              <p className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-xl">
-                {page.entityText(
-                  " Recent research activity will be available after publication research-area assignment and analysis are completed. ",
-                )}
-              </p>
-              <div className="inline-flex items-center gap-1.5 mt-3 font-label-sm text-label-sm text-outline">
-                <Icon
-                  name="schedule"
-                  className="material-symbols-outlined text-[15px]"
-                />
-                {page.entityText(
-                  " Pending Natural Language Topic Modeling Queue ",
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-      <div className="lg:col-span-4 flex flex-col gap-space-lg">
-        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div className="flex flex-col gap-space-lg min-w-0">        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
           <div className="flex items-center gap-2 mb-space-md">
             <Icon
               name="domain"
@@ -240,8 +162,7 @@ export default function AcademicOverviewSection({counts}) {
             />
             <span>{page.entityText("View University")}</span>
           </Link>
-        </section>
-        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        </section>        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
           <div className="flex items-center justify-between mb-space-md">
             <div className="flex items-center gap-2">
               <Icon
@@ -280,86 +201,50 @@ export default function AcademicOverviewSection({counts}) {
             </div>
             <AcademicSourceLink record={page.entity} scholar={true} className="rc-button secondary" />
           </div>
-        </section>
+        </section></div>
+      </div>
+      <div className="rc-profile-overview-pair">
+        <ResearchFocus key={page.entity?.id} type="researchers" id={page.entity?.id} result={focus} compact />
+        <CitationPublicationChart state={focus} />
+      </div>
+      <div className="rc-profile-related">
         <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-          <div className="flex items-center gap-2 mb-space-md">
-            <Icon
-              name="group_work"
-              className="material-symbols-outlined text-[20px] text-secondary"
-            />
-            <h3 className="font-title-md text-title-md text-on-surface font-semibold">
-              {page.entityText("Explore Related Scholars")}
-            </h3>
-          </div>
-          <div className="p-space-md rounded-xl bg-surface-container-low text-center flex flex-col items-center gap-space-sm mb-space-md">
-            <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-outline">
+          <div className="flex items-center justify-between mb-space-md">
+            <div className="flex items-center gap-2">
               <Icon
-                name="diversity_3"
-                className="material-symbols-outlined text-[22px]"
+                name="category"
+                className="material-symbols-outlined text-[20px] text-secondary"
               />
+              <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
+                {`${counts.areas} Associated Research Areas`}
+              </h2>
             </div>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-xs">
-              {page.entityText(
-                " Related scholars will appear when matching research-area associations are available. ",
-              )}
-            </p>
-          </div>
-          <Link
-            to="/researchers"
-            className="w-full py-2.5 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md font-semibold transition-colors shadow-sm flex items-center justify-center gap-2"
-          >
-            <Icon
-              name="hub"
-              className="material-symbols-outlined text-[18px]"
-            />
-            <span>{page.entityText("Discover Scholars")}</span>
-          </Link>
-        </section>
-        <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <span className="font-label-md text-label-md text-on-surface font-semibold">
-              {page.entityText("Citation Trajectory (Recent)")}
-            </span>
-            <span className="font-label-sm text-label-sm text-outline font-mono">
-              {page.entityText("2,375 Total")}
-            </span>
-          </div>
-          <div className="w-full h-16 pt-2">
-            <svg
-              fill="none"
-              preserveAspectRatio="none"
-              viewBox="0 0 280 40"
-              className="w-full h-full text-secondary overflow-visible"
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:text-primary transition-colors font-medium"
+              onClick={() => openTab("areas")}
             >
-              <path
-                d="M0,35 L40,32 L80,29 L120,24 L160,18 L200,14 L240,8 L280,3"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2.5"
-              ></path>
-              <path
-                d="M0,35 L40,32 L80,29 L120,24 L160,18 L200,14 L240,8 L280,3 L280,40 L0,40 Z"
-                fill="currentColor"
-                fillOpacity="0.08"
-              ></path>
-              <circle
-                cx="280"
-                cy="3"
-                r="3.5"
-                className="fill-secondary"
-              ></circle>
-            </svg>
+              <span>{page.entityText("View All Research Areas")}</span>
+              <Icon
+                name="chevron_right"
+                className="material-symbols-outlined text-[16px]"
+              />
+            </button>
           </div>
-          <div className="flex justify-between items-center text-outline font-label-sm text-label-sm mt-2">
-            <span>{page.entityText("2018")}</span>
-            <span>{page.entityText("2020")}</span>
-            <span>{page.entityText("2022")}</span>
-            <span className="font-semibold text-on-surface">
-              {page.entityText("2024")}
-            </span>
+          <div className="bg-surface-container-low p-space-md rounded-xl mb-space-md">
+            <div className="flex items-start gap-3">
+              <Icon
+                name="info"
+                className="material-symbols-outlined text-secondary text-[20px] flex-shrink-0 mt-0.5"
+              />
+              <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                {`${counts.areas} research areas are linked to this scholar.`}
+              </p>
+            </div>
           </div>
+          <RelatedRecords type="researchAreas" />
         </section>
+        <RelatedScholars state={focus} />
       </div>
       <section className="rc-scholar-publications bg-surface-container-lowest rounded-xl p-space-lg shadow-sm lg:col-span-12 min-w-0">
         <div className="rc-scholar-publications-heading">

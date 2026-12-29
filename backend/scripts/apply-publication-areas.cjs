@@ -23,7 +23,8 @@ async function fingerprint(conn) {
         (SELECT COUNT(*) FROM SCHOLARS) AS SCHOLARS,
         (SELECT COUNT(*) FROM RESEARCH_AREAS) AS AREAS,
         (SELECT COUNT(*) FROM SCHOLAR_RESEARCH_AREAS) AS SCHOLAR_AREAS,
-        (SELECT COUNT(*) FROM SCHOLAR_PUBLICATIONS) AS LINKS
+        (SELECT COUNT(*) FROM SCHOLAR_PUBLICATIONS) AS LINKS,
+        (SELECT COUNT(*) FROM RESEARCH_AREAS WHERE SOURCE = 'MODEL') AS MODEL_AREAS
        FROM DUAL`,
     {},
     { outFormat: oracledb.OUT_FORMAT_OBJECT },
@@ -31,11 +32,25 @@ async function fingerprint(conn) {
   return { publications: result.rows[0], others: others.rows[0] };
 }
 
+function rowCounts(result) {
+  const counts = Array.isArray(result.dmlRowCounts)
+    ? result.dmlRowCounts
+    : result.dmlRowCounts
+      ? Array.from(result.dmlRowCounts)
+      : [];
+  if (counts.length) return counts.reduce((sum, n) => sum + Number(n || 0), 0);
+  return Number(result.rowsAffected || 0);
+}
+
 async function main() {
   const assignmentsFile = process.argv[2];
   if (!assignmentsFile) throw new Error('Assignments JSON path is required');
   const payload = JSON.parse(fs.readFileSync(assignmentsFile, 'utf8'));
-  const updates = payload.assignments.filter((row) => row.researchAreaId);
+  const updates = (payload.assignments || []).filter((row) => {
+    const previous = row.previousResearchAreaId || null;
+    const next = row.researchAreaId || null;
+    return previous !== next;
+  });
 
   const conn = await oracledb.getConnection({
     user: process.env.ORACLE_USER,
@@ -56,20 +71,23 @@ async function main() {
     );
 
     for (const row of updates) {
-      if (!validAreas.has(String(row.researchAreaId))) {
+      if (row.researchAreaId && !validAreas.has(String(row.researchAreaId))) {
         throw new Error(`Unknown research area id ${row.researchAreaId}`);
       }
     }
 
     const sql = `UPDATE PUBLICATIONS
-                    SET RESEARCH_AREA_ID = TO_NUMBER(:areaId)
+                    SET RESEARCH_AREA_ID = CASE
+                      WHEN :areaId IS NULL THEN NULL
+                      ELSE TO_NUMBER(:areaId)
+                    END
                   WHERE PUBLICATION_ID = TO_NUMBER(:publicationId)
-                    AND RESEARCH_AREA_ID IS NULL`;
+                    AND NVL(TO_CHAR(RESEARCH_AREA_ID), 'NULL') <> NVL(:areaId, 'NULL')`;
     let updated = 0;
     const batchSize = 200;
     for (let i = 0; i < updates.length; i += batchSize) {
       const batch = updates.slice(i, i + batchSize).map((row) => ({
-        areaId: String(row.researchAreaId),
+        areaId: row.researchAreaId ? String(row.researchAreaId) : null,
         publicationId: String(row.publicationId),
       }));
       const result = await conn.executeMany(sql, batch, {
@@ -80,30 +98,21 @@ async function main() {
           publicationId: { type: oracledb.STRING, maxSize: 38 },
         },
       });
-      const counts = Array.isArray(result.dmlRowCounts)
-        ? result.dmlRowCounts
-        : result.dmlRowCounts
-          ? Array.from(result.dmlRowCounts)
-          : [];
-      if (counts.length) updated += counts.reduce((sum, n) => sum + Number(n || 0), 0);
-      else updated += Number(result.rowsAffected || 0);
-    }
-
-    if (updated !== updates.length) {
-      await conn.rollback();
-      throw new Error(`Expected ${updates.length} RESEARCH_AREA_ID updates, applied ${updated}. Rolled back.`);
+      updated += rowCounts(result);
     }
 
     await conn.commit();
     const after = await fingerprint(conn);
-
     const unchanged =
       String(before.publications.TOTAL) === String(after.publications.TOTAL) &&
       String(before.publications.ID_SUM) === String(after.publications.ID_SUM) &&
       String(before.publications.YEAR_SUM) === String(after.publications.YEAR_SUM) &&
       String(before.publications.CITATION_SUM) === String(after.publications.CITATION_SUM) &&
       String(before.publications.IMPACT_SUM) === String(after.publications.IMPACT_SUM) &&
-      JSON.stringify(before.others) === JSON.stringify(after.others);
+      String(before.others.SCHOLARS) === String(after.others.SCHOLARS) &&
+      String(before.others.AREAS) === String(after.others.AREAS) &&
+      String(before.others.SCHOLAR_AREAS) === String(after.others.SCHOLAR_AREAS) &&
+      String(before.others.LINKS) === String(after.others.LINKS);
 
     console.log(JSON.stringify({
       requestedUpdates: updates.length,

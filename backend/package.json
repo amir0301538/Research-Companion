@@ -6,7 +6,7 @@
   "scripts": {
     "start:gateway": "nest start api-gateway",
     "start:academic": "nest start academic-service",
-    "start:dev": "concurrently --kill-others --names academic,analytics,recommendation,user,gateway \"npm run start:academic\" \"npm run start:analytics\" \"npm run start:recommendation\" \"npm run start:user\" \"npm run start:gateway\"",
+    "start:dev": "node scripts/stop-stale-backend.cjs && concurrently --kill-others --names academic,analytics,recommendation,user,gateway \"npm run start:academic\" \"npm run start:analytics\" \"npm run start:recommendation\" \"npm run start:user\" \"npm run start:gateway\"",
     "build:gateway": "nest build api-gateway",
     "build:academic": "nest build academic-service",
     "build": "npm run build:gateway && npm run build:academic && npm run build:analytics && npm run build:recommendation && npm run build:user",

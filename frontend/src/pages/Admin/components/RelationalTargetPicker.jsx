@@ -2,7 +2,7 @@ import Icon from "../../../components/common/Icon";
 import { usePage } from "../../../hooks/PageContext";
 
 const entities = [
-  ["HEIS", "Universities", "account_balance", 1],
+  ["HEIS", "HEIs", "account_balance", 1],
   ["RESEARCH_AREAS", "Research Areas", "category", 1],
   ["SCHOLARS", "Scholars", "school", 2],
   ["PUBLICATIONS", "Publications", "menu_book", 3],

@@ -4,7 +4,7 @@ import { api } from "../../services/api";
 import PublicationArea from "../../components/common/PublicationArea";
 import ScholarAvatar from "../../components/common/ScholarAvatar";
 import EmptyState from "../../components/common/EmptyState";
-const titles={researchers:"Scholars",publications:"Publications",'research-areas':"Research areas",universities:"Universities"};
+const titles={researchers:"Scholars",publications:"Publications",'research-areas':"Research areas",universities:"HEIs"};
 export default function SearchPage(){
  const [params,setParams]=useSearchParams(); const query=params.get("q")||"",type=params.get("type")||"",page=Math.max(1,parseInt(params.get("page"),10)||1);const [state,setState]=useState({});const [attempt,setAttempt]=useState(0);const key=JSON.stringify({query,type,page});
  function change(field,value){setParams(old=>{const next=new URLSearchParams(old);if(value)next.set(field,value);else next.delete(field);if(field!=="page")next.delete("page");return next;},{replace:field==='q'});}

@@ -48,7 +48,7 @@ export default function ManageUniversitiesPage() {
                 name="open_in_new"
                 className="material-symbols-outlined text-[18px] text-secondary"
               />
-              <span>{"View University Directory"}</span>
+              <span>{"View HEIs Directory"}</span>
             </button>
             <button
               className="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md shadow-md transition-all"

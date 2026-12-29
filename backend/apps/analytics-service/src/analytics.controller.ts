@@ -1,7 +1,7 @@
 import { Controller, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
-import { AREA_SERIES, AreaSeriesQuery, ComparisonRequest, MetricRequest, PHASE2, RankingRequest } from '@app/contracts';
+import { LIVE_ANALYTICS, AreaActivityQuery, AREA_SERIES, AreaSeriesQuery, ComparisonRequest, MetricRequest, PHASE2, RankingRequest } from '@app/contracts';
 import { AnalyticsService } from './analytics.service';
 import { OracleAnalyticsRepository } from './oracle-analytics.repository';
 const pipe=new ValidationPipe({transform:true,whitelist:true,forbidNonWhitelisted:true,exceptionFactory:()=>new RpcException({code:'BAD_REQUEST',message:'Invalid analytics request'})});
@@ -17,6 +17,8 @@ export class AnalyticsController {
  @MessagePattern(PHASE2.ranking) ranking(@Payload() q:RankingRequest){return this.config.get('DATA_MODE')==='oracle'?this.oracle.ranking(q):this.service.ranking(q);}
  @MessagePattern(PHASE2.comparison) comparison(@Payload() q:ComparisonRequest){return this.config.get('DATA_MODE')==='oracle'?this.oracle.compare(q):this.service.compare(q);}
  @MessagePattern(PHASE2.entityMetrics) metrics(@Payload() q:MetricRequest){return this.config.get('DATA_MODE')==='oracle'?this.oracle.metrics(q):this.service.metrics(q);}
+ @MessagePattern(LIVE_ANALYTICS.activity) activity(@Payload() q:AreaActivityQuery){return this.config.get('DATA_MODE')==='oracle'?this.oracle.areaActivity(q):this.service.areaActivity(q);}
+ @MessagePattern(LIVE_ANALYTICS.focus) focus(@Payload() q:MetricRequest){return this.config.get('DATA_MODE')==='oracle'?this.oracle.researchFocus(q):this.service.researchFocus(q);}
  private series(kind: 'trends' | 'rankings', q: AreaSeriesQuery) {
   if (this.config.get('DATA_MODE') === 'oracle') return this.oracle.areaSeries(kind, q);
   return { source:'mock', data:[], pagination:{ page:q.page ?? 1, limit:q.limit ?? 20, total:0, totalPages:0 } };

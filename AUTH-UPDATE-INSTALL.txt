@@ -1,0 +1,41 @@
+RESEARCH COMPANION — AUTH REDESIGN + EMAIL PASSWORD RECOVERY
+
+This is a targeted update, not a new website.
+1. Back up your existing project. Extract this ZIP into the directory containing
+   your existing frontend and backend folders. Merge folders and replace matching
+   source files only. Keep your existing .env, database, images, data and node_modules.
+2. Open a terminal in backend:
+      npm install nodemailer
+3. Open backend/.env. Copy the variable names from backend/.env.password-reset.example
+   and enter your own SMTP details.
+   For Gmail: enable two-step verification if needed, create a Google App Password
+   if supported on your account, and use that for SMTP_PASS. The sender address
+   should be authorized by your mail provider. Do not use your regular password.
+   Port 587 uses STARTTLS; port 465 uses TLS.
+   Existing Oracle config and JWT_SECRET must remain unchanged.
+   Oracle account updates require ORACLE_WRITES_ENABLED=true (already required
+   for signup). No new Oracle table is needed for this version.
+4. Stop previously running backend and frontend servers. Restart:
+      backend:  npm run start:dev
+      frontend: npm run dev
+   Sign out and sign back in after applying the update (older tokens lack the
+   new credential-version claim).
+5. Open login -> Forgot password? -> enter the registered email -> Send code.
+   Check inbox/spam; enter the eight-digit code and a matching new password
+   of at least 12 characters. Sign in with the new password.
+   Requests give the same response for registered/unknown emails to avoid
+   disclosing whether an account exists. SMTP errors are logged without codes.
+   Codes expire after 10 minutes, allow 5 attempts, and cannot be reused.
+   Resend is limited to once per minute, four requests per hour per address.
+   Old sessions become invalid after a password reset.
+   The short-lived code store is intentionally single-instance/in-memory;
+   restarting user-service invalidates pending codes. For multiple server
+   instances use a shared persistent, expiring challenge store.
+
+CHECKS
+Frontend JSX syntax validated. OTP lifecycle checked locally (format, expiry,
+single use, cooldown, attempt limits, unknown account and session fingerprint).
+Full application build and live delivery/Oracle reset require your installed
+dependencies, configured mail provider and running database; not verified here.
+
+No credentials, actual email codes, or personal records are packaged.

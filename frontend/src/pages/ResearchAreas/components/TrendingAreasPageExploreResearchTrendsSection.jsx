@@ -62,7 +62,7 @@ export default function ExploreResearchTrendsSection() {
               aria-label="University"
               name="university"
             >
-              <option value="">{"All Universities (4 institutions)"}</option>
+              <option value="">{"All HEIs (4 institutions)"}</option>
               <option value="hamdard">{"Hamdard University"}</option>
               <option value="riphah">
                 {"Riphah International University"}

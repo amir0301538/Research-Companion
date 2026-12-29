@@ -180,7 +180,7 @@ export default function ResearchProcessingPipelineSection() {
               />
             </div>
             <h4 className="font-title-md text-title-md text-primary mb-1">
-              {"Influential Universities"}
+              {"Influential HEIs"}
             </h4>
             <p className="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
               {

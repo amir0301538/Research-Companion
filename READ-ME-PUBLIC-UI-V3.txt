@@ -1,0 +1,20 @@
+RESEARCH COMPANION - PUBLIC UI CONSISTENCY V3
+
+Apply after the previously installed Scholar Analytics UI Fix V2. This update is frontend-only.
+
+INSTALL
+1. Stop frontend terminal with Ctrl+C; backup your current RC Website folder.
+2. Extract ZIP contents into RC Website, the root containing frontend and backend. Replace existing files.
+3. In frontend run npm run dev; then Ctrl+F5 in the browser. No backend restart, packages, SQL queries or migration required.
+
+Changes:
+- Home dataset cards and their existing rolling-digit animation are now shared by academic metrics, publications, research areas, HEI profiles, trending stats and personal summary cards.
+- Catalogue badge contrast, balanced last rows, darker publication metadata, hidden internal publication ID, removed redundant classification/assignment blocks.
+- Scholar overview uses aligned rows with full-width areas and related scholar cards; citation hover displays only the value.
+- Comparison has a single searchable dropdown that loads all catalogue pages, excluding selected records. Both scholar and HEI selection use it.
+- Directory view buttons show active grid/list state. Removed static active sort text.
+- HEI related publications use a two-column card layout at desktop widths.
+- Removed visible image-source link and redundant analytics-page panels; no photo asset or existing attribution files deleted.
+- HEI location uses an explicit map marker for recorded coordinates or when the configured Google Maps geocoder can match a campus. Otherwise displays a named campus search, clearly marked as unverified. An exact marker cannot be guaranteed without usable campus-coordinates or a successful map lookup. No guessed coordinates are used.
+
+Verification: 283 frontend JavaScript/JSX source files successfully parsed and local imports validated. Shared cards and value-only citation tooltip rendered in React, recorded-coordinate helper checked. Full Vite production build is unavailable in this Linux workspace because the supplied Windows node_modules lack Linux native bindings. Live browser and map geocoder require verification on the user's PC.

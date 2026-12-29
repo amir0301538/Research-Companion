@@ -1,0 +1,23 @@
+RESEARCH COMPANION - GRAPHS AND RELATED SCHOLARS FIX
+
+Apply to the latest working version with the Dynamic Analytics update and Backend Repair already installed.
+
+1. Stop both backend and frontend terminals (Ctrl+C).
+2. Back up your current RC Website folder.
+3. Open this ZIP, extract its CONTENTS into RC Website (the folder containing backend and frontend), not inside either one. Allow replacement of existing files.
+4. Start the updated backend using START-UPDATED-BACKEND.cmd from RC Website, or open a terminal inside backend and run npm run start:dev.
+5. In a separate terminal inside frontend, run npm run dev.
+6. Refresh the site with Ctrl+F5. Open analytics, trending areas and a scholar profile.
+
+No SQL migration, new dependencies or database data replacement required.
+This is a source-only patch. The existing .env, data and uploaded media are not included or modified.
+Keep the previously installed analytics route/controller/contracts.
+
+What changed:
+- Research area selection uses one dropdown.
+- Publication years and top classified research areas have real charts; trending area filters also chart selected results.
+- Scholar/HEI focus shows compact stacked bars. Research area names no longer have adjacent numbers.
+- Citation chart uses actual current citations summed by paper publication year, NOT historical citations received each year. Unknown counts stay unknown.
+- Up to five related scholars ranked by shared classified areas and then matched papers. No artificial fallback results in Oracle mode.
+
+Verification: 13 backend tests passed, backend TypeScript check passed, 283 frontend source files parsed and local imports checked. Live Oracle instance and Windows browser not available here; verify after restart.

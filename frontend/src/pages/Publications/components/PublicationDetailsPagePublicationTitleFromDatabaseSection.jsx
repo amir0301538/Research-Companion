@@ -87,11 +87,6 @@ export default function PublicationTitleFromDatabaseSection() {
               className="px-3 py-2 rounded-lg"
             />
           </div>
-          <AcademicSourceLink
-            record={page.entity}
-            scholar={false}
-            className="px-3 py-2 rounded-lg"
-          />
         </div>
       </div>
     </div>

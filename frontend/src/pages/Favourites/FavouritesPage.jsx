@@ -1,3 +1,4 @@
+import AcademicMetrics from "../../components/common/AcademicMetrics";
 import Icon from "../../components/common/Icon";
 import { Link } from "react-router-dom";
 import FavouritesCollection from "../../pages/Favourites/components/FavouritesCollection";
@@ -63,66 +64,10 @@ export default function FavouritesPage() {
           </div>
         </div>
         <div className="flex flex-col gap-space-md mb-space-xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-            <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex items-start gap-space-md relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-xl bg-surface-container-low text-secondary flex items-center justify-center flex-shrink-0">
-                <Icon
-                  name="groups"
-                  className="material-symbols-outlined text-[26px]"
-                />
-              </div>
-              <div className="flex flex-col flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">
-                    {"Favourite Scholars"}
-                  </span>
-                  <span className="font-label-sm text-label-sm bg-surface-container-low text-secondary px-2 py-0.5 rounded-full font-medium">
-                    {"Personal List"}
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-space-xs mt-1">
-                  <span className="font-headline-xl text-headline-xl text-primary font-bold leading-none">
-                    {page.favouriteCounts.researchers}
-                  </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant">
-                    {"scholars archived"}
-                  </span>
-                </div>
-                <p className="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                  {"Scholars saved to your personal reading list"}
-                </p>
-              </div>
-            </div>
-            <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex items-start gap-space-md relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-xl bg-surface-container-low text-on-tertiary-container flex items-center justify-center flex-shrink-0">
-                <Icon
-                  name="menu_book"
-                  className="material-symbols-outlined text-[26px]"
-                />
-              </div>
-              <div className="flex flex-col flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">
-                    {"Favourite Publications"}
-                  </span>
-                  <span className="font-label-sm text-label-sm bg-surface-container-low text-on-tertiary-container px-2 py-0.5 rounded-full font-medium">
-                    {"Reading Queue"}
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-space-xs mt-1">
-                  <span className="font-headline-xl text-headline-xl text-primary font-bold leading-none">
-                    {page.favouriteCounts.publications}
-                  </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant">
-                    {"publications cited"}
-                  </span>
-                </div>
-                <p className="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                  {"Research publications saved for reference"}
-                </p>
-              </div>
-            </div>
-          </div>
+          <AcademicMetrics items={[
+            ["Favourite Scholars",page.favouriteCounts.researchers,"groups","Scholars saved to your personal list."],
+            ["Favourite Publications",page.favouriteCounts.publications,"bookmark","Publications saved to your reading list."]
+          ]}/>
           <div className="px-space-md py-space-sm rounded-xl bg-surface-container-low text-on-surface-variant flex items-center gap-space-sm shadow-sm">
             <Icon
               name="verified_user"
@@ -239,10 +184,10 @@ export default function FavouritesPage() {
               </select>
             </div>
             <div className="flex items-center bg-surface-container-low p-1 rounded-xl">
-              <button
+              <button aria-pressed={page.view === "grid"}
                 id="grid-view-btn"
                 title="Grid View"
-                className="p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm"
+                className="rc-view-mode p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm"
                 type="button"
                 onClick={() => page.setView("grid")}
                 aria-label="Grid View"
@@ -252,10 +197,10 @@ export default function FavouritesPage() {
                   className="material-symbols-outlined text-[20px]"
                 />
               </button>
-              <button
+              <button aria-pressed={page.view === "list"}
                 id="list-view-btn"
                 title="List View"
-                className="p-1.5 rounded-lg text-outline hover:text-primary transition-colors"
+                className="rc-view-mode p-1.5 rounded-lg text-outline hover:text-primary transition-colors"
                 type="button"
                 onClick={() => page.setView("list")}
                 aria-label="List View"

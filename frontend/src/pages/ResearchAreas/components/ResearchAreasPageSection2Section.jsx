@@ -47,9 +47,9 @@ export default function Section2Section() {
           Manage interests
         </Link>
         <div className="flex items-center h-11 p-1 bg-surface-container-low rounded-lg">
-          <button
+          <button aria-pressed={page.view === "grid"}
             aria-label="Grid View"
-            className="px-2.5 py-1.5 rounded-md bg-surface-container-lowest text-primary shadow-xs"
+            className="rc-view-mode px-2.5 py-1.5 rounded-md bg-surface-container-lowest text-primary shadow-xs"
             type="button"
             onClick={() => page.setView("grid")}
           >
@@ -58,9 +58,9 @@ export default function Section2Section() {
               className="material-symbols-outlined text-[18px] leading-none"
             />
           </button>
-          <button
+          <button aria-pressed={page.view === "list"}
             aria-label="List View"
-            className="px-2.5 py-1.5 rounded-md text-outline hover:text-on-surface transition-colors"
+            className="rc-view-mode px-2.5 py-1.5 rounded-md text-outline hover:text-on-surface transition-colors"
             type="button"
             onClick={() => page.setView("list")}
           >

@@ -32,9 +32,10 @@ class ScholarMedia {
   }
 
   private async scan() {
-    if (!this.directory) return null;
+    const candidates = [this.directory, resolve(process.cwd(), '../frontend/public/uploads/scholars')].filter((p):p is string=>Boolean(p));
+    for(const candidate of candidates) {
     try {
-      const root = await realpath(this.directory);
+      const root = await realpath(candidate);
       const entries = await readdir(root, { withFileTypes: true });
       const names = new Map<string, string[]>();
       for (const entry of entries) {
@@ -53,8 +54,10 @@ class ScholarMedia {
       }
       return { root, names };
     } catch {
-      return null;
+      // Try the bundled profile images when the old scraper directory is unavailable.
     }
+    }
+    return null;
   }
 
   private index() {

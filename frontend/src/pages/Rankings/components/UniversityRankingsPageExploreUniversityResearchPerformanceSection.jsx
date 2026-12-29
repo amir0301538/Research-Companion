@@ -14,7 +14,7 @@ export default function ExploreUniversityResearchPerformanceSection() {
               className="material-symbols-outlined text-secondary text-[22px]"
             />
             <h2 className="font-headline-sm text-headline-sm text-primary">
-              {"Explore University Research Performance"}
+              {"Explore HEIs Performance"}
             </h2>
           </div>
           <p className="font-body-md text-body-md text-on-surface-variant pl-7">

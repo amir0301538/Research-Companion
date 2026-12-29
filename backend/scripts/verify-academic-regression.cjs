@@ -171,10 +171,10 @@ async function main() {
         )
       ).rows;
     report.columns = await query(
-      "SELECT TABLE_NAME,COLUMN_NAME,DATA_TYPE FROM USER_TAB_COLUMNS WHERE TABLE_NAME IN ('HEIS','SCHOLARS','SCHOLARS_EXT','PUBLICATIONS','PUBLICATIONS_EXT','SCHOLAR_PUBLICATIONS','SCHOLAR_RESEARCH_AREAS','RESEARCH_AREAS') ORDER BY TABLE_NAME,COLUMN_ID",
+      "SELECT TABLE_NAME,COLUMN_NAME,DATA_TYPE FROM USER_TAB_COLUMNS WHERE TABLE_NAME IN ('HEIS','SCHOLARS','PUBLICATIONS','SCHOLAR_PUBLICATIONS','SCHOLAR_RESEARCH_AREAS','RESEARCH_AREAS') ORDER BY TABLE_NAME,COLUMN_ID",
     );
     report.foreignKeys = await query(
-      "SELECT c.TABLE_NAME,cc.COLUMN_NAME,r.TABLE_NAME REFERENCED_TABLE FROM USER_CONSTRAINTS c JOIN USER_CONS_COLUMNS cc ON cc.CONSTRAINT_NAME=c.CONSTRAINT_NAME JOIN USER_CONSTRAINTS r ON r.CONSTRAINT_NAME=c.R_CONSTRAINT_NAME WHERE c.CONSTRAINT_TYPE='R' AND c.TABLE_NAME IN ('SCHOLARS','SCHOLARS_EXT','PUBLICATIONS_EXT','SCHOLAR_PUBLICATIONS','SCHOLAR_RESEARCH_AREAS')",
+      "SELECT c.TABLE_NAME,cc.COLUMN_NAME,r.TABLE_NAME REFERENCED_TABLE FROM USER_CONSTRAINTS c JOIN USER_CONS_COLUMNS cc ON cc.CONSTRAINT_NAME=c.CONSTRAINT_NAME JOIN USER_CONSTRAINTS r ON r.CONSTRAINT_NAME=c.R_CONSTRAINT_NAME WHERE c.CONSTRAINT_TYPE='R' AND c.TABLE_NAME IN ('SCHOLARS','SCHOLAR_PUBLICATIONS','SCHOLAR_RESEARCH_AREAS')",
     );
     const scholars = await query(
       "SELECT SCHOLAR_ID,HEI_ID,H_INDEX,SCHOLAR_PROFILE_URL FROM SCHOLARS",
@@ -343,10 +343,7 @@ async function main() {
       );
     const identities = has("SCHOLARS", "GOOGLE_SCHOLAR_ID")
       ? await query("SELECT SCHOLAR_ID,GOOGLE_SCHOLAR_ID FROM SCHOLARS")
-      : has("SCHOLARS_EXT", "SCHOLAR_ID") &&
-          has("SCHOLARS_EXT", "GOOGLE_SCHOLAR_ID")
-        ? await query("SELECT SCHOLAR_ID,GOOGLE_SCHOLAR_ID FROM SCHOLARS_EXT")
-        : [];
+      : [];
     report.scholarSources = [];
     for (const s of await all("researchers")) {
       const direct = scholars.find((row) => String(row.SCHOLAR_ID) === s.id),
@@ -376,7 +373,7 @@ async function main() {
       });
     }
     const directPublications = new Map();
-    for (const table of ["PUBLICATIONS", "PUBLICATIONS_EXT"]) {
+    for (const table of ["PUBLICATIONS"]) {
       const columns = report.columns
         .filter(
           (c) =>
@@ -394,11 +391,7 @@ async function main() {
           values = directPublications.get(id) || {};
         for (const column of columns)
           if (
-            row[column] != null &&
-            (values[column] == null ||
-              (table === "PUBLICATIONS_EXT" &&
-                values[column] > row[column] &&
-                !has("PUBLICATIONS", column)))
+            row[column] != null && values[column] == null
           )
             values[column] = row[column];
         directPublications.set(id, values);

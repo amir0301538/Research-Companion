@@ -10,12 +10,13 @@ import { AcademicController } from './academic.controller';
 import { ClassificationController } from './classification.controller';
 import { ClassificationService } from './classification.service';
 import { ClassificationRepository } from './classification.repository';
+import { AreaSuggestionService } from './area-suggestion.service';
 import { AcademicService, UNIVERSITY_REPOSITORY, MockUniversityRepository, UniversityRepository } from './academic.service';
 @Module({
  imports: [ConfigModule.forRoot({ isGlobal: true, validate: env => validateConfig(env, 'academic') }), OracleModule, JwtModule.register({})],
  controllers: [AcademicController, CatalogController, ClassificationController],
  providers: [
-  AcademicService, CatalogService, OracleCatalogRepository, ClassificationService, ClassificationRepository,
+  AcademicService, CatalogService, OracleCatalogRepository, ClassificationService, ClassificationRepository, AreaSuggestionService,
   {
    provide: UNIVERSITY_REPOSITORY,
    inject: [ConfigService, OracleCatalogRepository],

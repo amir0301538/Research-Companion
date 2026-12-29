@@ -49,7 +49,7 @@ export default function DatasetStructureOverviewSection() {
                   <tr className="hover:bg-surface-container-low/60 transition-colors">
                     <td className="py-2.5 px-3 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-secondary"></span>
-                      <span>{"Universities"}</span>
+                      <span>{"HEIs"}</span>
                     </td>
                     <td className="py-2.5 px-3 font-mono text-[12px] text-on-surface-variant">
                       {"UNIVERSITIES"}

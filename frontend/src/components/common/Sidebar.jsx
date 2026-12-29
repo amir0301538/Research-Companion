@@ -14,14 +14,14 @@ const scholarGroups = [
       ["/research-areas", "explore", "Research Areas"],
       ["/researchers", "group", "Scholars"],
       ["/publications", "auto_stories", "Publications"],
-      ["/universities", "apartment", "Universities"],
+      ["/universities", "apartment", "HEIs"],
     ],
   ],
   [
     "Research Intelligence",
     [
       ["/rankings/researchers", "military_tech", "Influential Scholars"],
-      ["/rankings/universities", "account_balance", "Influential Universities"],
+      ["/rankings/universities", "account_balance", "Influential HEIs"],
       ["/analytics", "bar_chart", "Research Analytics"],
       ["/trends", "trending_up", "Trending Areas"],
     ],
@@ -38,22 +38,19 @@ const scholarGroups = [
   ["Account", [["/profile", "account_circle", "My Profile"]]],
 ];
 const adminGroups = [
-  [
-    "Administration",
-    [
-      ["/admin", "grid_view", "Dashboard"],
-      ["/admin/researchers", "school", "Manage Scholars"],
-      ["/admin/publications", "menu_book", "Manage Publications"],
-      ["/admin/universities", "account_balance", "Manage Universities"],
-      ["/admin/research-areas", "category", "Manage Research Areas"],
-      ["/admin/acquisition", "travel_explore", "Google Scholar Data"],
-      ["/admin/import", "file_upload", "Dataset Import"],
-      ["/admin/quality", "verified", "Data Quality Review"],
-      ["/admin/assignments", "hub", "Publication Assignment"],
-      ["/admin/classification", "category", "Publication Classification"],
-      ["/admin/processing", "query_stats", "Analytics & Recommendations"],
-    ],
-  ],
+ ["Overview", [["/admin","grid_view","Dashboard"]]],
+ ["Academic catalog", [
+ ["/admin/researchers","school","Manage Scholars"],
+ ["/admin/publications","menu_book","Manage Publications"],
+ ["/admin/universities","account_balance","Manage Universities"],
+ ["/admin/research-areas","category","Manage Research Areas"]]],
+ ["Data operations", [
+ ["/admin/acquisition","travel_explore","Google Scholar Data"],
+ ["/admin/import","file_upload","Dataset Import"],
+ ["/admin/quality","verified","Data Quality Review"],
+ ["/admin/assignments","hub","Publication Assignment"],
+ ["/admin/classification","category","Publication Classification"]]],
+ ["Intelligence", [["/admin/processing","query_stats","Analytics & Recommendations"]]],
 ];
 
 export default function Sidebar({ admin = false }) {

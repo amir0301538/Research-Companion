@@ -1,4 +1,4 @@
-import { academicSource } from "../../utils/academicSource";
+import { academicSourceDestination } from "../../utils/academicSource";
 import { useEffect, useRef, useState } from "react";
 import {
   accountError,
@@ -449,11 +449,11 @@ export default function PageController({ name, children }) {
     }
     if (action === "save") return save(payload.label);
     if (action === "source") {
-      const url = academicSource(
+      const destination = academicSourceDestination(
         payload.record || entity || {},
         type === "researchers",
       );
-      if (url) return window.open(url, "_blank", "noopener,noreferrer");
+      if (destination) return window.open(destination.url, "_blank", "noopener,noreferrer");
       return explain(
         "Academic source unavailable",
         "This record has no verified source link.",
@@ -499,7 +499,7 @@ export default function PageController({ name, children }) {
         const types = {
           Scholars: "researchers",
           Publications: "publications",
-          Universities: "universities",
+          HEIs: "universities",
           "Research Areas": "research-areas",
         };
         const params = new URLSearchParams();

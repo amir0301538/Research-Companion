@@ -13,7 +13,7 @@ import SaveRecommendation from "./SaveRecommendation";
 const labels = {
   researchers: "Researchers",
   publications: "Publications",
-  universities: "Universities",
+  universities: "HEIs",
 };
 
 export default function ProvisionalRecommendations() {

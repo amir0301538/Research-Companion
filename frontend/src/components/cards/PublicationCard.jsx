@@ -7,13 +7,10 @@ import PublicationArea from "../common/PublicationArea";
 export default function PublicationCard({ record }) {
   const page = usePage();
   return (
-    <article className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
+    <article className="rc-publication-card min-w-0 bg-surface-container-lowest rounded-2xl p-space-md shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm font-medium">
-              {record.id.toUpperCase()}
-            </span>
             <PublicationArea record={record} />
           </div>
         </div>
@@ -24,7 +21,7 @@ export default function PublicationCard({ record }) {
           <span className="font-body-sm text-body-sm text-on-surface-variant">
             {"Linked scholars:"}
           </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-medium">
+          <span className="inline-flex flex-wrap items-center gap-1 px-2.5 py-0.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-medium">
             <Icon
               name="person"
               className="material-symbols-outlined text-[14px] text-secondary"
@@ -33,7 +30,7 @@ export default function PublicationCard({ record }) {
           </span>
 
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-3 bg-surface-container-low/40 rounded-xl p-3">
+        <div className="rc-publication-meta grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 rounded-xl p-3">
           <div>
             <span className="font-label-sm text-label-sm text-outline uppercase tracking-wider block">
               {"Year"}
@@ -67,8 +64,8 @@ export default function PublicationCard({ record }) {
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between pt-4 mt-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 pt-4 mt-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={"/publications/" + record.id}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-md text-label-md font-semibold transition-colors"

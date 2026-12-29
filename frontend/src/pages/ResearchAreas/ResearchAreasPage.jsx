@@ -55,7 +55,7 @@ export default function ResearchAreasPage() {
             <h2 className="font-headline-sm text-headline-sm text-primary">
               {"Available Research Areas"}
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-primary-container font-label-sm text-label-sm font-semibold">
+            <span className="rc-catalogue-pill px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
               {"Research-area catalogue"}
             </span>
           </div>
@@ -64,23 +64,9 @@ export default function ResearchAreasPage() {
             <span className="font-semibold text-primary">{"Name A–Z"}</span>
           </div>
         </div>
-        <div className="mb-space-lg px-4 py-2.5 rounded-xl bg-surface-container-low flex items-center gap-2.5 text-on-surface-variant">
-          <Icon
-            name="info"
-            className="material-symbols-outlined text-secondary text-[20px]"
-          />
-          <span className="font-body-sm text-body-sm">
-            <strong className="font-medium text-primary">
-              {"Current research taxonomy:"}
-            </strong>
-            {
-              " Scholar counts reflect declared associations. Publication counts reflect saved research-area assignments. "
-            }
-          </span>
-        </div>
         <CatalogCollection
           type="researchAreas"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter mb-space-xl"
+          className="rc-area-catalog-grid mb-space-xl"
         />
         <div className="relative overflow-hidden rounded-xl bg-primary-container text-on-primary p-space-lg mb-space-xl shadow-md">
           <div className="absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-secondary/20 blur-2xl pointer-events-none"></div>

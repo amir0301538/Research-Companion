@@ -1,0 +1,7 @@
+.chrome_profile/
+__pycache__/
+*.pyc
+output/
+.venv/
+
+output_user_exports/

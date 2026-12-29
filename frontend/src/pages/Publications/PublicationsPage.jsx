@@ -1,12 +1,15 @@
+import AcademicMetrics from "../../components/common/AcademicMetrics";
 import PublicationResultsSection from "./components/PublicationsPagePublicationResultsSection";
 import Icon from "../../components/common/Icon";
 import { usePage } from "../../hooks/PageContext";
+import { usePublicationCount } from "../../hooks/usePublicationCount";
 import { useDatasetOverview } from "../../hooks/useDatasetOverview";
 import { Link } from "react-router-dom";
 
 export default function PublicationsPage() {
   const page = usePage();
   const overview = useDatasetOverview();
+  const classified = usePublicationCount({classified:true});
   return (
     <main className="flex-1 pt-[72px] bg-background w-full px-margin-desktop py-space-xl">
       <div className="flex flex-col w-full">
@@ -48,99 +51,11 @@ export default function PublicationsPage() {
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md mb-space-lg">
-          <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">
-                {"Available Publications"}
-              </span>
-              <span className="font-headline-lg text-headline-lg text-primary font-bold mt-1 tracking-tight">
-                {overview?.publications ?? "—"}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
-                <Icon
-                  name="auto_stories"
-                  className="material-symbols-outlined text-[14px] text-secondary"
-                />
-                {" Primary harvested records "}
-              </span>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
-              <Icon
-                name="library_books"
-                className="material-symbols-outlined text-[26px]"
-              />
-            </div>
-          </div>
-          <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">
-                {"Associated Scholars"}
-              </span>
-              <span className="font-headline-lg text-headline-lg text-primary font-bold mt-1 tracking-tight">
-                {overview?.researchers ?? "—"}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
-                <Icon
-                  name="verified"
-                  className="material-symbols-outlined text-[14px] text-secondary"
-                />
-                {" Institutional mentors "}
-              </span>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
-              <Icon
-                name="school"
-                className="material-symbols-outlined text-[26px]"
-              />
-            </div>
-          </div>
-          <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">
-                {"Classification"}
-              </span>
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="font-headline-lg text-headline-lg text-error font-bold tracking-tight">
-                  <Link className="text-secondary text-title-md" to="/research-areas">Explore research areas</Link>
-                </span>
-                <span className="font-title-md text-title-md text-on-surface-variant">
-                </span>
-              </div>
-              <span className="font-body-sm text-body-sm text-outline flex items-center gap-1 mt-0.5">
-                <span className="inline-block w-2 h-2 rounded-full bg-error animate-pulse"></span>
-                {" Filter the catalogue by recorded research area "}
-              </span>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant">
-              <Icon
-                name="category"
-                className="material-symbols-outlined text-[26px]"
-              />
-            </div>
-          </div>
-        </div>
-        <div className="bg-surface-container-low rounded-xl p-4 mb-space-lg flex items-start gap-space-md shadow-sm">
-          <div className="p-2 rounded-lg bg-surface-container-high text-secondary flex-shrink-0">
-            <Icon
-              name="pending_actions"
-              className="material-symbols-outlined text-[22px]"
-            />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-title-md text-title-md text-primary font-semibold">
-              {"Research area assignments"}
-            </h3>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-0.5">
-              {
-                "Publications with no research area assignment can still be explored by title, scholar, year, venue, and citations."
-              }
-            </p>
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold flex-shrink-0 self-center">
-            {" Phase 1 Discovery "}
-          </span>
-        </div>
+        <AcademicMetrics items={[
+          ["Available Publications",overview?.publications,"library_books","Indexed publication records."],
+          ["Classified Publications",classified,"category","Publications assigned to a research area."],
+          ["Associated Scholars",overview?.researchers,"school","Scholar profiles in the dataset."]
+        ]}/>
         <div className="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm mb-space-lg">
           <div className="relative flex flex-col md:flex-row items-center gap-space-sm">
             <div className="relative flex-1 w-full flex items-center">

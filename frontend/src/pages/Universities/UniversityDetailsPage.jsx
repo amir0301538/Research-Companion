@@ -1,3 +1,6 @@
+import {useEffect,useRef,useState} from "react";
+import {loadGoogleMaps} from "../Home/components/LandingExperience";
+import ResearchFocus from "../../components/ui/ResearchFocus";
 import DetailReturn from "../../components/common/DetailReturn";
 import Icon from "../../components/common/Icon";
 import { Link, useSearchParams } from "react-router-dom";
@@ -8,57 +11,47 @@ import { campusProfile } from "./campusProfiles";
 import RelatedRecords from "../../components/cards/RelatedRecords";
 import UniversityMetricsNotice from "../../components/common/UniversityMetricsNotice";
 
-// Use the same Google Maps query approach as the homepage university map.
-function UniversityLocation({ record }) {
-  const name = String(record?.name ?? "").trim();
-  const city = String(record?.city || record?.location || "").trim();
-  if (!name) return null;
-  const query = [name, city, "Pakistan"]
-    .filter(Boolean)
-    .filter((part, index, all) => all.findIndex(value => value.toLowerCase() === part.toLowerCase()) === index)
-    .join(", ");
-  const encodedQuery = encodeURIComponent(query);
-  return (
-    <section
-      aria-labelledby="university-location-heading"
-      className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 mt-6"
-      style={{ borderColor: "var(--rc-edge)" }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="flex items-center justify-center rounded-xl p-3" style={{ background: "var(--rc-soft)", color: "var(--rc-accent-strong)" }}>
-            <Icon name="location_on" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="university-location-heading" className="text-xl font-semibold text-primary">University Location</h2>
-            <p className="text-sm mt-1" style={{ color: "var(--rc-muted)" }}>{name}{city ? ` · ${city}` : ""}</p>
-          </div>
-        </div>
-        <a
-          className="rc-button primary inline-flex items-center gap-2"
-          href={`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon name="map" /> Open in Google Maps <Icon name="open_in_new" />
-        </a>
-      </div>
-      <div className="overflow-hidden rounded-xl border" style={{ borderColor: "var(--rc-edge)", background: "var(--rc-soft)" }}>
-        <iframe
-          key={query}
-          title={`Google Maps location of ${name}`}
-          src={`https://maps.google.com/maps?q=${encodedQuery}&z=15&output=embed`}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          allowFullScreen
-          style={{ display: "block", width: "100%", height: "clamp(320px, 38vw, 460px)", border: 0 }}
-        />
-      </div>
-      <p className="text-sm mt-3" style={{ color: "var(--rc-muted)" }}>
-        Map results are based on the university name and recorded location. Use Google Maps to confirm the campus and get directions.
-      </p>
-    </section>
-  );
+// Use a real point from the database or a matching campus geocode. Never pin a city centre.
+export function recordedCampusPoint(record){
+  const valid=(lat,lng)=>lat!=null&&lng!=null&&String(lat).trim()!==""&&String(lng).trim()!==""&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lng))<=180;
+  if(valid(record?.latitude,record?.longitude))return {lat:Number(record.latitude),lng:Number(record.longitude)};
+  const match=String(record?.location??"").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  return match&&valid(match[1],match[2])?{lat:Number(match[1]),lng:Number(match[2])}:null;
+}
+function UniversityLocation({record}){
+  const host=useRef(null),[result,setResult]=useState(null);
+  const name=String(record?.name??"").trim(),city=String(record?.city??"").trim(),location=String(record?.location??"").trim();
+  const point=recordedCampusPoint(record);
+  const address=location&&!point&&location.toLowerCase()!==city.toLowerCase()?location:"";
+  const query=[name,address,city,"Pakistan"].filter(Boolean).filter((part,index,all)=>all.findIndex(v=>v.toLowerCase()===part.toLowerCase())===index).join(", ");
+  const encodedQuery=encodeURIComponent(query);
+  const key=import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  const matched=result?.query===query?result:null;
+  useEffect(()=>{
+    if(!name||point||!key)return;
+    let active=true;
+    loadGoogleMaps().then(async maps=>{
+      const {results}=await new maps.Geocoder().geocode({address:query,componentRestrictions:{country:"PK"}});
+      // Reject locality-only or approximate results; they are not verified campuses.
+      const found=results.find(r=>!r.partial_match&&r.geometry?.location_type!=="APPROXIMATE"&&r.types?.some(t=>["university","establishment","point_of_interest"].includes(t)));
+      if(!active)return;
+      if(found)setResult({query,point:{lat:found.geometry.location.lat(),lng:found.geometry.location.lng()},address:found.formatted_address,placeId:found.place_id});
+      else setResult({query,unverified:true});
+    }).catch(()=>{if(active)setResult({query,unverified:true})});
+    return()=>{active=false};
+  },[name,query,key,point?.lat,point?.lng]);
+  const verified=point??matched?.point;
+  // Coordinate embed includes an explicit marker. The free named-place embed is a lookup, not a fabricated pin.
+  const osm=verified?`https://www.openstreetmap.org/export/embed.html?bbox=${verified.lng-.006}%2C${verified.lat-.004}%2C${verified.lng+.006}%2C${verified.lat+.004}&layer=mapnik&marker=${verified.lat}%2C${verified.lng}`:null;
+  const mapQuery=verified?`${verified.lat},${verified.lng}`:query;
+  const link=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}${matched?.placeId?"&query_place_id="+encodeURIComponent(matched.placeId):""}`;
+  if(!name)return null;
+  return <section aria-labelledby="university-location-heading" className="rc-campus-map rounded-2xl bg-surface-container-lowest border p-5 sm:p-7 mt-6">
+    <header className="flex flex-wrap items-center justify-between gap-4 mb-4"><div className="flex items-center gap-3 min-w-0"><span className="rc-campus-map-icon"><Icon name="location_on"/></span><div><h2 id="university-location-heading" className="text-xl font-semibold text-primary">HEI Location</h2><p className="text-sm text-on-surface-variant">{name}{city?` · ${city}`:""}</p></div></div><a className="rc-button primary inline-flex items-center gap-2" href={link} target="_blank" rel="noopener noreferrer"><Icon name="map"/> Open in Google Maps <Icon name="open_in_new"/></a></header>
+    <div className="rc-campus-map-frame" ref={host}>
+      <iframe key={mapQuery} title={`Map of ${name}`} src={osm??`https://maps.google.com/maps?q=${encodedQuery}&t=m&z=17&hl=en&iwloc=A&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
+    </div>
+  </section>;
 }
 
 export default function UniversityDetailsPage() {
@@ -70,7 +63,7 @@ export default function UniversityDetailsPage() {
     : "publications";
   return (
     <main className="rc-detail-main px-4 sm:px-8 pb-10 min-w-0">
-      <DetailReturn to="/universities" label="Back to Universities" />
+      <DetailReturn to="/universities" label="Back to HEIs" />
       <section className="rc-detail-hero rounded-2xl bg-white border border-slate-200 p-6 sm:p-8">
         <UniversityCover key={entity.id + ":" + (profile?.photo || "none")} record={entity} profile={profile} />
         <div className="rc-campus-intro">
@@ -165,11 +158,7 @@ export default function UniversityDetailsPage() {
           }
         />
       </section>
-      {profile?.slug && (
-        <div className="mt-4 text-right text-xs" style={{ color: "var(--rc-muted)" }}>
-          <a className="underline" href={`${import.meta.env.BASE_URL}uploads/universities/PHOTO-CREDITS.txt`} target="_blank" rel="noreferrer">Image sources and licenses</a>
-        </div>
-      )}
+      <ResearchFocus key={entity.id} type="universities" id={entity.id} />
       <UniversityLocation record={entity} />
     </main>
   );

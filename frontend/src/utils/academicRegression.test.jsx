@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { PageContext } from "../hooks/PageContext";
-import { academicSource, safeSourceUrl } from "./academicSource";
+import { academicSource, academicSourceDestination, safeSourceUrl } from "./academicSource";
 import { getResearchAreaIcon } from "./researchAreaIcon";
 import { formatNumber } from "./format";
 import { catalogParams } from "../services/catalogQuery";
@@ -16,6 +16,7 @@ describe("academic presentation regressions", () => {
       expect(getResearchAreaIcon(name)).toBe("psychology");
     expect(getResearchAreaIcon("AI driven Cyber Security")).toBe("shield");
     expect(getResearchAreaIcon("ANN")).toBe("hub");
+    expect(getResearchAreaIcon("5G")).toBe("sensors");
     expect(getResearchAreaIcon("Ad Hoc Networks")).toBe("lan");
     expect(getResearchAreaIcon("New discipline 2040")).toBe("menu_book");
   });
@@ -33,8 +34,8 @@ describe("academic presentation regressions", () => {
       </PageContext>,
     );
     expect(html).toContain("menu_book");
-    expect(html).toContain("27 classified");
-    expect(html).toContain("Not available associated");
+    expect(html).toContain("Publications: 27");
+    expect(html).toContain("Scholars: Not available");
     expect(html).not.toMatch(/null active|undefined|NaN/);
   });
   it("renders university API metrics and university-specific navigation", () => {
@@ -86,6 +87,20 @@ describe("academic presentation regressions", () => {
       "https://example.test/\nsecret",
     ])
       expect(safeSourceUrl(value)).toBeNull();
+  });
+  it("uses direct publication sources before exact-title search fallbacks", () => {
+    const direct = academicSourceDestination({ title: "Paper", sourceUrl: "https://example.org/paper" });
+    expect(direct.kind).toBe("direct");
+    expect(direct.url).toBe("https://example.org/paper");
+    expect(academicSourceDestination({ title: "Paper", doi: "10.1234/example" }).url).toBe("https://doi.org/10.1234/example");
+    const record = { title: 'A "test" & more', sourceUrl: "javascript:alert(1)" };
+    const search = academicSourceDestination(record);
+    expect(search.kind).toBe("search");
+    expect(new URL(search.url).searchParams.get("q")).toBe('"A test & more"');
+    const html = renderToStaticMarkup(<AcademicSourceLink record={record}>Original publication</AcademicSourceLink>);
+    expect(html).toContain("Find on Google Scholar");
+    expect(html).not.toContain("Original publication");
+    expect(academicSourceDestination({})).toBeNull();
   });
   it("formats unknown metrics without converting them to genuine zero counts", () => {
     for (const value of [null, undefined, NaN, Infinity, "null"])

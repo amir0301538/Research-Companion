@@ -63,3 +63,10 @@ export class RankingRequest extends RankingQuery { @IsIn(['researchers','univers
 export class ComparisonQuery { @IsString() @Matches(/^[a-zA-Z0-9_-]+(?:,[a-zA-Z0-9_-]+){1,3}$/) @MaxLength(324) ids!:string; }
 export class ComparisonRequest extends ComparisonQuery { @IsIn(['researchers','universities']) type!: 'researchers'|'universities'; }
 export class MetricRequest { @IsIn(['researchers','universities']) type!: 'researchers'|'universities'; @IsString() @Matches(/^[a-zA-Z0-9_-]{1,80}$/) id!:string; }
+
+export const LIVE_ANALYTICS = { activity:'analytics.live.area-activity', focus:'analytics.live.entity-focus' } as const;
+export class AreaActivityQuery {
+ @IsOptional() @Type(()=>Number) @IsInt() @Min(1000) @Max(2100) yearFrom?:number;
+ @IsOptional() @Type(()=>Number) @IsInt() @Min(1000) @Max(2100) yearTo?:number;
+ @IsOptional() @IsString() @Matches(/^[a-zA-Z0-9_-]{1,80}$/) researchAreaId?:string;
+}

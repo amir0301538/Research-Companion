@@ -7,14 +7,14 @@ import { clearAccessToken } from '../../services/api';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 import './navigation-and-highlights-polish.css';
-export const publicLinks=[['/','Home'],['/scraper','Data scraper'],['/workflow','How it works'],['/trends','Trending areas'],['/researchers','Scholars'],['/rankings/researchers','Influential scholars'],['/publications','Publications'],['/universities','Universities'],['/rankings/universities','University performance'],['/analytics','Analytics'],['/recommendations','Recommendations']];
+export const publicLinks=[['/','Home'],['/scraper','Data scraper'],['/workflow','How it works'],['/trends','Trending areas'],['/researchers','Scholars'],['/rankings/researchers','Influential scholars'],['/publications','Publications'],['/universities','HEIs'],['/rankings/universities','HEIs Performance'],['/analytics','Analytics'],['/recommendations','Recommendations']];
 const personalLinks=[['/research-areas','Research areas'],['/favourites','Favourites'],['/interests','My research interests'],['/recommendations/history','Recommendation history'],['/profile','My profile']];
 const navigation = [
  {label:'Home',icon:'home',to:'/'},
  {label:'Data scraper',icon:'manage_search',to:'/scraper'},
  {label:'Research discovery',shortLabel:'Discover',icon:'travel_explore',links:[['/trends','Trending research areas','trending_up'],['/research-areas','All research areas','category'],['/publications','Publications','auto_stories']]},
  {label:'Scholars',icon:'school',links:[['/researchers','All scholars','school'],['/rankings/researchers','Influential scholars','emoji_events']]},
- {label:'Universities',icon:'account_balance',links:[['/universities','All universities','account_balance'],['/rankings/universities','University performance','leaderboard']]},
+ {label:'HEIs',icon:'account_balance',links:[['/universities','All HEIs','account_balance'],['/rankings/universities','HEIs Performance','leaderboard']]},
  {label:'Research tools',shortLabel:'Tools',icon:'analytics',links:[['/analytics','Research analytics','analytics'],['/recommendations','Recommendations','recommend']]},
  {label:'How it works',icon:'route',to:'/workflow'}
 ];

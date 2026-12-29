@@ -1,18 +1,18 @@
 import Icon from "../common/Icon";
 import { usePage } from "../../hooks/PageContext";
 
-export default function Pagination({ current, count, total, onChange, sample = true }) {
+export default function Pagination({ current, count, total, onChange, sample = true, centered = false }) {
   const page = usePage();
   return (
     <nav
       aria-label="Results pagination"
-      className="flex flex-wrap items-center justify-between gap-3 py-5 col-span-full"
+      className={centered?"rc-pagination-centered":"flex flex-wrap items-center justify-between gap-3 py-5 col-span-full"}
     >
       <span className="text-body-sm text-on-surface-variant">
         {total} matching {sample ? "sample " : ""}{total === 1 ? "record" : "records"} · Page{" "}
         {current} of {count}
       </span>
-      <div className="flex gap-2">
+      <div className="rc-pagination-controls flex items-center gap-2">
         {page && (
           <label className="flex items-center gap-2 text-body-sm text-on-surface-variant">
             Per page

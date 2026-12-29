@@ -1,0 +1,25 @@
+RESEARCH COMPANION - ACCOUNT-BOUND PASSWORD RESET
+
+1. Stop frontend and backend. Merge the ZIP into the existing project root.
+   Replace the matching frontend and backend source files.
+   Do NOT replace your working backend/.env or its SMTP details.
+2. Restart backend (npm run start:dev) and frontend (npm run dev).
+3. Refresh the login page. Enter the email registered for the intended account,
+   then click Forgot password. The email is read-only in the recovery dialog.
+   To choose a different account, close the dialog and change login email.
+4. The backend sends a code ONLY to the exact registered, bcrypt-backed user
+   account found in the database. Unknown or mismatched emails get no email.
+   The response deliberately remains generic to avoid revealing which accounts
+   exist. A different registered account can request its own code from its own
+   login email; it cannot reset the first account with that code.
+5. OTPs are now bound to a random recovery request ID as well as the email
+   and the database account. Oracle updates still require the original account
+   ID, exact registered email, and unchanged original password hash.
+   Older pending OTPs are invalidated when the backend restarts.
+6. Test with your own registered address, an unregistered address you control,
+   and an attempted incorrect code. Do not test by targeting others' accounts.
+
+Local checks passed: mocked Oracle/SMTP flow correctly excludes unknown and
+mismatched emails, rejects cross-account codes/requests, updates only the
+correct account and rejects replay. JSX and TypeScript syntax checked.
+Actual Oracle/SMTP delivery and complete build are not verified here.

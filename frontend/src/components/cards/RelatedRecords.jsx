@@ -35,6 +35,7 @@ export default function RelatedRecords({
     Boolean(source && entity) &&
     import.meta.env.VITE_DATA_SOURCE !== "frontend-demo";
   const target = type === "researchAreas" ? "research-areas" : type;
+  const universityPublications = source === "universities" && type === "publications";
   const scholarPublications = source === "researchers" && type === "publications";
   const scope = `${source}:${entity?.id}:${target}:${pageSize}`;
   const [search, setSearch] = useState({ scope: "", text: "" });
@@ -95,7 +96,7 @@ export default function RelatedRecords({
   const totalPages = remote ? (!pending && !failed ? request.data.pagination.totalPages : 0) : Math.ceil(visible.length / pageSize);
   if (!remote && scholarPublications) visible = visible.slice((current-1)*pageSize, current*pageSize);
   return (
-    <div className="rc-related-records" aria-busy={pending}>
+    <div className={`rc-related-records ${universityPublications?"rc-related-publication-grid":""}`} aria-busy={pending}>
       {scholarPublications && <div className="rc-related-search">
         <label className="rc-related-search-field"><Icon name="search" /><input type="search" aria-label="Search this scholar's publications by title" placeholder="Search this scholar’s publications by title…" value={searchText} maxLength={120} onChange={event => {setSearch({scope, text:event.target.value});setPaging({key:"",current:1});}} /></label>
         {searchText && <button type="button" className="rc-scholar-action" onClick={() => {setSearch({scope,text:""});setPaging({key:"",current:1});}}>Clear</button>}
@@ -129,7 +130,8 @@ export default function RelatedRecords({
               {record.title || record.name}
             </h3>
             {type === "publications" && <PublicationArea record={record} />}
-            {(type !== "researchAreas" || record.description || record.category) && <p className="text-body-sm text-on-surface-variant mt-1">
+            {universityPublications && <div className="rc-publication-meta"><div><small>Year</small><strong>{record.year??"Not recorded"}</strong></div><div><small>Venue</small><strong>{record.venue??"Not recorded"}</strong></div><div><small>Citations</small><strong>{formatNumber(record.citations)}</strong></div></div>}
+            {!universityPublications && (type !== "researchAreas" || record.description || record.category) && <p className="text-body-sm text-on-surface-variant mt-1">
               {type === "publications"
                 ? `${record.year ?? "Year unavailable"} · ${record.venue ?? "Venue unavailable"} · ${formatNumber(record.citations)} citations`
                 : type === "researchAreas" ? (record.description || record.category) : record.universityName || record.description || "Affiliation unavailable"}
@@ -146,6 +148,7 @@ export default function RelatedRecords({
             <AcademicSourceLink
               record={record}
               scholar={type === "researchers"}
+              hideUnavailable={universityPublications}
               className="rc-scholar-action rc-related-source"
             />
           )}

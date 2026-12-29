@@ -14,7 +14,7 @@ export default function AppHeader({ admin, title }) {
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState(admin ? "Scholars" : "All");
   const [open, setOpen] = useState(false);
   function search(event) {
     event.preventDefault();
@@ -23,9 +23,9 @@ export default function AppHeader({ admin, title }) {
         Scholars: "/researchers",
         Publications: "/publications",
         Areas: "/research-areas",
-        Universities: "/universities",
+        HEIs: "/universities",
       }[category] || "/search";
-    navigate(`${route}?q=${encodeURIComponent(query)}`);
+    navigate(`${admin ? "/admin" : ""}${route}?q=${encodeURIComponent(query)}`);
   }
   return (
     <header className="app-header fixed top-0 right-0 h-[72px] bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/30 z-40 px-space-lg flex items-center justify-between gap-space-md">
@@ -63,7 +63,7 @@ export default function AppHeader({ admin, title }) {
               onChange={(event) => setCategory(event.target.value)}
               className="bg-transparent font-label-md text-label-md focus:outline-none"
             >
-              {["All", "Scholars", "Publications", "Areas", "Universities"].map(
+              {(admin ? ["Scholars", "Publications", "Areas", "HEIs"] : ["All", "Scholars", "Publications", "Areas", "HEIs"]).map(
                 (option) => (
                   <option key={option}>{option}</option>
                 ),
@@ -79,7 +79,7 @@ export default function AppHeader({ admin, title }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="min-w-0 w-full pl-2 pr-3 bg-transparent font-body-md text-body-md focus:outline-none"
-            placeholder="Search scholars, publications, or research areas…"
+            placeholder={admin ? "Search records…" : "Search scholars, publications, or research areas…"}
           />
         </div>
       </form>

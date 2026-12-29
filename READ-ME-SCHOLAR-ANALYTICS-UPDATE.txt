@@ -1,0 +1,22 @@
+RESEARCH COMPANION - SCHOLAR INSIGHTS AND UI REFINEMENT
+
+Apply to the latest working Research Companion website with the previous analytics updates installed.
+
+INSTALL
+1. Stop all old backend and frontend terminals (Ctrl+C). Back up RC Website.
+2. Extract this ZIP's CONTENTS into the RC Website root (the folder containing backend and frontend). Replace existing files.
+3. Run START-UPDATED-BACKEND.cmd at the RC Website root (or npm run start:dev in backend).
+4. Open a new terminal in frontend, run npm run dev, then refresh the site with Ctrl+F5.
+5. Open an existing scholar profile. Test Overview, Publications, Research Areas and Research Analytics. Choose publication years. Test rankings and comparisons.
+
+No new packages or database migration. Existing .env, database, media and assets are preserved.
+
+DATA
+- Research focus appears only in Overview (immediately after Academic Overview) and Research Analytics. Selected year only; the latest year is selected by default.
+- Related scholars and citation-year metrics use the existing backend endpoint. If supplementary fields are not returned, the frontend uses real catalog records and area rankings. Related scholar matches fall back to recorded interests if classified matches are unavailable, and the interface labels this explicitly.
+- Citation graph groups current recorded citations by publication year, not historical annual citation accrual. Unknown records are not fabricated.
+- If either panel still cannot load, confirm the backend is restarted from the correct folder and check the JSON at /api/v1/analytics/researchers/<scholar-id>/research-focus (replace <scholar-id> with real ID). Version 2 contains insightsVersion, citationsByPublicationYear and relatedScholars. An empty array is an actual empty result; null indicates a failed query.
+- HEIs and scholars use the same comparison interaction. Searchable research-area selector supports selecting options or typing to filter.
+
+VERIFICATION
+13 backend tests pass, backend TypeScript check passes, all 283 frontend JS/JSX source files parse and local imports resolve. Rendered React chart markup was checked for selected-year data and no duplicate native tooltip. Citation fallback aggregation was tested on fixture data. Full Windows/Oracle integration and visual browser checks are not available here; verify on the running website.

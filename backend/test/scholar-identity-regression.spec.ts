@@ -10,7 +10,6 @@ describe('optional scholar image identity in Oracle', () => {
     const query = jest.fn()
       .mockResolvedValueOnce([{ TOTAL: 2 }])
       .mockRejectedValueOnce(missingColumn())
-      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([
         { ID: '1', NAME: 'First scholar', UNIVERSITY_NAME: 'First university', H_INDEX: 76, SOURCE_URL: publicProfile },
         { ID: '2', NAME: 'Second scholar', UNIVERSITY_NAME: 'Second university', H_INDEX: 64, SOURCE_URL: null },
@@ -25,9 +24,9 @@ describe('optional scholar image identity in Oracle', () => {
         { id: '2', name: 'Second scholar', universityName: 'Second university', hIndex: 64, googleScholarId: null },
       ],
     });
-    expect(query.mock.calls[3][0]).toBe(query.mock.calls[1][0].replace('s.GOOGLE_SCHOLAR_ID AS', 'CAST(NULL AS VARCHAR2(255)) AS'));
-    expect(query.mock.calls[3][1]).toEqual(query.mock.calls[1][1]);
-    expect(query).toHaveBeenCalledTimes(5);
+    expect(query.mock.calls[2][0]).toBe(query.mock.calls[1][0].replace('s.GOOGLE_SCHOLAR_ID AS', 'CAST(NULL AS VARCHAR2(255)) AS'));
+    expect(query.mock.calls[2][1]).toEqual(query.mock.calls[1][1]);
+    expect(query).toHaveBeenCalledTimes(4);
   });
 
   it('caches the optional-column miss and propagates unrelated Oracle SQL errors', async () => {
@@ -36,7 +35,7 @@ describe('optional scholar image identity in Oracle', () => {
     const sql = (hasColumn: boolean) => `SELECT ${scholarIdProjection(hasColumn,'s')} FROM SCHOLARS s`;
     await queryWithScholarIdentity(oracle, sql);
     await queryWithScholarIdentity(oracle, sql);
-    expect(query.mock.calls.map(([statement]) => statement)).toEqual([sql(true), "SELECT COLUMN_NAME FROM USER_TAB_COLUMNS WHERE TABLE_NAME='SCHOLARS_EXT' AND COLUMN_NAME IN ('SCHOLAR_ID','GOOGLE_SCHOLAR_ID')", sql(false), sql(false)]);
+    expect(query.mock.calls.map(([statement]) => statement)).toEqual([sql(true), sql(false), sql(false)]);
 
     const error = new Error('ORA-00904: "S"."H_INDEX": invalid identifier');
     const badQuery = jest.fn().mockRejectedValue(error);

@@ -243,7 +243,7 @@ export default function RelationalExecutionMatrixSection() {
               <tr className="hover:bg-surface-container-low transition-colors">
                 <td className="py-3.5 px-space-lg">
                   <div className="font-title-md text-sm text-primary font-semibold">
-                    {"Influential Universities"}
+                    {"Influential HEIs"}
                   </div>
                   <div className="text-[11px] text-on-surface-variant">
                     {"HEI Disciplinary Standing"}

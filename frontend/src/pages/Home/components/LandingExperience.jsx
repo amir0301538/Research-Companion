@@ -1,10 +1,12 @@
 import CinematicVideoPlayer from './CinematicVideoPlayer';
-import ResearchToolBanner from '../../../components/common/ResearchToolBanner';
+import ScraperWorkspace from '../../Scraper/ScraperWorkspace';
 import { useCrystalTheme } from '../../../components/common/CrystalUI';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon';
 import ScholarAvatar from '../../../components/common/ScholarAvatar';
+import UniversityInitials from '../../../components/common/UniversityInitials';
+import ResearchAreaIcon from '../../../components/common/ResearchAreaIcon';
 import { api } from '../../../services/api';
 import { features } from './features';
 export const steps = [
@@ -59,17 +61,18 @@ const discoveryHighlights=[
 function HighlightData({kind}) {
  const [state,setState]=useState({loading:true});
  useEffect(()=>{const controller=new AbortController();
- const endpoint=kind==='trends'?'/analytics/research-trends':`/rankings/${kind}`;
+ const endpoint=kind==='trends'?'/analytics/area-activity':`/rankings/${kind}`;
  const params=kind==='trends'?{}:{metric:kind==='researchers'?'citations':'publications',page:1,limit:3};
  api.get(endpoint,{params,signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setState({data})}).catch(()=>{if(!controller.signal.aborted)setState({error:true})});
  return ()=>controller.abort();},[kind]);
  const trends=kind==='trends';
- const rows=trends?[...(state.data?.publicationsByYear??[])].filter(r=>r.year!=null).sort((a,b)=>Number(b.year)-Number(a.year)).slice(0,3):(state.data?.data??[]).slice(0,3);
+ const rows=(state.data?.data??[]).slice(0,3);
  const max=Math.max(1,...rows.map(r=>Number(trends?r.count:r.value)||0));
- return <div className="rc-live-preview"><div className="rc-live-label"><span className="rc-live-dot"/>{trends?'Recent publication activity':kind==='researchers'?'Top scholars · citations':'Top HEIs · collected publications'}</div>
+ return <div className="rc-live-preview"><div className="rc-live-label"><span className="rc-live-dot"/><span>{trends?'Top research areas':kind==='researchers'?'Top scholars':'Top HEIs'}</span><span className="rc-live-metric-label">{kind==='researchers'?'Citations':'Publications'}</span></div>
+ {trends&&state.data&&<small>{state.data.yearFrom}–{state.data.yearTo} · classified papers</small>}
  {state.data?.source==='mock'&&<small>Sample dataset</small>}
- {state.loading?<p role="status">Loading research data…</p>:state.error?<p>Data temporarily unavailable. Explore the full section.</p>:!rows.length?<p>No recorded results yet.</p>:<div className="rc-live-rows">{rows.map((row,i)=>{const value=trends?row.count:row.value;return <div className="rc-live-row" key={trends?row.year:row.entity.id}><div className="rc-live-row-top">{!trends&&<span className="rc-live-rank">{row.rank??i+1}</span>}{kind==='researchers'&&<ScholarAvatar record={row.entity} size="sm"/>}<span className="rc-live-name">{trends?row.year:row.entity.name}</span><strong>{value==null?'Not recorded':Number(value).toLocaleString()}</strong></div>{value!=null&&<div className="rc-live-meter"><span style={{width:`${Math.max(0,Number(value))/max*100}%`}}/></div>}</div>})}</div>}
- {trends&&<small>Dataset-wide counts; not area-specific rankings.</small>}</div>;
+ {state.loading?<p role="status">Loading research data…</p>:state.error?<p>Data temporarily unavailable. Explore the full section.</p>:!rows.length?<p>No recorded results yet.</p>:<div className="rc-live-rows">{rows.map((row,i)=>{const value=trends?row.count:row.value;return <div className="rc-live-row" key={trends?row.id:row.entity.id}><div className="rc-live-row-top"><span className="rc-live-rank">{trends?i+1:row.rank??i+1}</span>{kind==='researchers'?<ScholarAvatar record={row.entity} size="sm"/>:trends?<ResearchAreaIcon name={row.name} className="rc-live-area-avatar"/>:<UniversityInitials name={row.entity.name}/> }<span className="rc-live-name">{trends?row.name:row.entity.name}</span><strong>{value==null?'Not recorded':Number(value).toLocaleString()}</strong></div>{value!=null&&<div className="rc-live-meter"><span style={{width:`${Math.max(0,Number(value))/max*100}%`}}/></div>}</div>})}</div>}
+ </div>;
 }
 export function ExploreCards(){return <section className="rc-wrap rc-section rc-discovery-highlights"><h2>Research Highlights</h2><div className="rc-highlight-grid">{discoveryHighlights.map((item,i)=><Link key={item.to} className="rc-highlight-card" to={item.to}><div className="rc-highlight-copy"><span className="rc-highlight-icon"><Icon name={item.icon}/></span><h3>{item.title}</h3><p>{item.description}</p><HighlightData kind={['trends','researchers','universities'][i]}/><span className="rc-highlight-link">Explore <Icon name="arrow_forward"/></span></div></Link>)}</div></section>}
 export function IntroVideo(){return <section className="rc-wrap rc-intro"><div><span className="rc-eyebrow">ACADEMIC DISCOVERY</span><h2>How to use Research Companion?</h2><p>Follow the guided walkthrough to find scholars, explore publications, review research trends and discover recommendations.</p><Link className="rc-cta" to="/register">Start your research journey</Link></div><div><CinematicVideoPlayer /></div></section>}
@@ -77,7 +80,7 @@ const defaultUniversity = "Riphah International University, Islamabad, Pakistan"
 const universityQuery = u => [u.name, u.city, 'Pakistan'].filter(Boolean).join(', ');
 const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 let mapsPromise;
-function loadGoogleMaps(){
+export function loadGoogleMaps(){
  if(window.google?.maps?.Map) return Promise.resolve(window.google.maps);
  if(!mapsPromise) mapsPromise = new Promise((resolve,reject)=>{
   const callback = '__rcGoogleMapsReady';
@@ -160,24 +163,4 @@ export function UniversityMap(){const [records,setRecords]=useState([]);const [e
  return <section id="universities-map" className="rc-wrap rc-section"><span className="rc-eyebrow">ACADEMIC NETWORK</span><h2>Explore universities on the map</h2><div className="rc-map-grid"><div className="rc-map-list"><button className="rc-cta" onClick={locate}><Icon name="my_location"/> Use my location</button>{location&&<button onClick={()=>setSelected(location)}>Show my location</button>}<p role="status">{status}</p>{error&&<div role="alert"><p>{error} {records.length?'Showing previously loaded locations.':'Check the backend and Oracle connection.'}</p><button type="button" onClick={()=>setAttempt(n=>n+1)}>Retry university list</button></div>}{source==='mock'&&<p>Sample university locations (demo data).</p>}{!loaded?<p>Loading universities…</p>:!records.length?(error?null:<p>No universities found in the dataset.</p>):records.map(u=><button key={u.id} className={selected===universityQuery(u)?'selected':''} onClick={()=>setSelected(universityQuery(u))}><Icon name="account_balance"/> {u.name}{u.city?` · ${u.city}`:''}</button>)}</div>{multi?<MultiUniversityMap records={records} location={location} selected={selected} onFailure={onFailure}/>:<iframe title="Google Maps university location" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(selected)}&output=embed`}/>}</div><p className="rc-note">{multi?'Select a university marker or use your location to explore the academic network.':'Select a university or your location to display it on Google Maps.'}</p></section>}
 const stepDetails=[['Browse the research area catalog','Identify a field aligned with your interests','Explore related academic work'],['Browse all scholar profiles','Review publication and citation records','Explore relevant publications'],['Review publication activity and citation indicators','Explore research trends across areas','Compare university research performance'],['Select your research interests','Explore relevant scholars and publications','Review suggested universities']];
 export function WorkflowPage(){const {theme}=useCrystalTheme();return <main className="rc-landing rc-workflow"><section className="rc-wrap rc-section"><div className="rc-workflow-heading"><Link to="/" className="rc-back">← Back to home</Link><span className="rc-eyebrow">THE RESEARCH COMPANION METHOD</span><h1>From curiosity to research direction.</h1><p>Four connected steps to help novice researchers discover and evaluate academic work.</p><div className="rc-step-nav">{steps.map((s,i)=><a key={s[0]} href={`#workflow-${i+1}`}><b>0{i+1}</b> {s[0]}</a>)}</div></div><div className="rc-workflow-list">{steps.map((s,i)=><article id={`workflow-${i+1}`} className="rc-workflow-step" key={s[0]}><img src={`/landing/step-${i+1}-${theme}.svg`} alt=""/><div><span className="rc-eyebrow">STEP 0{i+1}</span><h2>{s[0]}</h2><p>{s[1]}</p><ul>{stepDetails[i].map(t=><li key={t}><Icon name="check_circle"/> {t}</li>)}</ul><Link className="rc-cta" to={s[3]}>Explore this step <Icon name="arrow_forward"/></Link></div></article>)}</div></section></main>}
-export function ScraperPage(){
-  const frame = useRef(null);
-  const [height,setHeight] = useState(720);
-  const [online,setOnline] = useState(false);
-  const origin = 'http://127.0.0.1:8770';
-  useEffect(()=>{
-    function receive(e){
-      if(e.origin !== origin || e.source !== frame.current?.contentWindow) return;
-      if(e.data?.type === 'rc-scraper-height' && Number.isFinite(e.data.height)){
-        setHeight(Math.min(20000,Math.max(120,Math.ceil(e.data.height))));
-        setOnline(true);
-      }
-    }
-    window.addEventListener('message',receive);
-    return ()=>window.removeEventListener('message',receive);
-  },[]);
-  return <main className="rc-tool-page rc-scraper-page"><ResearchToolBanner icon="manage_search" label="Data acquisition" title="Google Scholar Scraper" description="Collect researcher profiles, publications and citation data in one organized workspace."/><section className="rc-scraper-workspace">
-    {!online && <p role="status">Start the local website scraper service (START_WEBSITE_SCRAPER.bat) if the workspace below does not load. <button type="button" onClick={()=>{if(frame.current)frame.current.src=origin+'/scraper';}}>Retry connection</button></p>}
-    <iframe ref={frame} title="Google Scholar Scraper" src={origin+'/scraper'} style={{width:'100%',height,border:0,display:'block'}} />
-  </section></main>;
-}
+export function ScraperPage(){return <ScraperWorkspace/>;}

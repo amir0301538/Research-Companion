@@ -1,0 +1,22 @@
+Research Companion — Public UI Final Polish V4
+For a project already updated with the Public UI Consistency V3 patch.
+
+INSTALL
+1. Stop the frontend dev server (Ctrl+C).
+2. Extract this ZIP into the existing Research Companion project root (the folder containing frontend and backend).
+3. Allow replacement of existing files. Do not create a second nested frontend folder.
+4. Open a terminal in the frontend folder and run npm run dev.
+5. Open the local website and press Ctrl+F5 to refresh.
+
+No database, Oracle credentials, backend files, npm dependencies, or records are changed.
+
+CHANGES
+- Trending Research Areas: smaller animated Home-style metric cards before the heading and filters; balanced responsive breakdown cards and pagination styles.
+- Publications: grid actually uses two cards per row on desktop, list uses one; mobile uses one card in either mode for readability.
+- Compare Scholars: restored scholar avatars and checkbox card selection. Compare HEIs now uses the same card selector. One searchable, collapsible and scrollable selection panel loads every API page rather than only the first ten records. Maximum three selections; comparison data and results preserved.
+- HEI directory: removed dataset-policy banner and redundant Available HEIs heading / top record count, retained pagination; aligned controls and hid the duplicate research-area field label.
+- HEI detail: removed the redundant location caption; map and existing coordinate/geocoding logic retained.
+
+VALIDATION
+11 modified JSX files transpiled successfully. React static rendering with mocked catalog data checked comparison list/search/selection limit, grid/list markup, and summary hiding. Source checks confirmed card ordering and requested removals.
+Full Vite build and live Chromium preview could not run in the patch environment: node_modules contains Windows-native bindings rather than Linux-native bindings, and the Chromium binary is absent. Validate appearance with the installed Windows project. No claim of live Oracle or map verification is made.

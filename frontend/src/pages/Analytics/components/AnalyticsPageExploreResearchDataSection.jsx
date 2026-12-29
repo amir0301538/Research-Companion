@@ -4,7 +4,7 @@ import { usePage } from "../../../hooks/PageContext";
 
 const tabs = {
   scholars: { label: "Scholars", path: "researchers", type: "researchers" },
-  universities: { label: "Universities", path: "universities", type: "universities" },
+  universities: { label: "HEIs", path: "universities", type: "universities" },
   areas: { label: "Research areas", path: "research-areas", type: "researchAreas" },
 };
 

@@ -1,3 +1,4 @@
+import {ColumnChart} from "./DataCharts";
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 
@@ -28,15 +29,7 @@ export default function PublicationYearTrend() {
   const { publicationsByYear, unknownYear } = state.data;
   return (
     <div aria-label="Publication counts by year">
-      {publicationsByYear.length ? (
-        <ul className="max-h-56 overflow-y-auto space-y-2 mt-4 pr-1">
-          {[...publicationsByYear].sort((a,b)=>Number(b.year)-Number(a.year)).map(({ year, count }) => (
-            <li key={year} className="flex justify-between gap-3">
-              <span>{year}</span><span>{count} {count === 1 ? "publication" : "publications"}</span>
-            </li>
-          ))}
-        </ul>
-      ) : <p>No publication years are available.</p>}
+      <ColumnChart rows={publicationsByYear.map(r=>({year:r.year,value:r.count}))} label="Publications" />
       <p className="mt-3 text-body-sm text-outline">Unknown publication year: {unknownYear}.</p>
     </div>
   );

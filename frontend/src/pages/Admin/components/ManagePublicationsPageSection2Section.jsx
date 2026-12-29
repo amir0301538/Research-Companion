@@ -93,7 +93,7 @@ export default function Section2Section() {
               aria-label="University"
               name="university"
             >
-              <option value="">{"All Universities"}</option>
+              <option value="">{"All HEIs"}</option>
               <option value="hamdard">{"Hamdard University"}</option>
               <option value="riphah">
                 {"Riphah International University"}

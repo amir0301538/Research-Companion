@@ -1,6 +1,6 @@
 import { Controller, Get, Param, ParseEnumPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AREA_SERIES, AreaSeriesQuery, CatalogQuery, SearchQuery, ComparisonQuery, ENTITY_TYPES, EntityType, PHASE2, RankingQuery, RelatedPageQuery } from '@app/contracts';
+import { LIVE_ANALYTICS, AreaActivityQuery, AREA_SERIES, AreaSeriesQuery, CatalogQuery, SearchQuery, ComparisonQuery, ENTITY_TYPES, EntityType, PHASE2, RankingQuery, RelatedPageQuery } from '@app/contracts';
 import { AcademicClient } from './academic-client.service';
 import { AnalyticsClient } from './analytics-client.service';
 const entityEnum = Object.fromEntries(ENTITY_TYPES.map(x=>[x,x]));
@@ -17,6 +17,8 @@ export class Phase2Controller {
  @Get('dashboard/overview') @ApiTags('analytics') @ApiOperation({summary:'Dataset overview'}) dashboard(){return this.analytics.request(PHASE2.dashboard,{});}
  @Get('analytics/research-trends') @ApiTags('analytics') @ApiOperation({summary:'Publication counts by recorded year'}) trends(){return this.analytics.request(PHASE2.trends,{});}
  @Get('analytics/area-trends') @ApiTags('analytics') @ApiOperation({summary:'Stored trend periods for a research area'}) areaTrends(@Query() q:AreaSeriesQuery){return this.analytics.request(AREA_SERIES.trends,q);}
+ @Get('analytics/area-activity') @ApiTags('analytics') activity(@Query() q:AreaActivityQuery){return this.analytics.request(LIVE_ANALYTICS.activity,q);}
+ @Get('analytics/:type/:id/research-focus') @ApiTags('analytics') focus(@Param('type',new ParseEnumPipe(comparisonEnum)) type:string,@Param('id') id:string){return this.analytics.request(LIVE_ANALYTICS.focus,{type,id});}
  @Get('analytics/:type/:id') @ApiTags('analytics') @ApiOperation({summary:'Researcher or university metrics'}) metrics(@Param('type',new ParseEnumPipe(comparisonEnum)) type:string,@Param('id') id:string){return this.analytics.request(PHASE2.entityMetrics,{type,id});}
  @Get('rankings/area-universities') @ApiTags('analytics') @ApiOperation({summary:'Stored university rankings for a research area'}) areaRankings(@Query() q:AreaSeriesQuery){return this.analytics.request(AREA_SERIES.rankings,q);}
  @Get('rankings/:type') @ApiTags('analytics') @ApiOperation({summary:'Metric-based ranking'}) ranking(@Param('type',new ParseEnumPipe(comparisonEnum)) type:string,@Query() q:RankingQuery){return this.analytics.request(PHASE2.ranking,{...q,type});}
